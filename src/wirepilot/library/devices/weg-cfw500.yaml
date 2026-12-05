@@ -1,0 +1,35 @@
+vendor: WEG
+model: CFW500
+name: WEG CFW500 variable speed drive (Modbus RTU)
+category: ac-drive
+aliases: [cfw500, cfw 500, weg cfw500]
+summary: AC drive with RS-485 Modbus RTU through its plug-in module (RS-485 on the standard I/O module or a CFW500-CRS485 module, depending on the model).
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: RS-485 terminals of the plug-in module (A-, B+, GND)
+    connector: Screw terminals
+    defaults: {baudrate: 19200, framing: 8E1, unit: 1}
+    device_settings:
+      P0308 Serial Address: "default 1"
+      P0310 Serial Baud Rate: "0 = 9600, 1 = 19200 (default), 2 = 38400"
+      P0311 Serial Interface Byte Config.: "1 = 8 bits, even, 1 stop (default)"
+      P0312 Serial Protocol: "Modbus RTU slave"
+      P0313 / P0314: "action and watchdog time on communication error"
+      P0220 / P0222 / P0227: "local/remote selection, remote speed reference = serial, remote run/stop = serial"
+    notes:
+      - "Values remembered from the CFW500 programming manual; verify before relying on them."
+registers:
+  note: "Modbus address = parameter number (P0002 at address 2). Unverified."
+  status_word: {address: 680, access: read, note: "P0680"}
+  motor_speed: {address: 681, access: read, note: "P0681, 13-bit scale: 8192 = synchronous speed"}
+  control_word: {address: 682, access: write, note: "P0682"}
+  speed_reference: {address: 683, access: write, note: "P0683, 8192 = synchronous speed"}
+first_steps:
+  - "open_serial(port, 19200, '8E1'); modbus_read(connection, 1, 680, 2) reads status word and speed."
+troubleshooting:
+  - "Serial timeout alarm/fault: P0314 watchdog; keep polling or disable it while testing."
+references:
+  - "WEG CFW500 Programming Manual and Modbus RTU User's Guide"

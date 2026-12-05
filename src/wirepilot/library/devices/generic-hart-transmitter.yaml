@@ -1,0 +1,29 @@
+vendor: Generic
+model: HART transmitter
+name: HART 4-20 mA transmitter (pressure / temperature / level, e.g. Rosemount 3051)
+category: sensor
+aliases: [hart, rosemount 3051, "3051", pressure transmitter, 4-20ma, smart transmitter]
+summary: Two-wire loop-powered transmitter with HART on the 4-20 mA signal. Polling address 0 for single-loop installations.
+protocols: [hart]
+verified: false
+interfaces:
+  - type: hart
+    protocol: hart
+    port: The two loop terminals (+ and -) in the transmitter's terminal compartment, or across the loop resistor in the cabinet
+    connector: screw terminals / test clips
+    defaults: {baudrate: 1200, framing: 8O1, polling_address: 0}
+    wiring:
+      - "Loop: 24 V DC supply -> 250 ohm resistor -> transmitter + ; transmitter - -> supply 0 V. Clip the HART modem across the resistor or across the transmitter terminals."
+      - "On a bench without a control system: a lab supply (24 V) and a 250 ohm resistor make the loop."
+    notes:
+      - "Rosemount manufacturer id is 0x26 (38) in HCF tables; device type codes differ per model and revision (not listed here, unverified)."
+first_steps:
+  - "hart_scan (addresses 0-15) to find the device and its long address."
+  - "hart_read_variables for loop current and PV/SV/TV/QV with units; hart_read_tag to confirm the tag."
+troubleshooting:
+  - "No answer: loop current flowing? Loop resistance 230-1100 ohm? Modem across the resistor, not in series?"
+  - "Device found at another address: it is in multidrop mode (fixed 4 mA). Changing the polling address back to 0 (command 6) re-enables the 4-20 mA output; coordinate with operations first."
+  - "'Loop current fixed' status: the transmitter was left in loop test or multidrop mode."
+references:
+  - "HART Field Communication Protocol specifications (HCF_SPEC-127 universal commands, HCF_SPEC-183 common tables)"
+  - "Rosemount 3051 reference manual, HART section"

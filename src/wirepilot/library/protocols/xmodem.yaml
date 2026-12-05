@@ -1,0 +1,12 @@
+name: XMODEM / XMODEM-1K / YMODEM
+summary: Block file transfer over a serial line for loading firmware and configuration into older equipment (and pulling files out). Checksum or CRC-16, 128 or 1024-byte blocks; YMODEM adds file name and exact size.
+physical: [rs232, rs485, ttl, usb]
+defaults: {framing: 8N1, xonxoff: false}
+status: implemented (send and receive; files only in the server's transfers/ folder)
+tools: [xmodem_list_files, xmodem_send, xmodem_receive, ymodem_send, ymodem_receive]
+troubleshooting:
+  - "Send times out waiting for NAK/C: start the receive on the device first; check baud; the device may expect YMODEM or ZMODEM instead."
+  - "Many retries: line noise or a baud rate the adapter cannot hit exactly; lower the baud."
+  - "Transfer stalls at a block containing 0x11/0x13: XON/XOFF flow control is on; turn it off."
+  - "2-wire RS-485 adapters that echo break XMODEM; use RS-232 or an adapter with echo suppression."
+  - "Plain XMODEM pads the last block with 0x1A; strip_padding=true removes it (and any real trailing 0x1A)."

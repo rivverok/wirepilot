@@ -1,0 +1,36 @@
+vendor: Siemens
+model: S7-200 (CPU 221/222/224/224XP/226)
+name: Siemens SIMATIC S7-200 PLC (PPI)
+category: plc
+aliases: [s7-200, s7200, cpu 222, cpu 224, cpu 224xp, cpu 226, simatic s7-200]
+summary: Micro PLC with one or two RS-485 ports (port 0, port 1) speaking PPI by default (address 2, 9600 8E1); Freeport or Modbus RTU when the user program sets it up.
+protocols: [siemens-ppi]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: siemens-ppi
+    port: Port 0 (and Port 1 on CPU 224XP / 226)
+    connector: D-sub 9 female
+    pinout:
+      "1": "shield / chassis ground"
+      "2": "24 V return (logic common)"
+      "3": "RS-485 signal B (RxD/TxD+)"
+      "5": "5 V return (logic common)"
+      "6": "+5 V (through 100 ohm)"
+      "7": "+24 V"
+      "8": "RS-485 signal A (RxD/TxD-)"
+      note: "Siemens convention: pin 3 = B, pin 8 = A. Adapters labelled A+/B- usually need A+ to pin 3 and B- to pin 8; swap if no reply."
+    defaults: {baudrate: 9600, framing: 8E1, plc_address: 2}
+    device_settings:
+      "STEP 7-Micro/WIN > System Block > Ports": "PLC address (default 2), baud rate (9.6k default); download and power-cycle"
+    notes:
+      - "When the user program enables Freeport (SMB30 / SMB130) the port stops answering PPI while in RUN."
+      - "Modbus RTU slave is possible only through the Micro/WIN Modbus library in the user program."
+first_steps:
+  - "open_serial(port, 9600, '8E1'); ppi_scan(connection, 0, 31) to find the PLC address."
+  - "ppi_read(connection, 'V', 0, 8) reads VB0-VB7; ppi_read(connection, 'I', 0, 2) reads IB0-IB1."
+troubleshooting:
+  - "No reply in RUN but reply in STOP: Freeport mode set by the program."
+  - "Intermittent errors with an HMI/TD 200 connected: second PPI master; this tool does not take part in token passing."
+references:
+  - "S7-200 Programmable Controller System Manual; libnodave (PPI)"

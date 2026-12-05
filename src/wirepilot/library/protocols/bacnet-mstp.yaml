@@ -1,0 +1,15 @@
+name: BACnet MS/TP
+summary: BACnet over RS-485 (master-slave/token-passing). Masters (MAC 0-127) pass a token; slaves (128-254) only answer. Frames start 55 FF with a CRC-8 header and CRC-16 data. Usually reached through a BACnet/IP router; the terminal can listen to the trunk directly.
+aliases: [mstp, ms/tp, bacnet rs485]
+physical: [rs485]
+defaults: {baudrate: 38400, framing: 8N1, other_bauds: [76800, 9600, 19200, 57600, 115200]}
+status: "partial (listen and decode: masters, token passing, Poll For Master, slaves, BACnet services, CRC errors; offline decoder). Acting as an MS/TP master on the token ring is not implemented; reach devices through a BACnet/IP router with bacnet_read_property dnet/dadr."
+tools: [mstp_listen, mstp_decode, analyze_traffic, bacnet_read_property, bacnet_who_is]
+troubleshooting:
+  - "No frames: try 38400 and 76800 first; MS/TP is silent if no master is powered."
+  - "Many header CRC errors: missing termination (120 ohm at both ends) or bias, a node at another baud rate, or A/B swapped on one device."
+  - "Token passes slowly or devices drop off: Max_Master on the masters is much higher than the highest MAC; set it just above the highest master MAC."
+  - "Two devices with the same MAC address corrupt each other's frames: look for one MAC appearing as source with interleaved CRC errors."
+  - "Do not bias the trunk at more than one point; most routers provide bias."
+references:
+  - "ANSI/ASHRAE Standard 135, clause 9 (MS/TP) and Annex G (CRC calculation)"

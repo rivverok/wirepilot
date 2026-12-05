@@ -1,0 +1,17 @@
+name: Beckhoff ADS (AMS/TCP)
+summary: TwinCAT ADS on TCP 48898. Device info and state, read/write by index group/offset, and PLC variables by symbol name (handles). Needs an ADS route on the target for this PC.
+physical: [ethernet]
+defaults: {port: 48898, ams_port: "851 (TwinCAT 3 PLC 1), 801 (TwinCAT 2), 10000 (system)", target_netid: "PLC IP + .1.1", source_netid: "this PC's IP + .1.1"}
+status: implemented (read device info, read state, read, write, read/write, symbol handles 0xF003/0xF005/0xF006, symbol info 0xF009); write control and route adding not implemented; not verified on hardware
+tools: [ads_identify, ads_setup, ads_device_info, ads_read_symbol, ads_write_symbol, ads_read_raw, plc_identify, tcp_probe]
+notes:
+  - "Before anything works the PLC needs a static route for this PC: TwinCAT XAE SYSTEM > Routes > Static Routes > Add (this PC's IP, AMS NetId <PC IP>.1.1, TCP/IP), or the tray icon Router > Edit Routes on the CX/IPC itself. On TwinCAT/BSD edit StaticRoutes.xml."
+  - "The target NetId is not always IP + .1.1: read it in the TwinCAT tray icon (Router > Change AMS NetId) or the Beckhoff Device Manager, and pass it to ads_setup."
+  - "Symbol names are the full path: MAIN.nCounter, GVL.bStart, MAIN.stData.rValue."
+troubleshooting:
+  - "TCP connects but the connection is closed after the first request: no route for our NetId on the PLC."
+  - "0x0006 target port not found: the PLC runtime on that AMS port is not running (no boot project, TwinCAT in config mode) or the port is wrong (851 vs 801)."
+  - "0x0007 target machine not found: wrong target NetId, or route missing."
+  - "0x0710 symbol not found: wrong path, or the variable was optimized away (not used in the program)."
+  - "0x0745 timeout: the target did not answer in time; check route and runtime state."
+  - "0x0012 port disabled: TwinCAT is in config mode or stopped."

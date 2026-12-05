@@ -1,0 +1,27 @@
+vendor: Siemens
+model: LOGO! 8
+name: Siemens LOGO! 8 logic module (0BA8 / 8.FS4)
+category: plc
+aliases: [logo, logo8, logo!, 0ba8, 6ed1052]
+summary: Logic module with Ethernet; can act as an S7 server on TCP 102 using fixed TSAPs instead of rack/slot.
+protocols: [s7comm, modbus-tcp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: s7comm
+    port: RJ45 on the base module
+    connector: RJ45
+    defaults: {port: 102, local_tsap: "0x0100", remote_tsap: "0x0200", pdu_size: 240}
+    device_settings:
+      "LOGO!Soft Comfort > Tools > Ethernet Connections": "add a Server Connection (S7), set its local TSAP (e.g. 02.00) and the remote (client) TSAP (e.g. 01.00), tick 'Accept all connection requests', download"
+    notes:
+      - "TSAP values are those configured in LOGO!Soft; 0x0200 / 0x0100 is the common choice and 0x0300 is also used. These come from snap7 community practice and are unverified here."
+      - "LOGO! memory appears as DB1 (VM area): V0..V850 = DB1.DBB0..DBB850; I, Q and M map to fixed VM addresses listed in the LOGO! manual's VM mapping table (check it for your firmware)."
+first_steps:
+  - "open_tcp(host, 102); s7_connect(connection, local_tsap=0x0100, remote_tsap=0x0200)."
+  - "s7_read(connection, 'DB1.DBB0', count=4) to read VM0..VM3."
+troubleshooting:
+  - "COTP refused: TSAPs do not match the server connection set in LOGO!Soft; try remote_tsap=0x0300 or check the configuration."
+  - "SZL reads (s7_cpu_info) may not be supported by the LOGO!; reads of DB1 still work."
+references:
+  - "LOGO! manual, Ethernet connections; snap7 LOGO! documentation"

@@ -1,0 +1,40 @@
+vendor: Schweitzer Engineering Laboratories (SEL)
+model: SEL-751
+name: SEL-751 feeder protection relay
+category: protection-relay
+aliases: [sel751, sel 751, feeder relay, sel relay]
+summary: Feeder/overcurrent protection relay with front EIA-232 port, rear serial ports and optional Ethernet. Talks SEL ASCII, Modbus RTU/TCP, DNP3 serial and LAN/WAN, IEC 61850 depending on the ordered options.
+protocols: [dnp3, modbus-rtu, modbus-tcp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: dnp3
+    port: Rear Ethernet port (Port 1, copper or fibre, single or dual depending on the part number)
+    defaults: {port: 20000, master_address: 1, outstation_address: 10}
+    device_settings:
+      note: "Setting names below are from memory of SEL manuals and must be checked in the SEL-751 instruction manual (Port 1 settings, DNP3 section). Configure with AcSELerator QuickSet."
+      DNP3 session settings: "the master IP address allowed, the DNP3 outstation address, the master's DNP address, and the TCP port (default 20000) are set per session"
+      DNP map: "points are chosen in the DNP3 map (default map or a custom one); unmapped points are not reported"
+    notes:
+      - "The relay typically accepts only the master IP/address pairs configured in its DNP3 sessions: set this PC's IP and the master address used in dnp3_configure."
+      - "Modbus TCP on 502 may be enabled on the same port (see the modbus-tcp tools)."
+  - type: rs232
+    protocol: dnp3
+    port: Rear serial port (EIA-232 or EIA-485 depending on options); front Port F is EIA-232
+    connector: DB9 (EIA-232) or screw terminals (EIA-485)
+    defaults: {baudrate: 9600, framing: 8N1}
+    device_settings:
+      PROTO: "port protocol selection (SEL, MOD, DNP ...); set DNP for DNP3 serial, MOD for Modbus RTU (name from memory)"
+    wiring:
+      - "SEL EIA-232 ports need an SEL cable (e.g. SEL C234A for a PC DB9) or a null-modem wiring per the manual's pinout; a straight DB9 cable may not work."
+    notes:
+      - "The front port defaults to the SEL ASCII protocol for settings and events; use a rear port for DNP3/Modbus polling."
+first_steps:
+  - "Ethernet: tcp_probe(relay_ip, [20000, 502, 23, 102]) to see which services are enabled."
+  - "open_tcp(relay_ip, 20000); dnp3_scan(conn, 0, 20) to find the outstation address; dnp3_configure with that address."
+  - "dnp3_integrity_poll(conn) and check the IIN bits (clear DEVICE_RESTART, sync time if NEED_TIME)."
+troubleshooting:
+  - "TCP connects, link status answers, reads time out: this PC's IP or master address is not in the relay's DNP3 session settings."
+  - "Controls return LOCAL: the relay's local/remote control is in local, or the control is disabled in the logic."
+references:
+  - "SEL-751 Feeder Protection Relay Instruction Manual (DNP3 and Modbus communications sections)"

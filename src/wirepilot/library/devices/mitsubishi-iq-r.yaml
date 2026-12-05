@@ -1,0 +1,26 @@
+vendor: Mitsubishi Electric
+model: MELSEC iQ-R
+name: Mitsubishi MELSEC iQ-R CPU (R04/R08/R16... with built-in Ethernet)
+category: plc
+aliases: [iq-r, iqr, r04cpu, r08cpu, r16cpu, r32cpu, r120cpu, melsec]
+summary: iQ-R CPU; SLMP (MC protocol 3E) on a port configured in GX Works3, TCP or UDP, binary or ASCII.
+protocols: [mc-protocol]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: mc-protocol
+    port: Built-in Ethernet port on the CPU
+    connector: RJ45
+    defaults: {port: "set in GX Works3", frame: 3E binary, series: iqr}
+    device_settings:
+      "GX Works3 > Parameter > CPU > Module Parameter > Ethernet Port > External Device Configuration": "add 'SLMP Connection Module', set protocol (TCP/UDP) and port number, then write parameters and reset the CPU"
+      "Communication data code": binary (default) or ASCII; match mc_setup ascii
+      "Enable/Disable Online Change": enable to allow writes in RUN
+first_steps:
+  - "mc_identify(host, ports=[<configured port>]) to read the CPU model."
+  - "open_tcp(host, port); mc_setup(connection, series='iqr') (or 'q' for Q-compatible subcommands); mc_read(connection, 'D0', count=10)."
+troubleshooting:
+  - "No reply: SLMP connection module not added to the external device configuration, or wrong TCP/UDP."
+  - "0xC059 with series='iqr': try series='q'."
+references:
+  - "MELSEC iQ-R Ethernet User's Manual (Application); SLMP Reference Manual (SH-080956ENG)"

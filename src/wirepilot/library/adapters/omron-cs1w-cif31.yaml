@@ -1,0 +1,15 @@
+name: Omron CS1W-CIF31 USB-serial conversion cable
+chip: not confirmed (USB-serial bridge with Omron driver)
+summary: Omron's USB to RS-232C converter (D-sub 9 male) for Omron PLC serial ports and peripheral port cables; appears as a COM port.
+provides: [rs232]
+hosts: [pc]
+rank: 15
+usb_ids: []
+drivers:
+  windows: "Omron driver (shipped with CX-One / downloadable from Omron); appears as a COM port"
+  linux: "not confirmed"
+wiring:
+  - "With XW2Z-200S-CV / XW2Z-500S-CV to the RS-232C port of CS/CJ/CP1 CPUs (Host Link), or with CS1W-CN226/626 to the peripheral port (Toolbus, CX-Programmer only)."
+notes:
+  - "Any RS-232 adapter works with the Host Link port if wired as the Omron pinout requires (signal ground on pin 9)."
+verified: false

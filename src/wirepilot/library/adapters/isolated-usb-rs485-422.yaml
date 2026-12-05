@@ -1,0 +1,15 @@
+name: Isolated industrial USB to RS-485/RS-422 converter (FTDI or CH343 based, e.g. Waveshare USB TO RS485 (B) class)
+chip: FTDI FT232R / WCH CH343
+summary: Galvanically isolated, TVS-protected, selectable termination; supports 4-wire RS-422. Use for drives and anything on a panel.
+provides: [rs485, rs422]
+hosts: [pc, pi]
+rank: 5
+usb_ids: ["0403:6001", "0403:6015", "1a86:55d3"]
+drivers:
+  windows: FTDI VCP or WCH CH343SER, installed automatically on Windows 10/11
+  linux: ftdi_sio or cdc_acm (CH343 appears as /dev/ttyACM0)
+wiring:
+  - "RS-485 2-wire: A+ / B- and GND."
+  - "RS-422 4-wire: TX+ TX- to the device's RX+ RX-, RX+ RX- to the device's TX+ TX-, plus GND."
+  - Enable the 120 ohm termination (DIP switch or jumper) when the adapter is at one end of the bus.
+verified: false

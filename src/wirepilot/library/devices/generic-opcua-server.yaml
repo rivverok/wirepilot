@@ -1,0 +1,28 @@
+vendor: Generic
+model: OPC UA server
+name: OPC UA server (Kepware KEPServerEX, Ignition, Siemens S7-1500 built-in, others)
+category: generic
+aliases: [opc ua, opcua, opc-ua, kepware, kepserverex, ignition, s7-1500 opc ua, uaexpert]
+summary: Read and write PLC and SCADA tags through an OPC UA server endpoint on the network.
+protocols: [opc-ua]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: opc-ua
+    port: TCP endpoint opc.tcp://<host>:<port>
+    defaults: {port: 4840, note: "Kepware KEPServerEX 49320; Ignition 62541; Siemens S7-1500 4840"}
+    device_settings:
+      Kepware: "OPC UA Configuration Manager: endpoint on the NIC and port 49320; security None and anonymous login are disabled by default on recent versions; trust the client certificate under Trusted Clients."
+      Ignition: "Gateway > Config > OPC UA > Server Settings: anonymous access and 'None' security are options there; tags appear under the [default] provider."
+      Siemens S7-1500: "TIA Portal: CPU properties > OPC UA > Server > Activate OPC UA server; needs an OPC UA runtime licence; enable guest access and/or user management; choose security policies (None can be ticked for testing). Expose DBs as 'accessible from HMI/OPC UA'."
+    notes:
+      - "Node id examples: Kepware ns=2;s=Channel1.Device1.Tag1; S7-1500 ns=3;s=\"DataBlock\".\"Tag\"; Ignition ns=1;s=[default]Folder/Tag."
+first_steps:
+  - "opcua_endpoints opc.tcp://<host>:<port> to see allowed security policies and login types."
+  - "opcua_connect (anonymous or username/password), then opcua_browse from i=85 down to the tags."
+  - "opcua_read a tag; opcua_write only after the owner confirms node and value."
+troubleshooting:
+  - "Connection closed during connect: security None not enabled on the server; use a Basic256Sha256 security string with a client certificate the server trusts."
+  - "BadUserAccessDenied: anonymous disabled or the user lacks rights."
+  - "Endpoint advertises a hostname this PC cannot resolve: use the IP address in the URL."
+references: ["OPC Foundation IEC 62541", "asyncua documentation (github.com/FreeOpcUa/opcua-asyncio)"]

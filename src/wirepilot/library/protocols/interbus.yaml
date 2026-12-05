@@ -1,0 +1,6 @@
+name: INTERBUS
+summary: Phoenix Contact ring bus (RS-485 based, 500 kbit/s / 2 Mbit/s). Needs a bus master.
+physical:
+- rs485
+status: information only
+tools: []

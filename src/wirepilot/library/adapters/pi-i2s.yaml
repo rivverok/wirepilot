@@ -1,0 +1,9 @@
+name: Raspberry Pi I2S (PCM) header
+summary: "I2S on GPIO18 (BCLK, pin 12), GPIO19 (LRCLK, pin 35), GPIO20 (DIN, pin 38), GPIO21 (DOUT, pin 40). Used by audio codecs and I2S microphones through ALSA."
+provides: [i2s]
+hosts: [pi]
+rank: 10
+status: planned
+notes:
+  - I2S capture/playback tools are planned; today, use arecord/aplay with the codec's device tree overlay.
+verified: false

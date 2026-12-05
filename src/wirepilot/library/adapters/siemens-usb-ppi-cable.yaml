@@ -1,0 +1,16 @@
+name: Siemens USB/PPI multi-master cable 6ES7901-3DB30-0XA0 (and RS-232/PPI cable 6ES7901-3CB30-0XA0)
+chip: not confirmed
+summary: Siemens cable from USB (or RS-232) to the S7-200 RS-485 port. The RS-232 PC/PPI cables are the known route for third-party PPI software; the USB version is meant for STEP 7-Micro/WIN.
+provides: [rs485]
+hosts: [pc]
+rank: 25
+usb_ids: []
+drivers:
+  windows: "Siemens PG/PC interface driver (installed with STEP 7-Micro/WIN). Whether a plain COM port is available for other software is not confirmed."
+  linux: "not confirmed"
+wiring:
+  - "Plugs into the S7-200 port (D-sub 9). RS-232 version: set the DIP switches to 9.6 kbit/s, 11 bit (8 data + parity) and PPI/Freeport rather than PPI master mode; the switch positions are printed on the cable."
+notes:
+  - "Alternative: a generic USB-RS485 adapter with A/B to pins 8/3 and ground to pin 5, at 9600 8E1."
+  - "The RS-232 PC/PPI cable switches direction by itself after a delay set by its baud switches; set the switches to the line baud."
+verified: false

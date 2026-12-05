@@ -1,0 +1,14 @@
+name: DMX512 (ANSI E1.11 / DMX512-A)
+summary: Lighting control on RS-485 at 250 kbaud 8N2; break + mark-after-break + start code 0 + up to 512 channel levels, repeated continuously.
+physical: [rs485, dmx512]
+defaults: {baudrate: 250000, framing: 8N2, start_code: 0}
+status: implemented (transmit; Open DMX style and Enttec DMX USB Pro; no RDM)
+tools: [dmx_send, dmx_blackout, dmx_get]
+notes:
+  - "Connector: XLR-5 (pin 1 common, 2 data-, 3 data+); XLR-3 on many low-cost fixtures with the same pin use. Terminate the last fixture with 120 ohm."
+  - "With FTDI/Open DMX adapters the PC makes the timing: the break and mark-after-break come out ms-long instead of ~100 us because each change is a USB request. DMX allows this but refresh drops and strict fixtures can flicker. The DMX USB Pro makes the timing itself."
+  - "RDM (E1.20) is not implemented: it needs bus turnaround with tight timing that USB serial adapters do not give."
+troubleshooting:
+  - "Fixture does nothing: check its DMX start address and mode (channel count), A/B (data+/data-) polarity, and that the stream is running (hold_s)."
+  - "Flicker: try universe_size equal to the channels used (faster packets), break_method=baud, or a DMX USB Pro."
+  - "Lights go dark after the call ends: the fixture's loss-of-signal setting; use hold_s or a Pro adapter that repeats by itself."

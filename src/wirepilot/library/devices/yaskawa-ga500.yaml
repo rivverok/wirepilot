@@ -1,0 +1,43 @@
+vendor: Yaskawa
+model: GA500
+name: Yaskawa GA500 microdrive (MEMOBUS/Modbus RTU)
+category: ac-drive
+aliases: [ga500, cimr-ga5, yaskawa ga500]
+summary: Compact AC drive with built-in RS-485 MEMOBUS/Modbus (Modbus RTU) on the control terminals.
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: Control terminals D+, D-, AC (common)
+    connector: Screw terminals
+    pinout: {D+: "RS-485 +", D-: "RS-485 -", AC: "common"}
+    defaults: {baudrate: 9600, framing: 8N1, unit: 31}
+    device_settings:
+      H5-01 Drive Node Address: "default 1F hex (31)"
+      H5-02 Communication Speed: "3 = 9600 (default), 4 = 19200, 5 = 38400"
+      H5-03 Parity: "0 = none (default), 1 = even, 2 = odd"
+      H5-04 / H5-05 / H5-09: "communication error stop method, detection, detection time"
+      b1-01 Frequency Reference Selection 1: "2 = MEMOBUS/Modbus"
+      b1-02 Run Command Selection 1: "2 = MEMOBUS/Modbus"
+    termination: "Termination resistor DIP switch on the control board ON at the bus end (unverified switch number)."
+    notes:
+      - "Power-cycle after changing H5 parameters."
+registers:
+  note: "MEMOBUS/Modbus register numbers (hex, used directly as the zero-based address). Unverified: check the technical manual."
+  operation_command: {address: 0x0001, access: write, bits: {0: "forward run", 1: "reverse run", 3: "fault reset (verify)"}}
+  frequency_reference: {address: 0x0002, access: write, units: "o1-03 units, default 0.01 Hz"}
+  drive_status_1: {address: 0x0020, access: read}
+  fault_contents: {address: 0x0021, access: read}
+  frequency_reference_monitor: {address: 0x0023, access: read}
+  output_frequency: {address: 0x0024, access: read}
+  output_current: {address: 0x0026, access: read}
+  enter_command: {address: 0x0900, access: write, note: "0x0900 saves parameters to EEPROM, 0x0910 to RAM only"}
+first_steps:
+  - "Set H5-01/02/03, b1-01 = 2, b1-02 = 2; power-cycle."
+  - "open_serial(port, 9600, '8N1'); modbus_read(connection, 31, 0x20, 8) reads the status / monitor block."
+troubleshooting:
+  - "CE fault on the keypad: communication error / timeout (H5-09); keep polling or set H5-05 = 0 while testing."
+  - "Writes are lost at power-off: send the ENTER command (0x0900) to store them."
+references:
+  - "Yaskawa GA500 Technical Manual, MEMOBUS/Modbus communications appendix"

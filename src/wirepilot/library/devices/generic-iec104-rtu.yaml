@@ -1,0 +1,25 @@
+vendor: Generic
+model: IEC 60870-5-104 / -101 RTU
+name: Any IEC 60870-5-104 or -101 substation RTU / gateway
+category: generic
+aliases: [iec104, iec 104, iec101, substation rtu, telecontrol]
+summary: Starting point for an IEC 104 (TCP 2404) or IEC 101 (serial FT1.2) controlled station.
+protocols: [iec60870-5-104, iec60870-5-101]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: iec60870-5-104
+    defaults: {port: 2404, common_address: 1}
+    notes:
+      - "Get from the configuration: common address (station address), allowed client IPs, number of simultaneous clients, IOA list (points list), command IOAs."
+  - type: rs232
+    protocol: iec60870-5-101
+    defaults: {baudrate: 9600, framing: 8E1, link_address: 1, link_address_size: 1, cot_size: 1, common_address_size: 1, ioa_size: 2}
+    notes:
+      - "101 field sizes vary between projects; get them from the interoperability list (or try cot 2, CA 2, IOA 3 if decoding looks wrong)."
+first_steps:
+  - "104: open_tcp(ip, 2404), iec104_start(conn, common_address=1), iec104_interrogation(conn)."
+  - "101: open_serial(port, 9600, framing='8E1'), iec101_configure(...sizes...), iec101_link_init, iec101_interrogation."
+troubleshooting:
+  - "No STARTDT con: another client is connected or this IP is not allowed."
+  - "Cause 46 unknown common address / 47 unknown IOA: check the points list."

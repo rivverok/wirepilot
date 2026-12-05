@@ -1,0 +1,9 @@
+name: DH-485 (Data Highway 485)
+summary: Rockwell token-passing network on RS-485 used by SLC 500 (channel 1 of 5/01-5/03, 1747-AIC links), MicroLogix (via 1761-NET-AIC) and PanelView. Carries PCCC. 19200 bps default, node addresses 0-31.
+physical: [rs485]
+defaults: {baudrate: 19200, framing: 8E1, note: "Token passing with a maximum node address setting; a PC joins as a node through a 1747-UIC/1747-PIC with Rockwell drivers."}
+status: information only (token passing is not implemented; use the processor's DF1 port, or EtherNet/IP via 1761-NET-ENI, instead)
+tools: [library_get, hookup_guide]
+troubleshooting:
+  - "To talk to an SLC 5/03 or MicroLogix from this tool, switch its RS-232 channel to DF1 Full Duplex (pccc_* over DF1) rather than joining DH-485."
+  - "DH-485 RJ45 on SLC is not Ethernet: never plug it into a switch."

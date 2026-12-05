@@ -1,0 +1,14 @@
+name: FTDI USB to RS-232 DB9 cable (US232R, UC232R or any FT232R + MAX3232 cable)
+chip: FTDI FT232R
+summary: The dependable choice for RS-232 ports on drives, PLC programming ports, instruments and old equipment.
+provides: [rs232]
+hosts: [pc, pi]
+rank: 10
+usb_ids: ["0403:6001", "0403:6015"]
+drivers:
+  windows: FTDI VCP (automatic)
+  linux: ftdi_sio (/dev/ttyUSB0)
+wiring:
+  - "DB9 male, DTE pinout: 2 = RXD, 3 = TXD, 5 = GND, 7 = RTS, 8 = CTS, 4 = DTR, 6 = DSR."
+  - Device with a DB9 female DCE port connects with a straight cable; device with a DB9 male (another DTE) needs a null-modem cable (2-3 crossed).
+verified: false

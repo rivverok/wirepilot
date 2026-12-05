@@ -1,0 +1,13 @@
+name: PROFINET (IO, DCP)
+summary: Siemens/PI industrial Ethernet. Cyclic IO runs on raw Ethernet frames (EtherType 0x8892); DCP discovery/naming
+  and acyclic record reads (I&M) are reachable from a normal NIC with raw-socket access.
+physical:
+- ethernet-raw
+defaults:
+  ethertype: '0x8892'
+status: 'planned phase 2: DCP discovery, name/IP assignment, I&M0 read via raw sockets (Linux/Pi as root or CAP_NET_RAW;
+  Windows with Npcap). Acting as an IO controller is out of scope.'
+tools: []
+troubleshooting:
+- 'Devices without a name never get an IP: DCP Set NameOfStation fixes that.'
+- S7-1200/1500 also answer S7comm on TCP 102 for data access (see s7comm).

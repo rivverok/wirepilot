@@ -1,0 +1,27 @@
+vendor: Mitsubishi Electric
+model: FX3U with FX3U-ENET(-ADP / -L)
+name: Mitsubishi FX3U PLC with FX3U-ENET Ethernet module
+category: plc
+aliases: [fx3u, fx3u-enet, fx3u-enet-adp, fx3u-enet-l, fx3g, fx3]
+summary: FX3U/FX3G with an Ethernet module speaking the MC protocol 1E frame (A-compatible); X/Y octal.
+protocols: [mc-protocol]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: mc-protocol
+    port: RJ45 on the FX3U-ENET(-L) module or the FX3U-ENET-ADP adapter
+    connector: RJ45
+    defaults: {port: "set in FX Configurator-EN", frame: 1E binary, series: fx3}
+    device_settings:
+      "FX Configurator-EN > Operational settings": "communication data code binary; 'Enable online change' for writes in RUN"
+      "Open settings": "protocol TCP or UDP, 'MC protocol', port number"
+    notes:
+      - "The FX3U-ENET-ADP only supports MC protocol for a limited set of devices; the FX3U-ENET(-L) module supports the 1E frame commands."
+      - "The 1E frame layout in this tool is from memory of the module manual and has not been checked against a real module."
+first_steps:
+  - "open_tcp(host, port); mc_setup(connection, frame='1e', series='fx3'); mc_read(connection, 'D0', count=10)."
+troubleshooting:
+  - "Complete code 0x5B: the device or range is not accepted; check the abnormal code against the module manual."
+  - "No reply: open settings not set to MC protocol, or binary/ASCII mismatch."
+references:
+  - "FX3U-ENET User's Manual, MC protocol (1E frame)"

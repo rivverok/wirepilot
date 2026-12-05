@@ -1,0 +1,47 @@
+vendor: Siemens
+model: SINAMICS V20
+name: Siemens SINAMICS V20 inverter
+category: ac-drive
+aliases: [v20, 6sl3210-5be]
+summary: Basic inverter with RS-485 on the control terminals; USS by default, Modbus RTU selectable.
+protocols: [siemens-uss, modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: Control terminals P+ and N- (RS-485), 0V for reference
+    connector: Screw terminals on the I/O terminal strip
+    pinout: {P+: "RS-485 A/D+", N-: "RS-485 B/D-", 0V: "reference ground"}
+    defaults: {baudrate: 9600, framing: 8E1, unit: 1}
+    device_settings:
+      Connection macro Cn011: sets up Modbus RTU control (Cn010 is USS)
+      P2023 [RS485 protocol selection]: 1 = USS, 2 = Modbus RTU (power-cycle after changing)
+      P2010 [USS/Modbus baudrate]: index, e.g. 6 = 9600, 7 = 19200, 8 = 38400
+      P2021 [Modbus address]: unit id (default 1)
+      P2014 [telegram off time]: ms without traffic before fault F72 (0 disables)
+      P2034 / P2035: parity / stop bits for Modbus
+      P0700 [command source]: 5 = USS/Modbus on RS-485
+      P1000 [frequency setpoint source]: 5 = USS/Modbus on RS-485
+    wiring:
+      - "Twisted pair to P+ / N-, 0V to the adapter GND. Terminate with 120 ohm at the last device on the bus."
+  - type: rs485
+    protocol: siemens-uss
+    port: Same P+ / N- terminals with P2023 = 1
+    defaults: {baudrate: 9600, framing: 8E1, unit: 0}
+    device_settings:
+      P2011 [USS address]: 0-31
+registers:
+  note: "Modbus register numbers as listed in the V20 operating instructions (40001-based). Subtract 40001 for the protocol address."
+  control_word_STW1: {register: 40100, address: 99, access: write, value_examples: {"0x047E": "ready (OFF1 released)", "0x047F": "run"}}
+  setpoint_HSW: {register: 40101, address: 100, access: write, units: "16384 = 100 % of P2000 reference frequency"}
+  status_word_ZSW1: {register: 40110, address: 109, access: read}
+  actual_speed_HIW: {register: 40111, address: 110, access: read, units: "16384 = 100 % of P2000"}
+first_steps:
+  - "Set connection macro Cn011 (Modbus) or P2023 = 2, P2010 baud, P2021 address; power-cycle."
+  - "wirepilot: open serial 9600 8E1, modbus_read unit 1 address 109 count 2."
+  - "To run: write 0x047E then 0x047F to address 99, setpoint to address 100."
+troubleshooting:
+  - "F72 fault: RS-485 telegram timeout (P2014). Keep polling or set P2014 = 0 while testing."
+  - "No answer at all: P2023 still 1 (USS) — the drive is talking USS. Try uss_transact or change P2023."
+references:
+  - "SINAMICS V20 Operating Instructions, chapter Communicating with the PLC (USS / Modbus RTU)"

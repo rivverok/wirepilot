@@ -1,0 +1,10 @@
+name: Modbus RTU
+summary: Binary master/slave protocol on RS-485 (sometimes RS-232). Unit ids 1-247, CRC-16, frames separated by 3.5 character times of silence.
+physical: [rs485, rs232, rs422]
+defaults: {baudrate: 19200, framing: 8E1, note: "The spec default is 19200 8E1; many devices ship at 9600 8N1."}
+status: implemented
+tools: [modbus_read, modbus_write, modbus_scan_units, modbus_line_scan, analyze_traffic]
+troubleshooting:
+  - "Exception 02: wrong register address. Manuals mix one-based (40001) and zero-based (0) numbering: try address-1."
+  - "Timeouts on every unit: swap A/B, check baud/parity, check the device has Modbus enabled, check ground."
+  - "Bad CRC replies: parity mismatch, missing termination on long runs, or two devices sharing an address."

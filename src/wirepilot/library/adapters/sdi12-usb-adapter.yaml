@@ -1,0 +1,15 @@
+name: SDI-12 USB adapter (dedicated, e.g. the open-source Arduino-based "SDI-12 USB adapter"; or a USB-UART with an SDI-12 level circuit)
+chip: microcontroller handling the SDI-12 break and timing, USB-serial to the PC
+summary: Lets a PC send SDI-12 commands as text; the adapter makes the break and handles the single data wire.
+provides: [sdi12]
+hosts: [pc, pi]
+rank: 10
+drivers:
+  windows: "depends on the USB chip (CH340, FTDI, ATmega16U2)"
+  linux: "in-kernel USB-serial drivers"
+wiring:
+  - "Sensor: +12 V (from the adapter or a separate supply), ground, data. Join the grounds."
+notes:
+  - "Dedicated adapters: use the sdi12_ tools with line=adapter at the adapter's baud (often 9600 8N1)."
+  - "USB-UART + level circuit: line=direct, the tools set 1200 7E1 and send the break."
+verified: false

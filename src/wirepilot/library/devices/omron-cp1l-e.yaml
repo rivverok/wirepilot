@@ -1,0 +1,27 @@
+vendor: Omron
+model: CP1L-EM / CP1L-EL
+name: Omron CP1L-E compact PLC with Ethernet
+category: plc
+aliases: [cp1l-e, cp1l-em, cp1l-el, cp1l, cp1e]
+summary: Compact PLC with built-in Ethernet answering FINS/UDP (and FINS/TCP) on port 9600.
+protocols: [fins]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: fins
+    port: Built-in Ethernet port
+    connector: RJ45
+    defaults: {port: 9600, plc_node: "last IP octet"}
+    device_settings:
+      "CX-Programmer > PLC Settings > Built-in Ethernet": IP address and FINS/UDP address conversion
+    notes:
+      - "Default IP 192.168.250.1 (node 1)."
+      - "The CP1L has DM 0-32767 (EM not present); CIO, W, H, A as in the CP1L manual."
+first_steps:
+  - "fins_identify('192.168.250.1') after giving this PC an address in 192.168.250.x."
+  - "open_udp(host, 9600); fins_setup(connection); fins_read(connection, 'D0', count=10)."
+troubleshooting:
+  - "No reply: check the address conversion mode; with static mode use local_port=9600 and our_node = this PC's last octet."
+  - "End code 1101 on E0_x: the CP1L has no EM area."
+references:
+  - "CP1L-EL/EM CPU Unit Operation Manual (W516), built-in Ethernet"

@@ -1,0 +1,14 @@
+name: SAE J1939
+summary: Heavy vehicle, engine and off-highway protocol on 29-bit CAN. Parameter groups (PGNs) carry parameters (SPNs); request PGN 59904, transport protocol (BAM, RTS/CTS) for messages over 8 bytes, address claim with a 64-bit NAME, DM1 active fault codes.
+physical: [can]
+defaults:
+  bitrate: 250000
+  note: "J1939-14 allows 500000 on newer trucks. 9-pin Deutsch diagnostic connector: A ground, B battery +, C CAN_H, D CAN_L, E CAN shield (F/G are J1708 on older trucks). Type I (black) connectors are 250k, Type II (green) 500k."
+status: implemented (id/PGN decoding, SPN table for EEC1, EEC2, ETC2, CCVS, ET1, EFL/P1, HOURS, LFE, VEP1, AMB, IC1, DD, VD, LFC; request PGN; BAM and RTS/CTS reassembly; address claim NAME decoding; DM1/DM2; passive bus listener)
+tools: [j1939_listen, j1939_request, j1939_address_claims, j1939_read_dm1, j1939_decode, can_read, analyze_can]
+troubleshooting:
+  - "No 29-bit frames: wrong bitrate (try 250000 then 500000), ignition off, or wrong connector pins (C = CAN_H, D = CAN_L)."
+  - "Values show 'not available': the ECU sends 0xFF/0xFFFF for parameters it does not support. That is normal."
+  - "A request gets a NACK (acknowledgement PGN 59392, control 1): the node does not support that PGN."
+  - "Our requests use source address 249 (service tool #1); if another tool on the bus uses 249, pass another source (250)."
+  - "SPN table entries are from public J1939-71 descriptions; confirm scaling against the J1939 digital annex for anything safety-relevant."

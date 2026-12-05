@@ -1,0 +1,11 @@
+name: EtherNet/IP (CIP over TCP/UDP)
+summary: ODVA/Rockwell industrial Ethernet. Explicit messaging on TCP 44818 (encapsulation, sessions, SendRRData/SendUnitData carrying CIP), I/O on UDP 2222, ListIdentity discovery on UDP/TCP 44818. Carries CIP (Logix tags, drive parameters, any object) and PCCC (MicroLogix/SLC/PLC-5).
+physical: [ethernet]
+defaults: {port: 44818, note: "Explicit messaging is TCP 44818. Class 0/1 I/O uses UDP 2222 (not implemented here)."}
+status: implemented (encapsulation, RegisterSession/UnRegisterSession, ListIdentity, ListServices, SendRRData unconnected, SendUnitData class 3 after Forward Open). Not implemented - class 0/1 implicit I/O, CIP Security, ListInterfaces.
+tools: [enip_discover, tcp_probe, enip_list_identity, enip_list_services, enip_session, cip_identity, cip_scan_backplane, cip_get_attribute, cip_request, logix_read, pccc_read, drive_param_read]
+troubleshooting:
+  - "tcp_probe shows 44818 closed: wrong IP, device on another subnet, or Ethernet port without EtherNet/IP (Micro830 has no Ethernet; old SLC 5/05 series A Ethernet speaks CSP on 2222 only)."
+  - "Encapsulation status 0x0064 invalid session handle: the device restarted or dropped the session; the tools register again automatically."
+  - "No reply at all on an open socket: something else listens on 44818, or a firewall/NAT drops it. Try enip_list_identity first (no session needed)."
+  - "enip_discover finds nothing: broadcasts do not cross routers and Windows firewall may block the UDP reply; give the subnet broadcast (e.g. 192.168.1.255) or use tcp_probe on the IP."

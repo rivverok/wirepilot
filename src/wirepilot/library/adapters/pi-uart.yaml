@@ -1,0 +1,10 @@
+name: Raspberry Pi on-board UART (GPIO14 TXD, GPIO15 RXD)
+summary: 3.3 V TTL serial on header pins 8 (TX) and 10 (RX), ground on pin 6. Use a MAX3232 module for RS-232 or a MAX485 module for RS-485.
+provides: [ttl]
+hosts: [pi]
+rank: 20
+drivers:
+  linux: "/dev/serial0. In raspi-config > Interface Options > Serial: login shell over serial = No, serial hardware = Yes. On Pi 3/4/5 add dtoverlay=disable-bt for the full PL011 UART."
+notes:
+  - Never connect RS-232 levels (+/-12 V) or 5 V TTL directly to the Pi pins.
+verified: false

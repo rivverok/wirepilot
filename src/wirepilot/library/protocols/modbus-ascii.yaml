@@ -1,0 +1,6 @@
+name: Modbus ASCII
+summary: Modbus with hex-encoded text frames ':' ... LRC CR LF. Usually 7E1.
+physical: [rs485, rs232]
+defaults: {baudrate: 9600, framing: 7E1}
+status: implemented
+tools: [modbus_read, modbus_write]

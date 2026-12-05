@@ -1,0 +1,31 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: MicroLogix 1400 (1766)
+name: Allen-Bradley MicroLogix 1400 controller (1766-L32xxx)
+category: plc
+aliases: [micrologix, ml1400, "1766", l32bwa, l32awa, l32bxb, l32bwaa, rslogix 500]
+summary: Largest MicroLogix. EtherNet/IP on channel 1 (PCCC), isolated RS-232/485 on channel 0 (mini-DIN) and non-isolated RS-232 on channel 2 (DB9), both DF1 capable. Adds L (long) files.
+protocols: [ethernet-ip, pccc, df1, modbus-rtu, modbus-tcp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: pccc
+    port: Channel 1, RJ45 10/100 EtherNet/IP
+    defaults: {port: 44818, route: ""}
+    device_settings:
+      Channel 1 IP: "Set from the LCD menu, RSLogix 500, or BOOTP/DHCP (factory: BOOTP enabled)"
+  - type: rs232
+    protocol: df1
+    port: Channel 0 (8-pin mini-DIN, isolated) or Channel 2 (DB9, non-isolated)
+    defaults: {baudrate: 19200, framing: 8N1, checksum: crc, node: 1}
+    wiring:
+      - "Channel 0: 1761-CBL-PM02 from a PC DB9. Channel 2: null-modem DB9 cable (1747-CP3 style)."
+    notes:
+      - "The LCD menu (Advanced Set > DCOMM) applies default DF1 settings to channel 0."
+first_steps:
+  - "Ethernet: open_tcp(<ip>, 44818); pccc_diagnostic_status(conn); pccc_read(conn, 'N7:0', 10); pccc_read(conn, 'L9:0') for long files."
+  - "Serial: open_serial(<COM>, 19200, '8N1'); df1_configure(conn); df1_echo(conn)."
+troubleshooting:
+  - "Same as MicroLogix 1100. L (long) files are user-created: give the file number (e.g. L9:0)."
+  - "The IP address is shown on the LCD (Advanced Set > ENET Cfg)."
+references:
+  - "Rockwell 1766-UM001 MicroLogix 1400 Programmable Controllers User Manual"

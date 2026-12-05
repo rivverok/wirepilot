@@ -1,0 +1,33 @@
+vendor: Siemens
+model: SIMATIC S7-1200
+name: Siemens SIMATIC S7-1200 PLC
+category: plc
+aliases: [s7-1200, s71200, "1214c", "1215c", "1212c", "6es7 21"]
+summary: Compact PLC with a PROFINET port; S7comm (PUT/GET) server on TCP 102 once PUT/GET access is enabled.
+protocols: [s7comm, modbus-tcp, profinet]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: s7comm
+    port: PROFINET X1 (RJ45 on the CPU, two ports on 1215C/1217C)
+    connector: RJ45
+    defaults: {port: 102, rack: 0, slot: 1, pdu_size: 480}
+    device_settings:
+      "CPU > Protection & Security > Connection mechanisms": "tick 'Permit access with PUT/GET communication from remote partner'"
+      "DB > Properties > Attributes": "untick 'Optimized block access' for every DB to be read, then compile and download"
+      "CPU > PROFINET interface > Ethernet addresses": IP address and subnet (same subnet as this PC)
+    notes:
+      - "Only global non-optimized DBs, M, I, Q are reachable by address; optimized DB variables have no fixed offsets."
+      - "Offsets of a non-optimized DB are shown in the DB editor's 'Offset' column after compiling."
+first_steps:
+  - "plc_identify(host) or s7_identify(host) to confirm the CPU answers and read its order number."
+  - "open_tcp(host, 102), then s7_connect(connection, rack=0, slot=1)."
+  - "s7_cpu_info(connection) for module name, serial and RUN/STOP."
+  - "s7_read(connection, 'DB1.DBW0') or s7_read(connection, 'DB1.DBD4', dtype='real') using the offsets from the DB editor."
+troubleshooting:
+  - "Error 0x8104 / function not available: PUT/GET not enabled, or not downloaded yet."
+  - "Item code 0x05 on a DB: the DB is optimized; untick 'Optimized block access'."
+  - "Firmware V4.x with 'Full access protection' or a CPU access password: the PG/HMI access level must allow read (and write for s7_write)."
+references:
+  - "S7-1200 System Manual, chapter Communication > S7 communication (GET/PUT)"
+  - "snap7 documentation, S7-1200/1500 notes"

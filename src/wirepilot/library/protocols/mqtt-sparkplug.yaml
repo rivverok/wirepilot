@@ -1,0 +1,7 @@
+name: MQTT and Sparkplug B
+summary: Publish/subscribe telemetry used by IIoT gateways and edge devices (TCP 1883 / 8883 TLS). Sparkplug B adds
+  a topic namespace and protobuf payloads.
+physical:
+- ethernet
+status: 'planned phase 2: subscribe/publish client with Sparkplug B decoding (optional paho-mqtt)'
+tools: []

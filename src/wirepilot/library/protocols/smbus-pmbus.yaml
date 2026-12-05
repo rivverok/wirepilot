@@ -1,0 +1,9 @@
+name: SMBus / PMBus
+summary: 'Power-management command set on I2C (power supplies, DC-DC converters, batteries): READ_VOUT, READ_IOUT,
+  STATUS_WORD, LINEAR11/16 formats.'
+physical:
+- i2c
+status: 'partial: raw access with i2c_read/i2c_write; PMBus command decoding planned phase 2'
+tools:
+- i2c_read
+- i2c_write

@@ -1,0 +1,14 @@
+name: Enttec DMX USB Pro (and API-compatible interfaces)
+chip: FTDI USB bridge + microcontroller that generates DMX timing
+summary: DMX512 output with correct timing made by the interface; it repeats the last packet by itself.
+provides: [dmx512]
+hosts: [pc, pi]
+rank: 10
+usb_ids: ["0403:6001"]
+drivers:
+  windows: "FTDI VCP"
+  linux: "ftdi_sio"
+notes:
+  - "Use dmx_send with adapter=pro: messages 0x7E, label 6, length, start code + slots, 0xE7 (Enttec DMX USB Pro API)."
+  - "Supports RDM and DMX input in its own API; not used by these tools."
+verified: false

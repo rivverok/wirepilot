@@ -1,0 +1,28 @@
+vendor: Mitsubishi Electric
+model: MELSEC Q series with QJ71E71-100
+name: Mitsubishi MELSEC Q series PLC with QJ71E71-100 Ethernet module (or QnUDE built-in Ethernet)
+category: plc
+aliases: [q series, qj71e71, qj71e71-100, q03udv, q04udeh, qnu, melsec q]
+summary: Q-series PLC; MC protocol 3E frame through the QJ71E71 or the built-in port of a QnUDE(H)/QnUDV CPU.
+protocols: [mc-protocol]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: mc-protocol
+    port: RJ45 on the QJ71E71-100 (or the CPU's built-in port)
+    connector: RJ45
+    defaults: {port: "set in GX Works2 open settings", frame: 3E binary, series: q}
+    device_settings:
+      "GX Works2 > Network Parameter > Ethernet/CC IE/MELSECNET > Operation Setting": "communication data code binary or ASCII; tick 'Enable online change' to allow writes in RUN"
+      "Open Setting": "protocol TCP or UDP, open system 'Unpassive' or 'Fullpassive', host port number (e.g. 5000 = 0x1388); procedure 'Procedure exist' (MC)"
+      "Built-in Ethernet (QnUDE/QnUDV)": "PLC Parameter > Built-in Ethernet Port Setting > Open Setting: protocol TCP/UDP, 'MC protocol', port"
+first_steps:
+  - "mc_identify(host, ports=[<configured port>])."
+  - "open_tcp(host, port); mc_read(connection, 'D0', count=10)."
+  - "mc_cpu_model(connection)."
+troubleshooting:
+  - "Port numbers in GX Works2 are entered in hex by default (1388 = 5000)."
+  - "Writes rejected in RUN: 'Enable online change' not set."
+  - "One TCP open setting serves one client; add more open settings for more clients."
+references:
+  - "Q Corresponding Ethernet Interface Module User's Manual (Basic); MELSEC Communication Protocol Reference Manual (SH-080008)"

@@ -1,0 +1,16 @@
+name: USB HART modem (for example MACTek VIATOR USB, ProComSol HM-USB)
+chip: Bell 202 FSK modem with a USB-serial bridge
+summary: Connects a PC to the HART signal of a 4-20 mA loop; appears as a COM port at 1200 baud 8O1.
+provides: [hart]
+hosts: [pc, pi]
+rank: 10
+drivers:
+  windows: "vendor USB-serial driver (often FTDI or Silicon Labs); see the modem's manual"
+  linux: "usually ftdi_sio or cp210x"
+wiring:
+  - "Clip the two leads across the loop resistor (230-1100 ohm, typically 250 ohm) or across the transmitter's terminals. Polarity does not matter for HART."
+  - "Without a loop resistor (e.g. bench test with a lab supply), add 250 ohm in series with the transmitter."
+notes:
+  - "Some RS-232 HART modems key their transmitter with RTS: use rts_keying=true in the hart_ tools. USB modems normally do not need it."
+  - "Check intrinsic-safety rules before connecting in a hazardous area; use an approved modem."
+verified: false

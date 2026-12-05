@@ -1,0 +1,14 @@
+name: SNMP v1/v2c
+summary: Network management protocol on UDP 161. Managed switches, UPSs, PDUs, gateways, serial device servers and many industrial Ethernet devices expose status (interfaces, errors, battery, load) as OIDs. v1/v2c use a community string as the password.
+aliases: [snmp, snmpv2c, mib]
+physical: [ethernet]
+defaults: {port: 161, community: public, write_community: private, version: 2c}
+status: "implemented (GET, GETNEXT, GETBULK, WALK, SET, identify with system group and UPS-MIB, names for MIB-2/IF-MIB/UPS-MIB). SNMPv3, traps and MIB file loading are not implemented."
+tools: [snmp_identify, snmp_get, snmp_get_next, snmp_get_bulk, snmp_walk, snmp_set]
+troubleshooting:
+  - "Timeout on every request: wrong community (agents stay silent instead of answering an error), SNMP disabled, v1-only agent (version=1), access list limiting manager IPs, or firewall."
+  - "noSuchObject / noSuchInstance: the OID is not implemented; walk the parent subtree to see what exists. Scalars need the .0 instance."
+  - "SET fails with noAccess/notWritable: use the write community; many devices ship with SNMP writes disabled."
+  - "Counters wrap at 2^32 on fast links: use ifHCInOctets/ifHCOutOctets (ifXTable, v2c)."
+references:
+  - "RFC 1157 (SNMPv1), RFC 3416 (SNMPv2 PDUs), RFC 1213 (MIB-II), RFC 2863 (IF-MIB), RFC 1628 (UPS-MIB)"

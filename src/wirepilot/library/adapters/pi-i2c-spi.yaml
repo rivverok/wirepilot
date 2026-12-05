@@ -1,0 +1,8 @@
+name: Raspberry Pi I2C and SPI header
+summary: "I2C bus 1 on pins 3 (SDA, GPIO2) and 5 (SCL, GPIO3); SPI0 on pins 19 (MOSI), 21 (MISO), 23 (SCLK), 24 (CE0), 26 (CE1). 3.3 V logic, on-board 1.8 kohm pull-ups on I2C."
+provides: [i2c, spi]
+hosts: [pi]
+rank: 10
+drivers:
+  linux: "Enable in raspi-config > Interface Options (I2C, SPI). Add the service user to the i2c and spi groups. Appears as /dev/i2c-1 and /dev/spidev0.0."
+verified: false

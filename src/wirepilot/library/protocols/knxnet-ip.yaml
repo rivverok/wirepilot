@@ -1,0 +1,12 @@
+name: KNXnet/IP
+summary: KNX building automation over IP (UDP 3671). KNX IP interfaces (tunnelling) and routers (multicast 224.0.23.12) connect a PC to the KNX TP bus. Search and description requests list them with name, individual address, serial and supported services.
+aliases: [knx ip, knx, eib, knxnet]
+physical: [ethernet]
+defaults: {port: 3671, multicast: 224.0.23.12}
+status: "partial (optional feature: SEARCH_REQUEST discovery and DESCRIPTION_REQUEST only; tunnelling, routing and group telegrams are not implemented, use ETS or knxd for those)"
+tools: [knx_search, knx_describe]
+troubleshooting:
+  - "Search finds nothing: multicast does not cross routers or VLANs; the PC needs an address on the KNX IP segment, and Windows firewall must allow inbound UDP. With several network adapters pass local_ip."
+  - "Describe works but ETS cannot connect: the interface allows a limited number of tunnelling connections; close other clients."
+references:
+  - "KNX Standard, Volume 3 Part 8 (KNXnet/IP Core)"

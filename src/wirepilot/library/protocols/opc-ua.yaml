@@ -1,0 +1,13 @@
+name: OPC UA (IEC 62541) client
+summary: Platform-independent industrial client/server protocol on TCP (opc.tcp, default port 4840). Browse an address space of nodes, read/write variable values, call methods. Security policies None, Basic256Sha256 and newer; anonymous, username or certificate login.
+physical: [ethernet]
+defaults: {port: 4840, note: "Kepware KEPServerEX 49320, Ignition 62541, Siemens S7-1500 4840. Requires the optional asyncua library (suggested extra: opcua = [\"asyncua>=1.1\"])."}
+status: implemented with asyncua (GetEndpoints, connect anonymous/username with security None or a Basic256Sha256 certificate string, browse, read attributes, write value)
+tools: [opcua_endpoints, opcua_connect, opcua_browse, opcua_read, opcua_write, opcua_sessions, opcua_disconnect]
+troubleshooting:
+  - "Run opcua_endpoints first: it shows which security policies and login types the server accepts."
+  - "BadSecurityPolicyRejected / connection closed straight away: the server has security None disabled (default on recent Kepware and S7-1500). Use a Basic256Sha256 security string and trust the client certificate on the server."
+  - "BadUserAccessDenied on connect: anonymous login is off; pass username/password. On a write: the user may not write that node."
+  - "BadNodeIdUnknown: node ids are case sensitive and include the namespace index (ns=2;s=...); browse from i=85 to find them."
+  - "Endpoint URL in the server's reply uses a hostname the PC cannot resolve: connect with the IP address; asyncua uses the URL you gave."
+  - "opcua_write changes the running process: confirm node and value with the owner first."

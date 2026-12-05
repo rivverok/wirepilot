@@ -1,0 +1,16 @@
+name: Low-cost CH340 USB to RS-485 dongle (two screw terminals A/B)
+chip: WCH CH340/CH341
+summary: Inexpensive and common. Fine for bench work at 9600-115200 baud; not isolated, no termination, no ground terminal on most.
+provides: [rs485]
+hosts: [pc, pi]
+rank: 40
+usb_ids: ["1a86:7523", "1a86:5523"]
+drivers:
+  windows: CH341SER from wch.cn (Windows 10/11 usually installs it automatically)
+  linux: ch341 (in the kernel)
+wiring:
+  - "Screw terminals A (D+) and B (D-). Some dongles label them the other way round: if nothing answers, swap A and B before anything else."
+  - No GND terminal: on long or noisy runs use an adapter with a ground terminal or isolation.
+notes:
+  - Direction switching is done by a timing circuit on the dongle; at very low baud (1200 and below) some units cut off the end of frames.
+verified: false

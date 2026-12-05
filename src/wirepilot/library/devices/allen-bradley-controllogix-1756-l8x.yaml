@@ -1,0 +1,33 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: ControlLogix 1756-L8x with 1756-EN2T
+name: Allen-Bradley ControlLogix 5580 (1756-L81E..L85E) with 1756-EN2T/EN2TR/EN4TR communication module
+category: plc
+aliases: [controllogix, "1756", l8x, l83e, l85e, l7x, en2t, en2tr, en4tr, logix5580, logix]
+summary: Chassis-based Logix controller. Reach the CPU through an EtherNet/IP module in the same chassis with CIP routing over the backplane (route "1,<cpu slot>"), or directly on the L8xE's embedded Ethernet port.
+protocols: [ethernet-ip, cip]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: ethernet-ip
+    port: RJ45 on the 1756-EN2T/EN2TR/EN4TR module (or the 1756-L8xE front port)
+    defaults: {port: 44818, route: "1,0"}
+    device_settings:
+      EN2T rotary switches: "999 = DHCP/BOOTP (factory); 001-254 = IP 192.168.1.<switches> at power-up; 888 = reset to factory defaults"
+      CPU slot: "Slot number of the 1756-L8x in the chassis (slot 0 is leftmost); the route is 1,<slot>"
+    notes:
+      - "Through an EN2T the CPU is at route '1,<slot>' (port 1 = backplane). Direct requests with route '' reach the EN2T itself (identity of the EN2T, Logix services fail with 0x08)."
+      - "On the L8xE embedded port, route '1,<own slot>' and route '' both reach the controller (unverified for every firmware)."
+      - "Max unconnected message about 500 bytes; Large Forward Open (cip_connect connection_size 4002) allows bigger packets on L7x/L8x."
+first_steps:
+  - "tcp_probe <ip> (or enip_discover) to find the EN2T; open_tcp(<ip>, 44818)."
+  - "cip_scan_backplane(conn) to list modules per slot and find the controller slot."
+  - "cip_identity(conn, '1,<slot>') to read the CPU catalog number and firmware revision."
+  - "logix_tag_list(conn, route='1,<slot>') to list tags, then logix_read(conn, 'TagName', route='1,<slot>')."
+troubleshooting:
+  - "CIP 0x01 extended 0x0312 / 0x0204: nothing at that slot; check the route slot with cip_scan_backplane."
+  - "CIP 0x04 path segment error on a tag: name misspelt, or a program tag that needs 'Program:<program>.<tag>'."
+  - "CIP 0x0F privilege violation on write: tag External Access is Read Only, or the controller is in a protected state."
+  - "Out of connections (0x01/0x0113) on cip_connect: close HMIs/RSLinx sessions or use unconnected messaging (the default)."
+references:
+  - "Rockwell 1756-PM020 Logix 5000 Controllers Data Access"
+  - "Rockwell ENET-UM001 EtherNet/IP Network Devices User Manual"

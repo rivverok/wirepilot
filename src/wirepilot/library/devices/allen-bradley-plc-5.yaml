@@ -1,0 +1,37 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: PLC-5 (1785)
+name: Allen-Bradley PLC-5 processors (1785-L20E/L40E/L80E Ethernet, L20B/L40B/L80B DH+)
+category: plc
+aliases: [plc5, plc-5, "1785", l40e, l80e, l20e, l40b, l80b, rslogix 5]
+summary: Legacy 1771-chassis processor. PLC-5/xxE has Ethernet (PCCC over EtherNet/IP on later series/revisions); channel 0 is RS-232/422/423 DF1; channels 1A/1B are DH+ or Remote I/O.
+protocols: [ethernet-ip, pccc, df1, dh-plus]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: pccc
+    port: Channel 2 RJ45/AUI on PLC-5/xxE
+    defaults: {port: 44818, route: ""}
+    notes:
+      - "Use pccc_read(..., plc5=true): PLC-5 uses PCCC typed read/write (0x68/0x67); the SLC typed logical commands may be refused (STS 0x10)."
+      - "EtherNet/IP needs series E revision D or later (earlier ones are CSP only): unverified."
+  - type: rs232
+    protocol: df1
+    port: Channel 0, 25-pin D (RS-232/422/423 selectable)
+    connector: DB25
+    defaults: {baudrate: 2400, framing: 8N1, checksum: bcc, node: 0}
+    notes:
+      - "Channel 0 settings vary per program (system point-to-point DF1, user/ASCII, DH-485 slave); the values here are a guess at the factory default and are unverified: read them from RSLogix 5 channel configuration."
+  - type: dh-plus
+    protocol: dh-plus
+    port: Channels 1A/1B (3-pin Phoenix or twinax)
+    notes:
+      - "Needs DH+ hardware (1784-U2DHP with RSLinx, or a 1756-DHRIO bridge). Information only."
+first_steps:
+  - "Ethernet: open_tcp(<ip>, 44818); pccc_diagnostic_status(conn); pccc_read(conn, 'N7:0', 5, plc5=true)."
+  - "Serial: open_serial(<COM>, <baud>, '8N1'); df1_configure(conn, checksum='bcc'); df1_echo(conn); pccc_read(conn, 'N7:0', plc5=true)."
+troubleshooting:
+  - "I/O addresses are octal on PLC-5 (I:017/07); the parser takes the numbers as written, so convert octal rack/group to decimal first (unverified mapping)."
+  - "STS 0x10 illegal command: try plc5=true (typed read/write)."
+references:
+  - "Rockwell 1785-UM012 Enhanced and Ethernet PLC-5 Programmable Controllers User Manual"
+  - "Rockwell 1770-6.5.16 DF1 Protocol and Command Set Reference Manual (PLC-5 typed read/write)"

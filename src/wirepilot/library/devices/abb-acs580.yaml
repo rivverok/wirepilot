@@ -1,0 +1,43 @@
+vendor: ABB
+model: ACS580
+name: ABB ACS580 general purpose drive (embedded fieldbus, Modbus RTU)
+category: ac-drive
+aliases: [acs580, acs 580, abb acs580-01]
+summary: AC drive with embedded fieldbus (EFB) RS-485 terminals on the control unit; Modbus RTU when enabled in parameter group 58.
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: EFB terminals on the control unit marked B+, A-, BGND (and shield)
+    connector: Screw terminals
+    pinout: {B+: "RS-485 +", A-: "RS-485 -", BGND: "reference ground"}
+    defaults: {baudrate: 19200, framing: 8E1, unit: 1}
+    device_settings:
+      58.01 Protocol enable: "Modbus RTU"
+      58.03 Node address: "unit id (default 1)"
+      58.04 Baud rate: "default 19.2 kbit/s"
+      58.05 Parity: "default 8 EVEN 1"
+      58.06 Communication control: "Refresh settings: applies 58.xx changes"
+      58.14 / 58.16 Communication loss action / time: "what the drive does when polling stops"
+      58.25 Control profile: "ABB Drives (default)"
+      20.01 Ext1 commands: "Embedded fieldbus, to start/stop over Modbus"
+      22.11 Ext1 speed ref1: "EFB ref1 (or 28.11 for frequency control)"
+    termination: "Termination and bias switches next to the EFB terminals: ON at the bus ends (unverified switch names)."
+    notes:
+      - "Parameter numbers are from the ACS580 firmware manual as remembered; verify before writing."
+registers:
+  note: "Zero-based Modbus addresses for 58.33 addressing mode 0 (unverified)."
+  control_word: {register: 400001, address: 0, access: write, values: {"0x047E": "ready (OFF1 inactive)", "0x047F": "run", "0x04FF": "reset fault (edge)"}}
+  reference_1: {register: 400002, address: 1, access: write, units: "scaled by 46.01 speed scaling (20000 = 46.01)"}
+  status_word: {register: 400051, address: 50, access: read}
+  actual_1: {register: 400052, address: 51, access: read}
+  parameters: "Parameter xx.yy at register 400000 + 100 x xx + yy (01.01 -> 400101, address 100)"
+first_steps:
+  - "Set 58.01 = Modbus RTU, 58.03, 58.04, 58.05, then 58.06 = Refresh settings."
+  - "open_serial(port, 19200, '8E1'); modbus_read(connection, 1, 50, 2) for status word and actual 1."
+troubleshooting:
+  - "No reply: 58.06 not refreshed after changing settings, or A/B swapped."
+  - "Fault 6681 EFB comm loss: polling stopped longer than 58.16."
+references:
+  - "ABB ACS580 standard control program firmware manual, chapter Fieldbus control through the embedded fieldbus interface (EFB)"

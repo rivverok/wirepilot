@@ -1,0 +1,13 @@
+name: NMEA 2000 (IEC 61162-3)
+summary: Marine instrument network on CAN 250 kbit/s with J1939-style 29-bit ids and ISO 11783 network management. GPS, heading, depth, wind, engines, batteries and displays share one powered backbone. Messages over 8 bytes use fast-packet.
+physical: [can]
+defaults:
+  bitrate: 250000
+  note: "Micro-C (M12 5-pin) connector: 1 shield (bare), 2 NET-S +12 V (red), 3 NET-C ground (black), 4 NET-H CAN_H (white), 5 NET-L CAN_L (blue). The backbone needs a terminator at each end and power from one point."
+status: implemented (fast-packet and ISO TP reassembly; decoding of 127250 heading, 127251 rate of turn, 127257 attitude, 128259 speed, 128267 depth, 129025 position, 129026 COG/SOG, 130306 wind, 130310/130312 temperature, 127488/127489 engine, 127508 battery, 126992 time, 126996 product info, 60928 address claim; passive listener; ISO request)
+tools: [n2k_listen, n2k_request, n2k_decode, can_read]
+troubleshooting:
+  - "No frames: backbone not powered (12 V on pins 2/3), missing terminators, or the adapter is wired to the power pair instead of NET-H/NET-L."
+  - "Listen only where possible: transmitting from an adapter without a claimed address is tolerated for ISO requests from the null address 254 but not for normal data."
+  - "Garbled multi-frame messages: fast-packet frames from two senders of the same PGN are kept apart by source address and sequence counter; a dropped frame loses that message."
+  - "Proprietary PGNs (Raymarine SeaTalk NG extensions, Garmin, Navico) are shown raw: see the canboat project for their layouts."

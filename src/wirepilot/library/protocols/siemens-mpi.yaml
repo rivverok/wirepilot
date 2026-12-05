@@ -1,0 +1,14 @@
+name: Siemens MPI (Multi-Point Interface)
+summary: S7-300/400 (and C7) programming bus on RS-485, 187.5 kbit/s by default, token passing on PROFIBUS-like FDL with Siemens-specific upper layers. Not reachable with a plain USB-RS485 adapter.
+physical: [rs485]
+defaults: {baudrate: 187500, note: "MPI address 2 = CPU by default, 0 = PG. 19.2 kbit/s on some old CPUs."}
+status: information only
+tools: []
+hardware_needed:
+  - "Siemens PC Adapter USB (6GK1571-0BA00) or PC Adapter USB A2, CP 5611/5612 cards with the Siemens driver"
+  - "Older serial MPI PC Adapter (6ES7972-0CA2x / 0CA3x): libnodave supports it, this terminal does not"
+  - "Ethernet gateways (e.g. NetLink, S7-LAN style adapters) that make the CPU reachable over ISO-on-TCP: then use the s7comm protocol entry"
+troubleshooting:
+  - "A USB-RS485 adapter on the MPI port shows only token frames (DC xx xx) at 187500 baud: useful to confirm the bus is alive, nothing more."
+references:
+  - "libnodave documentation (MPI adapter protocols)"

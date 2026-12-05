@@ -1,0 +1,24 @@
+vendor: Generic
+model: IEC 62056-21 electricity meter
+name: Electricity meter with IEC 62056-21 optical port (Landis+Gyr, Iskra, Elster, EMH ...)
+category: energy-meter
+aliases: [iec 62056-21, iec 1107, iec 61107, optical port, d0, electricity meter, kwh meter, obis]
+summary: Utility or sub-meter readable through the front optical port (and sometimes an RS-485 / 20 mA terminal) with the IEC 62056-21 readout protocol and OBIS-coded values.
+protocols: [iec62056-21]
+verified: false
+interfaces:
+  - type: optical
+    protocol: iec62056-21
+    port: Optical port on the meter front (IR window with a steel ring for the probe magnet)
+    defaults: {baudrate: 300, framing: 7E1}
+    notes:
+      - "Readout ends with the meter's list of OBIS values, e.g. 1.8.0 import energy total, 2.8.0 export, 1.8.1/1.8.2 tariffs, 32.7.0 L1 voltage."
+      - "Some meters only send a short list unless a manufacturer-specific readout is selected; some need the meter address."
+first_steps:
+  - "Fit the optical probe, open_serial at 300 baud 7E1, run iec62056_readout."
+  - "If identification works but data does not, retry with baud_switch=false."
+troubleshooting:
+  - "Some newer meters push SML (Germany) or DLMS instead and do not answer /?!; they need a different protocol."
+  - "Utility meters may lock data behind a PIN entered on the meter; readout then shows only the totals."
+references:
+  - "IEC 62056-21:2002 Electricity metering - Data exchange for meter reading, tariff and load control - Part 21: Direct local data exchange"

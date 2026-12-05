@@ -1,0 +1,27 @@
+vendor: Omron
+model: CJ2M-CPU3x
+name: Omron CJ2M CPU with built-in EtherNet/IP port
+category: plc
+aliases: [cj2m, cj2m-cpu31, cj2m-cpu32, cj2m-cpu33, cj2m-cpu34, cj2m-cpu35, cj2]
+summary: CJ2M CPU with built-in Ethernet; answers FINS/UDP and FINS/TCP on port 9600 (also EtherNet/IP).
+protocols: [fins, ethernet-ip]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: fins
+    port: Built-in EtherNet/IP port on the CPU
+    connector: RJ45
+    defaults: {port: 9600, plc_node: "last IP octet (rotary node switch on the CPU)"}
+    device_settings:
+      "CX-Programmer > Unit setup (built-in EtherNet/IP port)": IP address, FINS/UDP address conversion (automatic dynamic is the default), FINS/TCP enable
+    notes:
+      - "Default IP 192.168.250.<node>; the node number switch sets the FINS node."
+first_steps:
+  - "fins_identify(host) or plc_identify(host) to read the CPU model."
+  - "open_udp(host, 9600); fins_setup(connection) (nodes from the IP addresses); fins_read(connection, 'D0', count=10)."
+  - "fins_controller_info(connection) for RUN/MONITOR/PROGRAM and error flags."
+troubleshooting:
+  - "No UDP reply with static address conversion: open_udp(host, 9600, local_port=9600) and our_node = this PC's last IP octet."
+  - "End code 1103: address beyond DM 32767 or the EM bank does not exist."
+references:
+  - "CJ2M CPU Unit Software User's Manual; CS/CJ Ethernet Units Operation Manual (W421); FINS Commands Reference (W227)"

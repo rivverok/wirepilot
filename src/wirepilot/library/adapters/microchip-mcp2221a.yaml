@@ -1,0 +1,9 @@
+name: Microchip MCP2221A USB to I2C/UART bridge
+chip: Microchip MCP2221A
+summary: Small USB to I2C master plus UART. Planned I2C backend on Windows; its UART appears as a normal COM port.
+provides: [i2c, ttl]
+hosts: [pc]
+rank: 40
+status: planned for i2c
+usb_ids: ["04d8:00dd"]
+verified: false

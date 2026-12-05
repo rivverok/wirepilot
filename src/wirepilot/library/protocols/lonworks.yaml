@@ -1,0 +1,6 @@
+name: LonWorks / LON
+summary: Echelon building/industrial network (FT-10 twisted pair). Needs a U10/U60 USB interface or a LON/IP router.
+physical:
+- lon
+status: information only
+tools: []

@@ -1,0 +1,46 @@
+vendor: Omron
+model: CP1E
+name: Omron CP1E compact PLC (serial Host Link)
+category: plc
+aliases: [cp1e, cp1e-n, cp1e-na, cp1e-e, sysmac cp1e]
+summary: Compact PLC. N/NA-type CPUs with 30/40/60 points have a built-in RS-232C port and an option board slot (CP1W-CIF01 RS-232C, CP1W-CIF11/12 RS-422A/485); both default to Host Link 9600 7E2 unit 0.
+protocols: [omron-hostlink]
+verified: false
+interfaces:
+  - type: rs232
+    protocol: omron-hostlink
+    port: Built-in RS-232C port (N/NA 30/40/60-point CPUs) or CP1W-CIF01 option board
+    connector: D-sub 9 female on the PLC
+    pinout:
+      "1": "FG (frame ground)"
+      "2": "SD (PLC transmits)"
+      "3": "RD (PLC receives)"
+      "4": "RS (RTS)"
+      "5": "CS (CTS)"
+      "6": "+5 V (for Omron converters only; leave unconnected)"
+      "9": "SG (signal ground)"
+      note: "Standard Omron 9-pin RS-232C layout, unverified for this model: check the CPU manual. Signal ground is pin 9, not pin 5 as on a PC."
+    wiring:
+      - "PC TXD to PLC pin 3, PC RXD to PLC pin 2, PC GND to PLC pin 9; join pins 4 and 5 on the PLC side (as in Omron's XW2Z cables)."
+    defaults: {baudrate: 9600, framing: 7E2, unit: 0}
+    device_settings:
+      "PLC Setup > Built-in RS232C Port (CX-Programmer)": "Mode = Host Link, 9600, 7,2,E, unit number 0 (defaults); transfer to the PLC and power-cycle"
+  - type: rs485
+    protocol: omron-hostlink
+    port: Option board CP1W-CIF11 / CP1W-CIF12 (RS-422A/485), 30/40/60-point N/NA CPUs
+    connector: Screw terminals on the option board
+    defaults: {baudrate: 9600, framing: 7E2, unit: 0}
+    device_settings:
+      "Option board DIP switches": "2-wire / 4-wire selection, termination, echo-back (RS control): set 2-wire and termination ON at the end of the bus (unverified switch numbers: check the CP1W-CIF11 sheet)"
+      "PLC Setup > Serial Option Port": "Mode = Host Link, 9600 7E2, unit number"
+    notes:
+      - "E-type CP1E CPUs have only the USB peripheral port, which speaks Toolbus for CX-Programmer, not Host Link."
+first_steps:
+  - "open_serial(port, 9600, '7E2'), then hostlink_status(connection) (MS command)."
+  - "hostlink_read(connection, 'DM', 0, 10) reads D0-D9."
+  - "hostlink_fins_status(connection) returns the CPU model and RUN/PROGRAM state."
+troubleshooting:
+  - "No reply: port mode is not Host Link (NT Link to an HMI is common), or the framing is 8N1 instead of 7E2."
+  - "End code 01 on writes: CPU in RUN; MONITOR mode allows memory writes."
+references:
+  - "Omron CP1E CPU Unit Software User's Manual (W480), serial communications; W342 command reference"

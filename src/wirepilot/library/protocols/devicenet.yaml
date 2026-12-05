@@ -1,0 +1,13 @@
+name: DeviceNet (ODVA, CIP over CAN)
+summary: Industrial device network carrying CIP on 11-bit CAN at 125, 250 or 500 kbit/s; MAC ids 0-63. Masters use the Predefined Master/Slave Connection Set (Group 2) for explicit messages (parameters) and I/O (poll, strobe, change of state).
+physical: [can]
+defaults:
+  bitrate: 125000
+  note: "125k allows the longest trunk (500 m thick cable), 500k the shortest (100 m). 5-wire cable: red V+ 24 V, white CAN_H, bare shield, blue CAN_L, black V-. 121 ohm terminator at each end of the trunk."
+status: implemented (identifier decoding groups 1-4, duplicate MAC check, Group 2 only unconnected allocate/release, explicit Get/Set_Attribute_Single with fragmentation, Identity object, node scan). Not tested on real hardware.
+tools: [devicenet_scan, devicenet_identity, devicenet_get_attribute, devicenet_set_attribute, devicenet_check_mac, devicenet_decode_id, can_read]
+troubleshooting:
+  - "Nodes do not answer the allocate request: wrong bitrate, no 24 V network power (nodes need bus power to be online), or a PLC scanner already owns them (error 'object state conflict')."
+  - "Pick a master MAC id no node uses (devicenet_check_mac); 0 and 62/63 are typical for tools, but 63 is the default for unconfigured nodes."
+  - "A node with a flashing red network LED has a duplicate MAC or bus-off: check switches and bitrate."
+  - "Do not scan while the line is running under a PLC scanner: allocation attempts can disturb a production network."

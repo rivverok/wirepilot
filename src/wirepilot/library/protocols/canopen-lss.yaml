@@ -1,0 +1,11 @@
+name: CANopen LSS (CiA 305) and PDO mapping
+summary: Layer Setting Services set a CANopen device's node id (and bitrate) over the bus using its 128-bit identity (vendor, product, revision, serial); fastscan finds unconfigured devices. PDO mapping objects (0x1600/0x1A00) describe what each process data frame carries.
+physical: [can]
+defaults: {bitrate: 250000, note: "LSS master -> slaves 0x7E5, slaves -> master 0x7E4. Unconfigured slaves have node id 0xFF and wait for LSS before joining the network."}
+status: implemented (fastscan, identify remote / non-configured slave, inquire identity and node id, switch state global/selective, configure node id, store configuration; PDO communication/mapping read-out with optional EDS names and live frame splitting; EDS parsing). Bit-timing change not offered.
+tools: [canopen_lss_fastscan, canopen_lss_identify, canopen_lss_inquire, canopen_lss_set_node_id, canopen_pdo_map, canopen_pdo_eds, canopen_scan, canopen_sdo_read]
+troubleshooting:
+  - "Fastscan finds nothing: every slave already has a node id (fastscan only involves unconfigured ones); use canopen_lss_inquire with one device on the bus, or canopen_scan."
+  - "canopen_lss_inquire without an identity switches ALL LSS slaves to configuration: with several devices the answers collide."
+  - "New node id not active: send canopen_nmt reset-communication or power-cycle after store."
+  - "PDO mapping shows entries of index 0x0001-0x0007: those are dummy entries (padding), not real objects."

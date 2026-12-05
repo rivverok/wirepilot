@@ -1,0 +1,29 @@
+vendor: Kamstrup
+model: MULTICAL (heat / cooling meter, M-Bus module)
+name: Kamstrup MULTICAL heat meter with wired M-Bus module
+category: energy-meter
+aliases: [multical, multical 302, multical 403, multical 603, kamstrup, heat meter, kam]
+summary: Heat/cooling energy calculator with a plug-in wired M-Bus module; reports energy, volume, power, flow, flow and return temperatures.
+protocols: [mbus]
+verified: false
+interfaces:
+  - type: mbus
+    protocol: mbus
+    port: M-Bus module in the calculator's module slot, two screw terminals
+    connector: screw terminals (polarity free)
+    defaults: {baudrate: 2400, framing: 8E1}
+    device_settings:
+      Primary address: "set by the module configuration or with mbus_set_primary_address; secondary address = the meter's serial / customer number (check the label)"
+    notes:
+      - "Manufacturer code KAM (0x2C2D)."
+      - "Baud rate and primary address defaults depend on the module and its configuration; 2400 baud is common, try 300 if nothing answers."
+      - "Kamstrup also uses manufacturer-specific records; those come back as hex."
+first_steps:
+  - "mbus_scan at 2400 baud (or mbus_scan_secondary if several meters are at address 0)."
+  - "mbus_read with the found address: energy (Wh/J), volume (m3), flow and return temperatures, power, flow."
+troubleshooting:
+  - "Meter not found: the M-Bus module may be a different type (wireless, data module); check the module label."
+  - "Energy shows in J/GJ instead of kWh: the meter is configured for GJ; the decoder reports the unit as sent."
+references:
+  - "Kamstrup MULTICAL technical description, M-Bus module data sheet"
+  - "EN 13757-3"

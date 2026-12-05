@@ -1,0 +1,27 @@
+vendor: Mitsubishi Electric
+model: MELSEC iQ-F FX5U
+name: Mitsubishi MELSEC iQ-F FX5U / FX5UC PLC
+category: plc
+aliases: [fx5u, fx5uc, fx5uj, iq-f, fx5]
+summary: FX5 CPU with built-in Ethernet; SLMP 3E frame on a port configured in GX Works3. X/Y numbering is octal.
+protocols: [mc-protocol, modbus-tcp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: mc-protocol
+    port: Built-in Ethernet port
+    connector: RJ45
+    defaults: {port: "set in GX Works3", frame: 3E binary, series: fx5}
+    device_settings:
+      "GX Works3 > Parameter > FX5UCPU > Module Parameter > Ethernet Port > External Device Configuration": "add 'SLMP Connection Module' with protocol TCP or UDP and a port number; write parameters and power-cycle"
+      "Communication data code": binary or ASCII (Basic Settings of the Ethernet port)
+    notes:
+      - "X and Y are octal (X0-X7, X10-X17...); mc_setup(series='fx5') parses them that way."
+first_steps:
+  - "mc_identify(host, ports=[<configured port>])."
+  - "open_tcp(host, port); mc_setup(connection, series='fx5'); mc_read(connection, 'D0', count=10); mc_read(connection, 'X0', count=16, unit='bit')."
+troubleshooting:
+  - "No reply: SLMP connection module missing in the external device configuration, or the parameters were not written / CPU not restarted."
+  - "Wrong X/Y bits: use series='fx5' (octal numbering)."
+references:
+  - "MELSEC iQ-F FX5 User's Manual (SLMP); SLMP Reference Manual"

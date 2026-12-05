@@ -1,0 +1,16 @@
+name: IEC 60870-5-104
+summary: Telecontrol protocol for electrical substations and grid SCADA (Europe, Asia, Middle East). IEC 101 ASDUs over TCP 2404 with APCI (I/S/U frames), sequence numbers and k/w flow control.
+aliases: [iec 104, iec104, 60870-5-104, t104]
+physical: [ethernet]
+defaults: {port: 2404, common_address: 1, cot_size: 2, common_address_size: 2, ioa_size: 3, k: 12, w: 8}
+status: "implemented (controlling station: STARTDT/STOPDT/TESTFR, general and counter interrogation, clock sync, single/double commands and set points with select/execute, spontaneous data, offline decoder). File transfer, parameter loading and acting as the controlled station are not implemented."
+tools: [iec104_start, iec104_interrogation, iec104_counter_interrogation, iec104_command, iec104_clock_sync, iec104_listen, iec104_test, iec104_stop, iec104_decode, tcp_probe]
+troubleshooting:
+  - "TCP connects but no STARTDT con: the server allows one client (or only configured client IPs); disconnect the main SCADA or add this PC's IP."
+  - "Interrogation answered with cause 46 (unknown common address): wrong common_address; it is often 1, or the station number."
+  - "Command answered with cause 47 (unknown IOA): the IOA is not a command point; command IOAs differ from status IOAs."
+  - "Negative confirmation (P/N bit) to select: interlock, local mode, or select already held by another client."
+  - "Connection dropped after ~15 s idle: t3 TESTFR is expected; tools answer TESTFR act from the server and send S-frames after w I-frames."
+references:
+  - "IEC 60870-5-104:2006 Transmission protocols - network access for IEC 60870-5-101 using standard transport profiles"
+  - "IEC 60870-5-101 (ASDU types and causes of transmission)"

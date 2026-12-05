@@ -1,0 +1,15 @@
+name: IEC 60870-5-101
+summary: Serial telecontrol protocol for substations and RTUs. FT1.2 frames (fixed 10..16, variable 68 L L 68..16, single E5) with 8-bit checksum; unbalanced (master polls class 1/2 data) or balanced mode. Field sizes (link address, COT, common address, IOA) are set per system.
+aliases: [iec 101, iec101, 60870-5-101, t101, ft1.2]
+physical: [rs232, rs485, rs422]
+defaults: {baudrate: 9600, framing: 8E1, link_address: 1, link_address_size: 1, cot_size: 1, common_address_size: 1, ioa_size: 2}
+status: "implemented (unbalanced master: request status, reset link, class 1/2 polling, general interrogation, clock sync, commands, offline decoder). Balanced mode is not implemented."
+tools: [iec101_configure, iec101_link_init, iec101_poll, iec101_interrogation, iec101_clock_sync, iec101_command, iec101_decode, autobaud]
+troubleshooting:
+  - "No reply at all: 101 normally runs 8E1 (even parity); check baud (1200-19200 typical) and the link address."
+  - "Replies with checksum errors or 'does not end with 16': wrong link address size (1 vs 2 bytes) or wrong parity."
+  - "ASDU decodes with 'extra bytes' or truncated objects: COT/common address/IOA sizes do not match the outstation's profile; try cot_size 2, common_address_size 2, ioa_size 3."
+  - "Outstation answers NACK no data to class 2 but ACD is set: poll class 1 (the tools do this automatically)."
+references:
+  - "IEC 60870-5-101:2003 Companion standard for basic telecontrol tasks"
+  - "IEC 60870-5-1 and -2 (FT1.2 frame format and link transmission procedures)"

@@ -1,0 +1,16 @@
+name: OBD-II (J1962) to DB9 cable for PCAN / CANable / Kvaser
+chip: passive cable
+summary: Connects a DB9 CAN adapter to a vehicle's OBD-II port. Two incompatible DB9 pinouts are sold under the same name; check before plugging in.
+provides: [can]
+hosts: [pc, pi]
+rank: 30
+wiring:
+  - "OBD-II J1962 side: pin 6 CAN_H, pin 14 CAN_L, pin 4 chassis ground, pin 5 signal ground, pin 16 battery +12 V (unswitched on most cars)."
+  - "CiA 303-1 DB9 pinout (what PEAK PCAN-USB, Kvaser and DB9 CANable boards expect): DB9 pin 7 CAN_H, pin 2 CAN_L, pin 3 (and 6) ground. Buy or build this variant."
+  - "SparkFun/CANtact-style 'OBD-II to DB9' cables use DB9 pin 3 CAN_H, pin 5 CAN_L, pins 1/2 ground and pin 9 +12 V. On a CiA 303 adapter this puts CAN_H on a ground pin and +12 V on pin 9, which some adapters use as a 5 V supply pin: it does not work and can damage the adapter."
+  - "Measure with a meter before first use: OBD pin 6 to DB9 pin 7 and OBD pin 14 to DB9 pin 2 should beep; DB9 pin 9 should not connect to OBD pin 16."
+notes:
+  - "The car's bus is already terminated (about 60 ohm between pins 6 and 14 with the ignition off): leave the adapter's termination off."
+  - "Open the bus at 500000 first (most cars), 250000 otherwise; obd_detect tries 11-bit and 29-bit addressing."
+  - "Pinouts above are from the J1962 and CiA 303-1 standards as commonly published; this entry is not confirmed with a specific cable."
+verified: false

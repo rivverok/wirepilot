@@ -1,0 +1,13 @@
+name: Mitsubishi FX computer link (dedicated protocol, format 1 and 4)
+summary: Mitsubishi ASCII protocol for FX PLCs on RS-485 / RS-232 boards (FX-485-BD, FX2N-485-BD, FX3U-485-BD, FX-485ADP, FX3U-232-BD). ENQ station PC-no command wait chars sum; BR/WR/BW/WW batch bit/word read/write; up to 16 stations.
+physical: [rs485, rs232]
+defaults: {baudrate: 9600, framing: 7E1, station: 0, note: "Set in D8120 (format, protocol, sum check) and D8121 (station) on FX2N, or in the PLC parameters on FX3U. 9600 7E1 is common but check the PLC."}
+status: implemented (BR, WR, BW, WW; format 1 and 4; sum check on/off; NAK error codes); not verified on hardware
+tools: [fx_link_read, fx_link_write]
+troubleshooting:
+  - "No reply: wrong station number (D8121), format 1 vs 4, sum check setting, or the port is set to non-protocol / N:N link instead of dedicated protocol (computer link)."
+  - "NAK 02: sum check error (line noise, or the PLC has sum check off and we send one, or the reverse). NAK 06/07: device name or number not accepted."
+  - "Devices are 5 characters: D0100, M0012, X0017 (octal), TN005 (timer value), CN010 (counter value)."
+  - "FX-485-BD is 4-wire capable: in 2-wire mode join SDA-RDA and SDB-RDB and set the 2-wire option in D8120 / parameters."
+references:
+  - "Mitsubishi FX Series User's Manual - Data Communication Edition, computer link (dedicated protocol) chapter"

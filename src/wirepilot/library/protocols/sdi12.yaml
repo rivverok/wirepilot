@@ -1,0 +1,14 @@
+name: SDI-12
+summary: Single-wire 1200 baud 7E1 bus for environmental sensors (soil moisture, weather, water level). Datalogger sends break + command (a!, aI!, aM!, aD0!, aC!, aR0!, ?!, aAb!), sensors answer in ASCII.
+physical: [sdi12]
+defaults: {baudrate: 1200, framing: 7E1, address: "0"}
+status: implemented (direct UART + level circuit, or text-command SDI-12 USB adapters)
+tools: [sdi12_scan, sdi12_identify, sdi12_measure, sdi12_command, sdi12_change_address, sdi12_query_address]
+notes:
+  - "Wires: +12 V, ground, data (5 V logic, inverted). A PC needs an SDI-12 adapter or a USB-UART with an SDI-12 level/direction circuit."
+  - "Measurement wait times come from the sensor (aM! -> atttn, ttt seconds); the tools wait for the service request or the announced time."
+  - "CRC variant (aMC!, aCC!, aRC0!): CRC-16/ARC sent as 3 ASCII characters; the tools check it."
+troubleshooting:
+  - "No reply: sensor power (+12 V), common ground, address (scan 0-9, then a-z/A-Z), direct mode needs the break; a dedicated adapter needs line=adapter."
+  - "Garbled replies in direct mode: 7E1 not set, or the level circuit inverts wrongly."
+  - "Values missing: some sensors spread values over D0..D9; sdi12_measure keeps reading until the announced count arrives."

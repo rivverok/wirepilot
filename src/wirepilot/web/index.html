@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WirePilot</title>
+<style>
+  :root { --bg:#0f1419; --panel:#161d26; --line:#253040; --text:#d8dee9; --dim:#7b8794; --acc:#4fa3ff; --rx:#7fd1b9; --tx:#f0b35a; --err:#ff6b6b; --info:#9aa5b1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px system-ui, sans-serif; background:var(--bg); color:var(--text); height:100vh; display:grid; grid-template-rows:auto 1fr; }
+  header { display:flex; align-items:center; gap:16px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .tabs button { background:none; border:none; color:var(--dim); padding:6px 10px; cursor:pointer; font-size:14px; }
+  header .tabs button.on { color:var(--text); border-bottom:2px solid var(--acc); }
+  header .status { margin-left:auto; color:var(--dim); font-size:12px; }
+  main { display:grid; grid-template-columns:300px 1fr 360px; min-height:0; }
+  aside, section { border-right:1px solid var(--line); overflow:auto; padding:12px; min-height:0; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:14px 0 6px; }
+  h2:first-child { margin-top:0; }
+  input, select, textarea { background:#0b1016; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 7px; font:inherit; width:100%; }
+  textarea { font-family:ui-monospace, Consolas, monospace; }
+  label { display:block; font-size:12px; color:var(--dim); margin:6px 0 2px; }
+  button { background:#1f2a37; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 10px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); color:#04121f; border-color:var(--acc); font-weight:600; }
+  .row { display:flex; gap:6px; align-items:center; }
+  .row > * { flex:1; }
+  .list div { padding:6px 8px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; }
+  .list div.on { border-color:var(--acc); background:#132235; }
+  .list small { color:var(--dim); display:block; }
+  #term { display:grid; grid-template-rows:auto 1fr auto auto; height:100%; padding:0; }
+  #termbar { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); }
+  #termbar label { display:inline; margin:0 4px 0 0; }
+  #log { overflow:auto; font-family:ui-monospace, Consolas, monospace; font-size:13px; padding:8px 12px; white-space:pre-wrap; word-break:break-all; }
+  .ev { display:grid; grid-template-columns:88px 26px 1fr; gap:8px; }
+  .ev .t { color:var(--dim); }
+  .ev.rx .d { color:var(--rx); } .ev.tx .d { color:var(--tx); } .ev.error .d { color:var(--err); } .ev.info .d { color:var(--info); font-style:italic; }
+  #sendbar { display:flex; gap:6px; padding:8px 12px; border-top:1px solid var(--line); }
+  #sendbar input { flex:1; font-family:ui-monospace, Consolas, monospace; }
+  #sendbar select { width:auto; }
+  #quick { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 10px; }
+  pre.out { background:#0b1016; border:1px solid var(--line); border-radius:4px; padding:8px; font-size:12px; overflow:auto; max-height:60vh; white-space:pre-wrap; }
+  .hidden { display:none !important; }
+  .tool { border:1px solid var(--line); border-radius:4px; padding:8px; margin-bottom:8px; }
+  .tool summary { cursor:pointer; font-family:ui-monospace, Consolas, monospace; }
+  .tool p { color:var(--dim); font-size:12px; white-space:pre-wrap; }
+  .warn { color:var(--tx); font-size:12px; }
+  #view-settings section { max-width:760px; }
+  .check { display:flex; gap:8px; align-items:flex-start; margin:10px 0; color:var(--text); font-size:14px; }
+  .check input { width:auto; margin-top:3px; }
+  .check small { display:block; color:var(--dim); font-size:12px; }
+  .copy { position:relative; }
+  .copy button { position:absolute; top:4px; right:4px; padding:1px 8px; font-size:12px; }
+  @media (max-width: 1000px) { main { grid-template-columns:1fr; } aside, section { border-right:none; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>WirePilot</h1>
+  <div class="tabs"><button data-tab="terminal" class="on">Terminal</button><button data-tab="tools">All tools</button><button data-tab="settings" id="settingsTab" class="hidden">Settings</button></div>
+  <div class="status" id="status">connecting…</div>
+</header>
+<main id="view-terminal">
+  <aside>
+    <h2>Ports <button id="refreshPorts" style="float:right;padding:1px 6px">↻</button></h2>
+    <div class="list" id="ports"></div>
+    <h2>Open</h2>
+    <label>Kind</label>
+    <select id="kind"><option value="serial">Serial</option><option value="tcp">TCP</option><option value="udp">UDP</option><option value="can">CAN</option><option value="sim">Simulator</option></select>
+    <div id="f-serial">
+      <label>Port</label><input id="s-port" placeholder="COM3 or /dev/ttyUSB0">
+      <div class="row"><div><label>Baud</label><input id="s-baud" value="9600"></div><div><label>Framing</label><input id="s-framing" value="8N1"></div></div>
+    </div>
+    <div id="f-tcp" class="hidden">
+      <div class="row"><div><label>Host</label><input id="t-host" placeholder="192.168.1.10"></div><div style="flex:.5"><label>Port</label><input id="t-port" value="502"></div></div>
+    </div>
+    <div id="f-can" class="hidden">
+      <div class="row"><div><label>Interface</label><input id="c-if" value="socketcan"></div><div><label>Channel</label><input id="c-ch" value="can0"></div></div>
+      <label>Bitrate</label><input id="c-br" value="500000">
+    </div>
+    <div id="f-sim" class="hidden">
+      <label>Device</label><select id="sim-dev"><option>modbus</option><option>scpi</option><option>echo</option></select>
+      <div class="row"><div><label>Baud</label><input id="sim-baud" value="9600"></div><div><label>Framing</label><input id="sim-framing" value="8N1"></div></div>
+      <p class="warn">The Modbus simulator answers only at 19200 8E1, unit 1. Try "Modbus line scan".</p>
+    </div>
+    <p><button class="primary" id="openBtn" style="width:100%">Open</button></p>
+    <h2>Connections</h2>
+    <div class="list" id="conns"></div>
+  </aside>
+  <section id="term">
+    <div id="termbar">
+      <strong id="connTitle">no connection</strong>
+      <span style="margin-left:auto"></span>
+      <label>View</label><select id="viewFmt" style="width:auto"><option value="auto">Auto</option><option value="ascii">ASCII</option><option value="hex">Hex</option><option value="both">Both</option></select>
+      <label><input type="checkbox" id="showTx" checked style="width:auto"> TX</label>
+      <button id="clearView">Clear view</button>
+      <button id="closeConn">Close</button>
+    </div>
+    <div id="log"></div>
+    <div id="sendbar">
+      <select id="sendFmt"><option value="ascii">ASCII</option><option value="hex">Hex</option></select>
+      <input id="sendData" placeholder="Type and press Enter (ASCII supports \r \n \xHH)">
+      <select id="eol"><option value="\r\n">CRLF</option><option value="\r">CR</option><option value="\n">LF</option><option value="">none</option></select>
+      <input id="canId" placeholder="CAN id" class="hidden" style="flex:0 0 90px">
+      <button class="primary" id="sendBtn">Send</button>
+    </div>
+    <div id="quick">
+      <button data-q="analyze_traffic">Analyze traffic</button>
+      <button data-q="autobaud">Autobaud</button>
+      <button data-q="modbus_line_scan">Modbus line scan</button>
+      <button data-q="modbus_scan_units">Modbus unit scan</button>
+      <button data-q="modbus_read">Modbus read…</button>
+      <button data-q="loopback_test">Loopback test</button>
+      <button data-q="analyze_can">Analyze CAN</button>
+      <button data-q="save_capture">Save capture</button>
+    </div>
+  </section>
+  <aside style="border-right:none">
+    <h2>Device library</h2>
+    <div class="row"><input id="libq" placeholder="powerflex, v20, rs485 adapter…"><select id="libHost" style="flex:0 0 70px"><option value="pc">PC</option><option value="pi">Pi</option></select></div>
+    <div class="list" id="libres" style="margin-top:8px"></div>
+    <h2>Result</h2>
+    <pre class="out" id="out">Tool results appear here.</pre>
+  </aside>
+</main>
+<main id="view-tools" class="hidden" style="grid-template-columns:1fr 1fr">
+  <section id="toolList"></section>
+  <section><h2>Result</h2><pre class="out" id="out2"></pre></section>
+</main>
+<main id="view-settings" class="hidden" style="grid-template-columns:1fr 1fr">
+  <section>
+    <h2>Server</h2>
+    <label>Port</label><input id="setPort" type="number" min="1024" max="65535" style="width:140px">
+    <label class="check"><input type="checkbox" id="setNet"><span>Allow other computers to connect<small>MCP and the web terminal become reachable on this computer's network addresses. A token is then required for every request.</small></span></label>
+    <div id="tokenRow" class="hidden"><label>Token</label><div class="row"><input id="setToken" readonly><button id="newToken" style="flex:0 0 auto">New token</button></div></div>
+    <h2>Tools listed to the AI</h2>
+    <label class="check"><input type="radio" name="ts" value="catalog"><span>Core tools plus the catalog (recommended)<small>51 tools; the AI reaches every protocol tool through list_toolsets / describe_tools / run_tool.</small></span></label>
+    <label class="check"><input type="radio" name="ts" value="all"><span>Every tool<small>All protocol tools listed directly: uses much more of the AI's context.</small></span></label>
+    <label class="check"><input type="radio" name="ts" value="some"><span>Core tools plus these groups:</span></label>
+    <div id="tsGroups" style="padding-left:24px"></div>
+    <h2>This app</h2>
+    <label class="check" id="autostartRow"><input type="checkbox" id="setAuto"><span id="autostartLabel">Start with Windows<small>Starts in the tray when you log in, without opening the browser. Off by default.</small></span></label>
+    <label class="check"><input type="checkbox" id="setBrowser"><span>Open the terminal in the browser when the app starts</span></label>
+    <div class="row" style="margin-top:12px"><button class="primary" id="saveSettings" style="flex:0 0 auto">Save</button><span id="setMsg" class="warn"></span></div>
+    <p class="warn">Changing the port, network access, token or tool listing restarts the server and closes open connections.</p>
+  </section>
+  <section style="border-right:none">
+    <h2>Connect an AI</h2>
+    <div id="clientInfo"></div>
+  </section>
+</main>
+<script>
+const qs = new URLSearchParams(location.search);
+const TOKEN = qs.get('token') || localStorage.getItem('wirepilot_token') || '';
+if (qs.get('token')) localStorage.setItem('wirepilot_token', qs.get('token'));
+const $ = id => document.getElementById(id);
+let current = null, lastSeq = 0, timer = null, framed = false;
+
+async function call(name, args = {}) {
+  const r = await fetch('api/tool/' + name, {method:'POST', headers:{'Content-Type':'application/json', ...(TOKEN ? {Authorization:'Bearer ' + TOKEN} : {})}, body: JSON.stringify(args)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function show(obj, el = 'out') { $(el).textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); }
+async function run(name, args, el) { try { const r = await call(name, args); show(r, el); return r; } catch (e) { show('Error: ' + e.message, el); } }
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('view-terminal').classList.toggle('hidden', b.dataset.tab !== 'terminal');
+  $('view-tools').classList.toggle('hidden', b.dataset.tab !== 'tools');
+  $('view-settings').classList.toggle('hidden', b.dataset.tab !== 'settings');
+  if (b.dataset.tab === 'tools') loadTools();
+  if (b.dataset.tab === 'settings') loadSettings();
+});
+
+// ---- Settings tab (only when running as the desktop app) ----
+async function appApi(method, body) {
+  const r = await fetch('api/app/settings', {method, headers:{'Content-Type':'application/json', ...(TOKEN ? {Authorization:'Bearer ' + TOKEN} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function copyBlock(title, text) {
+  return `<label>${esc(title)}</label><div class="copy"><pre class="out">${esc(text)}</pre><button data-copy="${esc(text).replace(/"/g, '&quot;')}">Copy</button></div>`;
+}
+async function loadSettings() {
+  try {
+    const {settings: s, info} = await appApi('GET');
+    $('setPort').value = s.port; $('setNet').checked = s.allow_network; $('setToken').value = s.token || '';
+    $('tokenRow').classList.toggle('hidden', !s.allow_network);
+    $('setAuto').checked = s.start_with_windows; $('setBrowser').checked = s.open_browser_on_start;
+    $('autostartRow').classList.toggle('hidden', !info.autostart_supported);
+    if (!navigator.platform.startsWith('Win')) $('autostartLabel').firstChild.textContent = 'Start at login';
+    const ts = s.toolsets || [];
+    const mode = ts.length === 0 ? 'catalog' : (ts.includes('all') ? 'all' : 'some');
+    document.querySelectorAll('input[name=ts]').forEach(r => r.checked = r.value === mode);
+    $('tsGroups').innerHTML = info.toolsets_available.map(g => `<label class="check"><input type="checkbox" class="tsg" value="${g}" ${ts.includes(g) ? 'checked' : ''}><span>${g}</span></label>`).join('');
+    let html = `<p>MCP endpoint${info.mcp_endpoints.length > 1 ? 's' : ''}: ${info.mcp_endpoints.map(esc).join(', ')}</p>`;
+    if (info.error) html += `<p class="warn">${esc(info.error)}</p>`;
+    html += copyBlock('Claude Code on this computer', info.clients.claude_code_local);
+    if (info.clients.claude_code_other_pc) html += copyBlock('Claude Code on another computer', info.clients.claude_code_other_pc);
+    html += copyBlock('Claude Desktop (claude_desktop_config.json, needs Node.js)', info.clients.claude_desktop);
+    if (info.clients.claude_desktop_stdio) html += copyBlock('Claude Desktop without Node.js (starts its own copy over stdio; do not open the same port from both)', info.clients.claude_desktop_stdio);
+    html += '<p style="color:var(--dim);font-size:12px">Any other MCP client: streamable HTTP at the endpoint above' + (s.allow_network ? ', header Authorization: Bearer &lt;token&gt;.' : '.') + '</p>';
+    $('clientInfo').innerHTML = html;
+    $('clientInfo').querySelectorAll('button[data-copy]').forEach(b => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); });
+  } catch (e) { $('setMsg').textContent = e.message; }
+}
+$('setNet').onchange = () => $('tokenRow').classList.toggle('hidden', !$('setNet').checked);
+async function saveSettings(extra = {}) {
+  const mode = document.querySelector('input[name=ts]:checked')?.value || 'catalog';
+  const groups = [...document.querySelectorAll('.tsg:checked')].map(c => c.value);
+  const body = {port: +$('setPort').value, allow_network: $('setNet').checked, start_with_windows: $('setAuto').checked, open_browser_on_start: $('setBrowser').checked,
+                toolsets: mode === 'catalog' ? [] : (mode === 'all' ? ['all'] : groups), ...extra};
+  try {
+    const r = await appApi('POST', body);
+    if (r.restarting) {
+      $('setMsg').textContent = 'Saved. Restarting the server…';
+      const u = new URL(r.reload_url); const tok = u.searchParams.get('token');
+      if (tok) localStorage.setItem('wirepilot_token', tok); else localStorage.removeItem('wirepilot_token');
+      u.searchParams.set('view', 'settings');
+      setTimeout(() => location.href = u.toString(), 2500);
+    } else { $('setMsg').textContent = 'Saved.'; loadSettings(); }
+  } catch (e) { $('setMsg').textContent = 'Not saved: ' + e.message; }
+}
+$('saveSettings').onclick = () => saveSettings();
+$('newToken').onclick = () => { if (confirm('Make a new token? AI clients using the old one must be set up again.')) saveSettings({new_token: true}); };
+fetch('api/app/settings', {headers: TOKEN ? {Authorization:'Bearer ' + TOKEN} : {}}).then(r => {
+  if (!r.ok) return;
+  $('settingsTab').classList.remove('hidden');
+  if (qs.get('view') === 'settings') $('settingsTab').click();
+}).catch(() => {});
+
+$('kind').onchange = () => {
+  const k = $('kind').value;
+  $('f-serial').classList.toggle('hidden', k !== 'serial');
+  $('f-tcp').classList.toggle('hidden', k !== 'tcp' && k !== 'udp');
+  $('f-can').classList.toggle('hidden', k !== 'can');
+  $('f-sim').classList.toggle('hidden', k !== 'sim');
+};
+
+async function loadPorts() {
+  try {
+    const p = await call('list_ports');
+    $('ports').innerHTML = '';
+    for (const s of p.serial) {
+      const d = document.createElement('div');
+      const ad = s.possible_adapters ? s.possible_adapters.map(a => a.name).join(' / ') : (s.adapter ? s.adapter.name : '');
+      d.innerHTML = `<b>${esc(s.port)}</b><small>${esc(s.description || '')}${s.usb_id ? ' · ' + s.usb_id : ''}</small>${ad ? `<small>${esc(ad)}</small>` : ''}`;
+      d.onclick = () => { $('kind').value = 'serial'; $('kind').onchange(); $('s-port').value = s.port; };
+      $('ports').appendChild(d);
+    }
+    for (const c of (p.can || [])) {
+      const d = document.createElement('div');
+      d.innerHTML = `<b>${esc(c.channel)}</b><small>SocketCAN · ${esc(c.state)}</small>`;
+      d.onclick = () => { $('kind').value = 'can'; $('kind').onchange(); $('c-ch').value = c.channel; };
+      $('ports').appendChild(d);
+    }
+    if (!p.serial.length && !(p.can || []).length) $('ports').innerHTML = '<small style="color:var(--dim)">No ports found. Plug in an adapter and press ↻, or open the simulator.</small>';
+    $('status').textContent = 'connected · ' + p.platform;
+  } catch (e) { $('status').textContent = e.message.includes('token') ? 'token required: open with ?token=…' : 'error: ' + e.message; }
+}
+
+async function loadConns() {
+  const r = await call('list_connections');
+  $('conns').innerHTML = '';
+  for (const c of r.connections) {
+    const d = document.createElement('div');
+    const t = c.transport;
+    const desc = t.port || (t.host ? `${t.host}:${t.port}` : `${t.interface}:${t.channel}`);
+    d.className = c.id === current ? 'on' : '';
+    d.innerHTML = `<b>${esc(c.id)}</b> ${esc(desc)}<small>${t.baudrate ? t.baudrate + ' ' + (t.framing || '') : (t.bitrate ? t.bitrate + ' bit/s' : '')} · rx ${c.stats.rx_bytes} B · tx ${c.stats.tx_bytes} B${c.echo ? ' · echo' : ''}${c.last_error ? ' · ' + esc(c.last_error) : ''}</small>`;
+    d.onclick = () => select(c.id, c);
+    $('conns').appendChild(d);
+  }
+  if (!current && r.connections.length) select(r.connections[0].id, r.connections[0]);
+  if (current && !r.connections.find(c => c.id === current)) { current = null; $('connTitle').textContent = 'no connection'; }
+}
+
+function select(id, c) {
+  current = id; lastSeq = 0; $('log').innerHTML = '';
+  framed = c && c.framed && c.transport.kind === 'can';
+  $('canId').classList.toggle('hidden', !framed);
+  const t = c ? c.transport : {};
+  $('connTitle').textContent = id + ' · ' + (t.port || (t.host ? t.host + ':' + t.port : (t.interface ? t.interface + ':' + t.channel : '')));
+  loadConns();
+}
+
+function fmtTime(t) { const d = new Date(t * 1000); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'); }
+
+async function poll() {
+  if (!current) return;
+  try {
+    const r = await call('traffic_log', {connection: current, since_seq: lastSeq, limit: 500});
+    const v = $('viewFmt').value, showTx = $('showTx').checked;
+    const atBottom = $('log').scrollTop + $('log').clientHeight >= $('log').scrollHeight - 20;
+    for (const e of r.events) {
+      lastSeq = e.seq;
+      if (e.dir === 'tx' && !showTx) continue;
+      let text = '';
+      if (e.dir === 'rx' || e.dir === 'tx') {
+        const binary = (e.ascii.match(/\\x[0-9a-f]{2}/g) || []).length * 4 > e.ascii.length / 2;
+        const vv = v === 'auto' ? (binary ? 'hex' : 'ascii') : v;
+        text = vv === 'hex' ? e.hex : vv === 'ascii' ? e.ascii : (e.ascii + '\n' + e.hex);
+        if (e.meta && e.meta.can_id !== undefined) text = 'id 0x' + e.meta.can_id.toString(16).toUpperCase() + '  ' + e.hex;
+      } else text = (e.meta && e.meta.text) || '';
+      const div = document.createElement('div');
+      div.className = 'ev ' + e.dir;
+      div.innerHTML = `<span class="t">${fmtTime(e.t)}</span><span>${e.dir === 'rx' ? '◀' : e.dir === 'tx' ? '▶' : e.dir === 'error' ? '!' : '·'}</span><span class="d">${esc(text)}</span>`;
+      $('log').appendChild(div);
+    }
+    if (atBottom) $('log').scrollTop = $('log').scrollHeight;
+  } catch (e) { /* connection closed */ }
+}
+
+$('openBtn').onclick = async () => {
+  const k = $('kind').value;
+  let r;
+  if (k === 'serial') r = await run('open_serial', {port: $('s-port').value, baudrate: +$('s-baud').value, framing: $('s-framing').value});
+  else if (k === 'tcp') r = await run('open_tcp', {host: $('t-host').value, port: +$('t-port').value});
+  else if (k === 'udp') r = await run('open_udp', {host: $('t-host').value, port: +$('t-port').value});
+  else if (k === 'can') r = await run('open_can', {interface: $('c-if').value, channel: $('c-ch').value, bitrate: +$('c-br').value});
+  else r = await run('open_sim', {device: $('sim-dev').value, baudrate: +$('sim-baud').value, framing: $('sim-framing').value});
+  if (r && r.connection) select(r.connection, r);
+};
+$('closeConn').onclick = async () => { if (current) { await run('close_connection', {connection: current}); current = null; $('log').innerHTML = ''; loadConns(); } };
+$('clearView').onclick = () => { $('log').innerHTML = ''; };
+
+async function doSend() {
+  if (!current) return show('Open a connection first.');
+  const fmt = $('sendFmt').value; let data = $('sendData').value;
+  try {
+    if (framed) await call('can_send', {connection: current, can_id: parseInt($('canId').value, 16), data});
+    else await call('send', {connection: current, data: fmt === 'ascii' ? data + $('eol').value.replace(/\r/g, '\\r').replace(/\n/g, '\\n') : data, format: fmt});
+    $('sendData').select();
+  } catch (e) { show('Error: ' + e.message); }
+}
+$('sendBtn').onclick = doSend;
+$('sendData').onkeydown = e => { if (e.key === 'Enter') doSend(); };
+
+document.querySelectorAll('#quick button').forEach(b => b.onclick = async () => {
+  if (!current) return show('Open a connection first.');
+  const q = b.dataset.q; const args = {connection: current};
+  if (q === 'save_capture') args.filename = 'capture-' + new Date().toISOString().replace(/[:.]/g, '-');
+  if (q === 'modbus_read') {
+    const s = prompt('unit, address, count, fc (e.g. 1,0,10,3)', '1,0,10,3'); if (!s) return;
+    const [u, a, n, f] = s.split(',').map(x => +x.trim()); Object.assign(args, {unit: u, address: a, count: n || 1, fc: f || 3});
+  }
+  if (q === 'modbus_scan_units') { const s = prompt('first,last unit', '1,32'); if (!s) return; const [f, l] = s.split(',').map(Number); Object.assign(args, {first: f, last: l}); }
+  show('Running ' + q + '…');
+  await run(q, args); loadConns();
+});
+
+let libTimer = null;
+$('libq').oninput = () => { clearTimeout(libTimer); libTimer = setTimeout(searchLib, 250); };
+async function searchLib() {
+  const r = await call('library_search', {query: $('libq').value});
+  $('libres').innerHTML = '';
+  for (const e of r.results) {
+    const d = document.createElement('div');
+    d.innerHTML = `<b>${esc(e.name)}</b><small>${e.kind}${e.verified ? '' : ' · unverified'} · ${esc(e.summary || '')}</small>`;
+    d.onclick = () => e.kind === 'device' ? run('hookup_guide', {device: e.id, host: $('libHost').value}) : run('library_get', {entry_id: e.id});
+    $('libres').appendChild(d);
+  }
+}
+
+let toolsLoaded = false;
+async function loadTools() {
+  if (toolsLoaded) return; toolsLoaded = true;
+  const r = await fetch('api/tools', {headers: TOKEN ? {Authorization: 'Bearer ' + TOKEN} : {}}).then(x => x.json());
+  const groups = r.groups || {all: Object.keys(r.tools)};
+  for (const [group, names] of Object.entries(groups)) {
+   const h = document.createElement('h2'); h.textContent = group + ' (' + names.length + ')'; $('toolList').appendChild(h);
+   for (const name of names) {
+    const t = r.tools[name];
+    const det = document.createElement('details'); det.className = 'tool';
+    let html = `<summary>${name}</summary><p>${esc(t.doc)}</p>`;
+    for (const p of t.params) html += `<label>${p.name}${p.required ? ' *' : ''} <span style="opacity:.6">${esc(p.type)}</span></label><input data-p="${p.name}" data-type="${esc(p.type)}" value="${p.default === null || p.default === undefined ? (p.name === 'connection' && current ? current : '') : esc(String(p.default))}">`;
+    html += `<p><button class="primary">Run</button></p>`;
+    det.innerHTML = html;
+    det.querySelector('button').onclick = () => {
+      const args = {};
+      det.querySelectorAll('input').forEach(i => {
+        if (i.value === '') return;
+        const ty = i.dataset.type; let v = i.value;
+        if (/list|dict/.test(ty)) { try { v = JSON.parse(v); } catch { v = v.split(',').map(x => isNaN(+x) ? x.trim() : +x); } }
+        else if (/int|float/.test(ty) && !isNaN(+v)) v = +v;
+        else if (/bool/.test(ty)) v = v === 'true' || v === '1';
+        args[i.dataset.p] = v;
+      });
+      run(name, args, 'out2');
+    };
+    $('toolList').appendChild(det);
+   }
+  }
+}
+
+$('refreshPorts').onclick = loadPorts;
+loadPorts(); loadConns(); searchLib();
+timer = setInterval(poll, 250);
+setInterval(loadConns, 3000);
+</script>
+</body>
+</html>

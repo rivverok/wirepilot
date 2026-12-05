@@ -1,0 +1,8 @@
+name: AS-Interface (AS-i)
+summary: Two-wire sensor/actuator bus with its own power supply and master. Masters expose the data via Modbus TCP,
+  EtherNet/IP or PROFINET gateways.
+physical:
+- as-i
+status: 'information only: talk to the AS-i gateway with modbus/cip tools'
+tools:
+- modbus_read

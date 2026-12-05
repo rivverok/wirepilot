@@ -1,0 +1,15 @@
+name: Prologix GPIB-USB controller (also GPIB-ETHERNET; AR488 Arduino clones are command compatible)
+chip: FTDI USB-serial + microcontroller
+summary: Turns a GPIB instrument into a text conversation over a USB COM port (or TCP 1234 for the Ethernet model).
+provides: [gpib]
+hosts: [pc, pi]
+rank: 10
+usb_ids: ["0403:6001"]
+drivers:
+  windows: "FTDI VCP (Windows Update)"
+  linux: "ftdi_sio (/dev/ttyUSB0)"
+notes:
+  - "USB id is the FTDI default and is shared with many other FTDI adapters; identify the controller with ++ver (gpib_setup)."
+  - "Baud rate setting is ignored by the GPIB-USB; 115200 8N1 is fine."
+  - "AR488: Arduino Nano/Uno/Mega based open-source controller with the same ++ commands; default 115200 baud; resets when the port opens."
+verified: false

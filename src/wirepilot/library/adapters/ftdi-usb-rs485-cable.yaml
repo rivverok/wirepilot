@@ -1,0 +1,17 @@
+name: FTDI USB-RS485 cable (USB-RS485-WE-1800-BT or similar FT232R-based RS-485 adapter)
+chip: FTDI FT232R
+summary: Reliable 2-wire RS-485 with automatic direction control (TXDEN); drivers built into Windows and Linux.
+provides: [rs485]
+hosts: [pc, pi]
+rank: 10
+usb_ids: ["0403:6001"]
+drivers:
+  windows: FTDI VCP (installed automatically by Windows Update)
+  linux: ftdi_sio (in the kernel; appears as /dev/ttyUSB0)
+wiring:
+  - "Wire-ended FTDI cable colours: orange = Data+ (A), yellow = Data- (B), black = GND, red = +5 V out (leave unconnected), brown + green = 120 ohm terminator (join them to terminate). Check the datasheet for your cable's revision."
+  - Connect GND to the device's RS-485 common/0V when the device has one; RS-485 without a common reference is a frequent cause of errors.
+notes:
+  - Does not echo transmitted bytes.
+  - "FTDI latency timer defaults to 16 ms; for fast Modbus polling set it to 1 ms (Windows: Device Manager > Port Settings > Advanced; Linux: echo 1 > /sys/bus/usb-serial/devices/ttyUSB0/latency_timer)."
+verified: false

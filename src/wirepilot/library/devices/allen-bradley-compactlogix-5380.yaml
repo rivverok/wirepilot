@@ -1,0 +1,28 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: CompactLogix 5380 (5069-L3xxER)
+name: Allen-Bradley CompactLogix 5380 controller (5069-L306ER ... 5069-L380ERM)
+category: plc
+aliases: [compactlogix, "5380", "5069", l306er, l310er, l320er, l330er, l340er, l380er, 1769-l3x, logix]
+summary: Compact Logix controller with two embedded Gigabit Ethernet ports. Logix tags via CIP on the controller's own IP (route "1,0" or empty).
+protocols: [ethernet-ip, cip]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: ethernet-ip
+    port: Embedded RJ45 A1/A2 (linear/DLR or dual-IP mode)
+    defaults: {port: 44818, route: "1,0"}
+    device_settings:
+      IP address: "Set in Studio 5000 / BOOTP-DHCP server; factory default is DHCP enabled"
+    notes:
+      - "Logix services answer on route '1,0' (backplane slot 0 = the controller); most firmware also answers with an empty route."
+      - "1769-L3x CompactLogix (5370) behaves the same way for tag access."
+first_steps:
+  - "tcp_probe <ip>; open_tcp(<ip>, 44818)."
+  - "cip_identity(conn) and cip_identity(conn, '1,0') to confirm the controller."
+  - "logix_tag_list(conn) then logix_read(conn, 'Tag')."
+troubleshooting:
+  - "If route '1,0' fails with 0x01/0x0311 try route '' (and vice versa)."
+  - "Program tags are 'Program:<program>.<tag>'; logix_tag_list returns them in that form."
+references:
+  - "Rockwell 1756-PM020 Logix 5000 Controllers Data Access"
+  - "Rockwell 5069-UM001 CompactLogix 5380 and Compact GuardLogix 5380 Controllers User Manual"

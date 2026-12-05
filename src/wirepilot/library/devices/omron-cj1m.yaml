@@ -1,0 +1,37 @@
+vendor: Omron
+model: CJ1M-CPU1x
+name: Omron CJ1M CPU (built-in RS-232C port, Host Link)
+category: plc
+aliases: [cj1m, cj1m-cpu11, cj1m-cpu12, cj1m-cpu13, cj1m-cpu21, cj1m-cpu22, cj1m-cpu23, cj1]
+summary: Modular CJ-series CPU with a peripheral port (Toolbus) and a built-in RS-232C port that runs Host Link (C-mode and FINS). CJ1W-SCU21/41 serial units add more Host Link ports.
+protocols: [omron-hostlink]
+verified: false
+interfaces:
+  - type: rs232
+    protocol: omron-hostlink
+    port: Built-in RS-232C port on the CPU front
+    connector: D-sub 9 female
+    pinout:
+      "1": "FG (frame ground)"
+      "2": "SD (PLC transmits)"
+      "3": "RD (PLC receives)"
+      "4": "RS (RTS)"
+      "5": "CS (CTS)"
+      "6": "+5 V (for Omron converters only; leave unconnected)"
+      "9": "SG (signal ground)"
+      note: "Standard Omron 9-pin RS-232C layout, unverified for this model: check the CPU manual. Signal ground is pin 9, not pin 5 as on a PC."
+    wiring:
+      - "PC TXD to PLC pin 3, PC RXD to PLC pin 2, PC GND to PLC pin 9; join pins 4 and 5 on the PLC side (as in Omron's XW2Z cables)."
+    defaults: {baudrate: 9600, framing: 7E2, unit: 0}
+    device_settings:
+      "CPU DIP switch pin 5": "selects PLC Setup settings vs default / auto-detect settings for the RS-232C port; check the CJ1 operation manual (W393) for which position gives Host Link 9600 7E2"
+      "PLC Setup > Host Link port": "Mode = Host Link, baud, format, unit number"
+    notes:
+      - "Omron cable XW2Z-200S-CV / XW2Z-500S-CV plus CS1W-CIF31 for USB."
+first_steps:
+  - "open_serial(port, 9600, '7E2'); hostlink_fins_status(connection) for model and mode; hostlink_read(connection, 'DM', 0, 10)."
+troubleshooting:
+  - "No reply: DIP switch pin 5 / PLC Setup put the port in Toolbus or NT Link mode; or wrong framing."
+  - "RL/WL answer IC on CJ: LR does not exist as an area; it is CIO 1000-1199 (read with hostlink_read area CIO)."
+references:
+  - "Omron CJ Series Operation Manual (W393), CS/CJ Communications Commands Reference (W342)"

@@ -1,0 +1,31 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: SLC 5/05 (1747-L55x)
+name: Allen-Bradley SLC 500 5/05 processor (1747-L551, L552, L553)
+category: plc
+aliases: [slc, slc500, slc 5/05, slc505, 1747-l55, l551, l552, l553, rslogix 500, slc 5/03, slc 5/04]
+summary: Modular SLC 500 processor with Ethernet on channel 1 (PCCC over EtherNet/IP on series C and later firmware) and RS-232 DF1 on channel 0. SLC 5/03 and 5/04 share the channel 0 DF1 behaviour.
+protocols: [ethernet-ip, pccc, df1, dh485]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: pccc
+    port: Channel 1, RJ45 10Base-T (10/100 on series C)
+    defaults: {port: 44818, route: ""}
+    notes:
+      - "Older series/firmware speak only CSP (TCP 2222), not EtherNet/IP; tcp_probe shows whether 44818 is open. EtherNet/IP support from OS501 series C FRN 5 (unverified)."
+  - type: rs232
+    protocol: df1
+    port: Channel 0, DB9 male (DTE)
+    connector: DB9
+    defaults: {baudrate: 19200, framing: 8N1, checksum: crc, node: 1}
+    wiring:
+      - "PC to channel 0: null-modem DB9 female-female cable (1747-CP3 or equivalent)."
+first_steps:
+  - "Ethernet: tcp_probe <ip> (44818 open?); open_tcp(<ip>, 44818); pccc_diagnostic_status(conn); pccc_read(conn, 'N7:0')."
+  - "Serial: open_serial(<COM>, 19200, '8N1'); df1_configure(conn); pccc_read(conn, 'N7:0')."
+troubleshooting:
+  - "44818 closed but 2222 open: CSP-only firmware; flash newer firmware or use channel 0 DF1."
+  - "I/O addressing I:slot.word/bit: the element is the slot, sub-element the word (unverified for expansion racks)."
+references:
+  - "Rockwell 1747-UM011 SLC 500 Modular Hardware Style User Manual"
+  - "Rockwell 1770-6.5.16 DF1 Protocol and Command Set Reference Manual"

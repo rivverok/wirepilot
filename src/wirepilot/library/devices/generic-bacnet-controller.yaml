@@ -1,0 +1,30 @@
+vendor: Generic
+model: BACnet controller
+name: Any BACnet building controller (HVAC/AHU/VAV controller, chiller, boiler, BACnet router)
+category: generic
+aliases: [bacnet, bms, bas, hvac controller, ddc, ahu controller, vav]
+summary: Starting point for a BACnet/IP device or an MS/TP device behind a BACnet router.
+protocols: [bacnet-ip, bacnet-mstp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: bacnet-ip
+    defaults: {port: 47808}
+    notes:
+      - "Each device has a device instance (0-4194302) unique on the BACnet internetwork; Who-Is finds it."
+  - type: rs485
+    protocol: bacnet-mstp
+    defaults: {baudrate: 38400, framing: 8N1}
+    wiring:
+      - "MS/TP trunk: A/B (+/-) twisted pair plus reference; daisy chain, no stubs."
+    termination: 120 ohm at both ends; bias at one point only (often the router).
+    notes:
+      - "MAC addresses 0-127 for masters, 128-254 for slaves; Max_Master on every master just above the highest master MAC."
+first_steps:
+  - "bacnet_who_is(target=<subnet broadcast, e.g. 192.168.1.255>) to list device instances and IPs."
+  - "open_udp(device_ip, 47808); bacnet_device_info(conn, <instance>); bacnet_object_list(conn, <instance>)."
+  - "Read points with bacnet_read_property; write only after the user confirms, with a priority (8 manual), and relinquish (null) afterwards."
+  - "MS/TP devices: through the router use dnet/dadr from Who-Is; on the trunk itself mstp_listen at 38400/76800 shows the token ring."
+troubleshooting:
+  - "No I-Am on Windows: firewall blocks inbound UDP 47808 broadcasts."
+  - "Writes revert: a higher priority holds the point, or the controller's program overwrites it each scan."

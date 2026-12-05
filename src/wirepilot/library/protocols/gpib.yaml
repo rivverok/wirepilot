@@ -1,0 +1,15 @@
+name: GPIB / IEEE-488 (Prologix GPIB-USB, GPIB-ETHERNET, AR488)
+summary: Parallel instrument bus of older lab instruments, reached through a text-command controller (++addr, ++read eoi ...). SCPI and pre-SCPI commands go through unchanged.
+physical: [gpib, usb, ethernet]
+defaults: {baudrate: 115200, framing: 8N1, tcp_port: 1234, eos: lf, eoi: true}
+status: implemented (controller mode)
+tools: [gpib_setup, gpib_query, gpib_control, gpib_scan, scpi_query]
+notes:
+  - "Prologix GPIB-USB: USB virtual COM port (FTDI); baud setting is ignored. GPIB-ETHERNET: open_tcp(host, 1234)."
+  - "AR488 (Arduino) implements the Prologix ++ command set over its USB serial port (115200 by default); allow ~2 s after opening for the Arduino reset."
+  - "Device mode (++mode 0, the PC as a GPIB device) is not covered."
+troubleshooting:
+  - "No ++ver answer: wrong COM port, another program holds the port, or (AR488) the board is still resetting."
+  - "Instrument silent: check its GPIB address in the front-panel menu and that its remote interface is GPIB, not RS-232."
+  - "Replies cut short or late: raise ++read_tmo_ms (gpib_setup read_timeout_ms) for slow measurements."
+  - "Older HP instruments do not know *IDN?; try ID? or the command set in the manual."

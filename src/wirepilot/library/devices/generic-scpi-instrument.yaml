@@ -1,0 +1,21 @@
+vendor: Generic
+model: SCPI instrument
+name: SCPI bench instrument (power supply, DMM, load, scope)
+category: instrument
+aliases: [scpi, keysight, rigol, siglent, tektronix, bk precision]
+summary: Instruments that speak SCPI over RS-232, USB virtual COM, or LAN.
+protocols: [scpi]
+verified: true
+interfaces:
+  - type: ethernet
+    protocol: scpi
+    port: LAN, TCP 5025 (raw socket)
+    defaults: {port: 5025}
+  - type: rs232
+    protocol: scpi
+    port: DB9 RS-232 on the rear panel
+    defaults: {baudrate: 9600, framing: 8N1, terminator: "\\n"}
+    wiring:
+      - "Many instruments need a null-modem cable and hardware handshake off (or on) to match the instrument menu."
+first_steps:
+  - "scpi_query *IDN? ; then SYST:ERR? to check for command errors."

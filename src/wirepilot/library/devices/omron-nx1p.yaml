@@ -1,0 +1,26 @@
+vendor: Omron
+model: NX1P2
+name: Omron NX1P2 machine controller
+category: plc
+aliases: [nx1p, nx1p2, nx102, nj, sysmac]
+summary: Sysmac NX1P2 controller; FINS on port 9600 reaches only variables mapped to CJ-compatible memory.
+protocols: [fins, ethernet-ip]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: fins
+    port: EtherNet/IP port 1
+    connector: RJ45
+    defaults: {port: 9600}
+    device_settings:
+      "Sysmac Studio > Controller Setup > Built-in EtherNet/IP Port Settings": "IP address; FINS enabled (FINS/UDP and FINS/TCP)"
+      "Variables": "give a global variable an AT specification such as %D100 (or %W0) so FINS can read it at that address"
+    notes:
+      - "Variables without an AT specification are not reachable by FINS memory reads."
+first_steps:
+  - "fins_identify(host)."
+  - "open_udp(host, 9600); fins_setup(connection); fins_read(connection, 'D100') for a variable mapped AT %D100."
+troubleshooting:
+  - "End code 1101 (area classification missing): the CJ memory area is not enabled; map variables with AT %D... or enable 'memory used for CJ-series units'."
+references:
+  - "NX-series NX1P2 CPU Unit Built-in EtherNet/IP Port User's Manual (W593), FINS section"

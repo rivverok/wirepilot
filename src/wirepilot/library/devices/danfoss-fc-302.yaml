@@ -1,0 +1,39 @@
+vendor: Danfoss
+model: VLT AutomationDrive FC 302
+name: Danfoss VLT AutomationDrive FC 302 (also FC 301)
+category: ac-drive
+aliases: [fc302, fc 302, fc301, vlt automationdrive, danfoss vlt]
+summary: AC drive with RS-485 on the control terminals. FC protocol by default; Modbus RTU selectable with 8-30.
+protocols: [danfoss-fc, modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: danfoss-fc
+    port: Control terminals 68 (P, RS-485 +) and 69 (N, RS-485 -), 61 (common / shield)
+    connector: Screw terminals on the control card
+    pinout: {"68": "RS-485 + (P)", "69": "RS-485 - (N)", "61": "common, shield via RC link"}
+    defaults: {baudrate: 9600, framing: 8E1, address: 1}
+    device_settings:
+      8-30 Protocol: "[0] FC (default), [2] Modbus RTU"
+      8-31 Address: "drive address (FC default 1)"
+      8-32 Baud Rate: "default 9600"
+      8-33 Parity / Stop Bits: "default even parity, 1 stop bit"
+      8-35 Minimum Response Delay: "raise if the adapter switches direction slowly"
+      8-01 Control Site / 8-02 Control Source: "select the FC port to start/stop and give the reference over the bus"
+      8-03 / 8-04 Control Timeout Time / Function: "what happens when polling stops"
+      8-10 Control Profile: "FC profile (control word 0x047C start)"
+    termination: "Switch S801 (BUS TER.) ON at both ends of the bus (unverified switch name for your card revision)."
+  - type: rs485
+    protocol: modbus-rtu
+    port: Same terminals with 8-30 = Modbus RTU
+    defaults: {baudrate: 19200, framing: 8E1, unit: 1}
+    notes:
+      - "Modbus register map (unverified): parameter registers at PNU x 10 - 1 zero-based (3-41 -> address 3409); control word register 2810 and reference 2811, status word 2910 and actual value 2911 (one-based numbers from the Danfoss manual; subtract 1 for the protocol address)."
+first_steps:
+  - "open_serial(port, 9600, '8E1'); danfoss_control(connection) returns the status word without changing anything."
+  - "danfoss_read_parameter(connection, '16-13') reads the output frequency (conversion index -1)."
+troubleshooting:
+  - "No reply: 8-30 is Modbus RTU, or termination missing on a long bus."
+  - "Start ignored: 8-50..8-56 choose digital inputs instead of the bus, or terminal 27 (coast inverse) is open (no jumper 12-27)."
+references:
+  - "Danfoss VLT AutomationDrive FC 301/302 Programming Guide (parameter group 8-**) and Design Guide (FC protocol, Modbus RTU)"

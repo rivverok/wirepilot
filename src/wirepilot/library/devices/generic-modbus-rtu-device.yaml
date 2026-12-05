@@ -1,0 +1,22 @@
+vendor: Generic
+model: Modbus RTU device
+name: Any Modbus RTU device (meter, sensor, drive, controller)
+category: generic
+aliases: [modbus, rtu, rs485 device]
+summary: Starting point when the exact model is not in the library yet.
+protocols: [modbus-rtu]
+verified: true
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    defaults: {baudrate: 9600, framing: 8N1, unit: 1}
+    wiring:
+      - "A to A, B to B, GND to GND. Labels are inconsistent between vendors: swapping A/B is harmless and is the first thing to try."
+    termination: 120 ohm at each end of a long trunk; short bench links usually work without.
+first_steps:
+  - "list_ports to find the adapter, open the port, then modbus_line_scan (tries baud x parity x common unit ids)."
+  - "Once found, modbus_scan_units at that setting to list every device on the bus."
+  - "Read the manual's register map; remember one-based vs zero-based addresses."
+troubleshooting:
+  - "No reply anywhere: swap A/B, check device Modbus enable/protocol selection, power, ground."
+  - "Replies with bad CRC: parity mismatch or termination/noise."

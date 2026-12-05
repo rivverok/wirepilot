@@ -1,0 +1,41 @@
+vendor: Omron
+model: CP1H
+name: Omron CP1H PLC (serial Host Link)
+category: plc
+aliases: [cp1h, cp1h-x, cp1h-xa, cp1h-y]
+summary: Compact PLC with two option board slots (CP1W-CIF01 RS-232C, CP1W-CIF11/12 RS-422A/485). Serial ports default to Host Link 9600 7E2 unit 0; the USB port is Toolbus only.
+protocols: [omron-hostlink]
+verified: false
+interfaces:
+  - type: rs232
+    protocol: omron-hostlink
+    port: Option board slot 1 or 2 with CP1W-CIF01
+    connector: D-sub 9 female
+    pinout:
+      "1": "FG (frame ground)"
+      "2": "SD (PLC transmits)"
+      "3": "RD (PLC receives)"
+      "4": "RS (RTS)"
+      "5": "CS (CTS)"
+      "6": "+5 V (for Omron converters only; leave unconnected)"
+      "9": "SG (signal ground)"
+      note: "Standard Omron 9-pin RS-232C layout, unverified for this model: check the CPU manual. Signal ground is pin 9, not pin 5 as on a PC."
+    wiring:
+      - "PC TXD to PLC pin 3, PC RXD to PLC pin 2, PC GND to PLC pin 9; join pins 4 and 5 on the PLC side (as in Omron's XW2Z cables)."
+    defaults: {baudrate: 9600, framing: 7E2, unit: 0}
+    device_settings:
+      "PLC Setup > Serial Port 1 / Serial Port 2": "Mode = Host Link, 9600, 7,2,E, unit 0 (defaults)"
+  - type: rs485
+    protocol: omron-hostlink
+    port: Option board slot 1 or 2 with CP1W-CIF11 / CIF12
+    connector: Screw terminals
+    defaults: {baudrate: 9600, framing: 7E2, unit: 0}
+    device_settings:
+      "Option board DIP switches": "2-wire / 4-wire, termination, RS control (unverified: check the board's sheet)"
+first_steps:
+  - "open_serial(port, 9600, '7E2'); hostlink_status(connection); hostlink_read(connection, 'DM', 0, 10)."
+  - "hostlink_fins_read(connection, 'WR', 0, 4) reads W0-W3 (not reachable with C-mode)."
+troubleshooting:
+  - "Port used by an HMI in NT Link mode: it will not answer Host Link. Use the other slot."
+references:
+  - "Omron CP1H CPU Unit Operation Manual (W450) and Programming Manual (W451); W342"

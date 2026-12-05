@@ -1,0 +1,15 @@
+name: Allen-Bradley 1784-U2DHP USB to DH+ adapter
+chip: Rockwell (proprietary DH+ interface)
+summary: USB adapter that puts a PC on Data Highway Plus. Only usable through RSLinx Classic; this tool cannot drive it. Listed so hookup_guide can say what DH+ needs.
+provides: [dh-plus]
+hosts: [pc]
+rank: 60
+usb_ids: []
+drivers:
+  windows: Rockwell 1784-U2DHP driver (RSLinx Classic)
+  linux: not supported
+wiring:
+  - "3-pin Phoenix or 8-pin mini-DIN DH+ connection to the blue-hose trunk; terminate the ends (150 or 82 ohm)."
+notes:
+  - "Information only. To reach DH+ processors from this tool use a 1756-DHRIO bridge with EtherNet/IP, or the processor's own DF1/Ethernet port."
+verified: false

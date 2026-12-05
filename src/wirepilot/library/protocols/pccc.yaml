@@ -1,0 +1,14 @@
+name: PCCC (Allen-Bradley command set for MicroLogix, SLC 500, PLC-5)
+summary: Command layer (CMD, STS, TNS, FNC, data) shared by DF1, DH+, DH-485 and EtherNet/IP (Execute PCCC service 0x4B to class 0x67). Data-table addresses like N7:0, F8:3, B3:0/5, T4:0.ACC.
+physical: [ethernet, rs232, rs485]
+defaults: {port: 44818, note: "Over Ethernet: open_tcp(host, 44818) and use pccc_* (no route for MicroLogix 1100/1400, SLC 5/05, PLC-5E). Over serial: open_serial at 19200 8N1 and df1_configure."}
+status: implemented (SLC/MicroLogix protected typed logical read 0xA2, write 0xAA, masked bit write 0xAB, diagnostic status, echo, raw commands; PLC-5 typed read 0x68/write 0x67 implemented but unverified on hardware)
+tools: [pccc_read, pccc_write, pccc_diagnostic_status, pccc_command, df1_configure, df1_echo]
+troubleshooting:
+  - "EXT STS 0x06 (address does not point to something usable): the data file does not exist in this program (files beyond O0 I1 S2 B3 T4 C5 R6 N7 F8 are user-created)."
+  - "EXT STS 0x07 file is wrong size: element number past the end of the file."
+  - "EXT STS 0x11 illegal data type: the letter does not match the file (N vs F vs L)."
+  - "STS 0x10 illegal command or format: the processor does not support that command (PLC-5 wants typed read/write: plc5=true)."
+  - "STS 0x70 processor in program mode / 0x60 command protection: writes refused by mode or channel settings."
+  - "ST strings store their characters byte-swapped in each word; pccc_read/pccc_write handle the swap."
+  - "I/O addresses (I:e.s/b, O:e.s/b) map element = slot, sub-element = word (as in the open SLC drivers); unverified on modular SLC racks."

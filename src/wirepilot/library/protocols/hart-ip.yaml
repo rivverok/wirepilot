@@ -1,0 +1,6 @@
+name: HART-IP
+summary: HART commands over UDP/TCP 5094, served by HART multiplexers, gateways and WirelessHART gateways.
+physical:
+- ethernet
+status: 'planned phase 2: reuses the HART command layer'
+tools: []

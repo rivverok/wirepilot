@@ -1,0 +1,6 @@
+name: Siemens USS
+summary: Siemens drive protocol on RS-485. STX, length, address, PKW (parameter channel), PZD (control/status words), XOR BCC. Addresses 0-31.
+physical: [rs485]
+defaults: {baudrate: 9600, framing: 8E1}
+status: frame build/parse implemented (uss_transact), not yet tried on a drive
+tools: [uss_transact, analyze_traffic]

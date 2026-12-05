@@ -1,0 +1,15 @@
+[Unit]
+Description=WirePilot (MCP server and web terminal)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=wirepilot
+EnvironmentFile=/etc/wirepilot.env
+WorkingDirectory=/opt/wirepilot
+ExecStart=/opt/wirepilot/venv/bin/wirepilot serve --host 0.0.0.0 --port ${WIREPILOT_PORT}
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+name: Waveshare RS485 CAN HAT for Raspberry Pi (MCP2515 + SN65HVD230, SP3485)
+chip: Microchip MCP2515 (SPI CAN controller) + SP3485
+summary: Adds one CAN port and one RS-485 port to a Raspberry Pi without USB adapters.
+provides: [can, rs485]
+hosts: [pi]
+rank: 15
+drivers:
+  linux: "mcp251x via device tree overlay. /boot/firmware/config.txt: dtparam=spi=on and dtoverlay=mcp2515-can0,oscillator=12000000,interrupt=25,spimaxfrequency=2000000 (check the crystal on your board: 12 MHz on current revisions, 8 MHz on some older ones). Then: sudo ip link set can0 up type can bitrate 500000"
+wiring:
+  - CAN screw terminal H / L. RS-485 terminal A / B. Termination resistor jumpers on the board.
+  - "The RS-485 side is on the Pi UART (/dev/serial0, GPIO14/15) with direction on a GPIO: disable the serial console in raspi-config."
+verified: false

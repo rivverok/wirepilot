@@ -1,0 +1,6 @@
+name: NMEA 0183
+summary: ASCII sentences '$GPGGA,...*hh' from GPS, marine and survey equipment. Talks on its own, usually 4800 or 9600 8N1.
+physical: [rs232, rs422, ttl]
+defaults: {baudrate: 9600, framing: 8N1}
+status: recognised by analyze_traffic and autobaud
+tools: [autobaud, read, analyze_traffic]

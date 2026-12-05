@@ -1,0 +1,15 @@
+vendor: Generic
+model: NMEA GPS receiver
+name: GPS / GNSS receiver with NMEA 0183 output (u-blox, etc.)
+category: sensor
+aliases: [gps, gnss, nmea, ublox]
+summary: Talks continuously; good first device to test the terminal with.
+protocols: [nmea0183]
+verified: true
+interfaces:
+  - type: ttl
+    protocol: nmea0183
+    defaults: {baudrate: 9600, framing: 8N1}
+    wiring: ["Module TX to adapter RX, GND to GND; 3.3 V logic."]
+first_steps:
+  - "Open the port and run autobaud with no probe; it recognises NMEA sentences."

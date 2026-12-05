@@ -1,0 +1,43 @@
+vendor: Generic
+model: OBD-II vehicle
+name: Any car or light truck with an OBD-II port (CAN, 2008+; older through an ELM327)
+category: generic
+aliases: [obd, obd2, obdii, car, vehicle, eobd, j1979, diagnostics]
+summary: Read live data, fault codes and the VIN from a vehicle's OBD-II port, through a CAN adapter with an OBD-II to DB9 cable or through an ELM327.
+protocols: [obd2, iso-tp, uds]
+verified: false
+interfaces:
+  - type: can
+    protocol: obd2
+    port: OBD-II (SAE J1962) socket under the dashboard, driver's side
+    connector: J1962 16-pin female
+    pinout:
+      "4": "chassis ground"
+      "5": "signal ground"
+      "6": "CAN_H (ISO 15765-4)"
+      "14": "CAN_L (ISO 15765-4)"
+      "16": "battery +12 V"
+      "7": "K-line (ISO 9141-2 / KWP2000, older cars)"
+      "2": "J1850 bus + (older Ford/GM)"
+      "10": "J1850 bus - (older Ford PWM)"
+    defaults: {bitrate: 500000, note: "250000 on some vehicles; 11-bit ids 0x7DF/0x7E0-0x7EF on most, 29-bit 0x18DB33F1 on some (GM, some Asian makes)"}
+    wiring:
+      - "CAN adapter with a CiA-303 OBD-II to DB9 cable (see adapter obd2-db9-cable). The car's bus is terminated; adapter termination off."
+    notes:
+      - "Ignition on. Some ECUs report live data only with the engine running."
+  - type: obd2
+    protocol: obd2
+    port: OBD-II socket
+    connector: J1962
+    defaults: {baudrate: 38400, note: "serial baud of the ELM327, not the vehicle bus"}
+    wiring: ["Plug the ELM327 adapter in; open_serial on its COM port, then elm327_init."]
+first_steps:
+  - "Ignition on. open_can at 500000 and run obd_detect (tries 11-bit and 29-bit). Nothing: reopen at 250000 and repeat."
+  - "obd_supported_pids, then obd_read for live data, obd_read_dtcs for fault codes, obd_vehicle_info for the VIN."
+  - "With an ELM327: open_serial (38400), elm327_init, elm327_obd 0100, elm327_read_dtcs."
+  - "Manufacturer ECU data beyond OBD-II: uds_read_did on 0x7E0 (engine) works on many cars."
+troubleshooting:
+  - "Bus-off or send errors on a running car: wrong bitrate; the car's bus is fine, the adapter is disturbing it. Close the connection and reopen at the other bitrate."
+  - "obd_clear_dtcs resets readiness monitors: only with the owner's agreement, and not right before an emissions inspection."
+  - "Many newer cars have a security gateway that answers OBD-II but blocks UDS writes on the OBD port."
+references: ["SAE J1979 / ISO 15031-5 (services and PIDs)", "ISO 15765-4 (CAN for emissions diagnostics)", "SAE J1962 (connector)"]

@@ -1,0 +1,14 @@
+name: Mitsubishi inverter protocol (computer link)
+summary: ASCII protocol of Mitsubishi FR series inverters (FR-E700/E800, FR-D700, FR-A700/A800, FR-F800) on the PU connector and RS-485 terminals. ENQ station instruction-code wait data sum [CR]; replies ACK/NAK or STX data ETX sum.
+physical: [rs485]
+defaults: {baudrate: 19200, framing: 8E2, station: 0, note: "PU connector defaults: Pr.117 station 0, Pr.118 19200, Pr.119 = 1 (8 bit, 2 stop), Pr.120 = 2 (even), Pr.123 = 9999 (wait digit in frame), Pr.124 = 1 (CR). RS-485 terminals use Pr.331-341 and Pr.549 (0 = this protocol, 1 = Modbus RTU)."}
+status: implemented (read/write any instruction code, status monitor, run command FA, set frequency ED/EE, NAK error codes, read confirmation ACK); not verified on hardware
+tools: [mitsu_inv_status, mitsu_inv_read, mitsu_inv_write, mitsu_inv_run, mitsu_inv_set_frequency]
+codes: {"6F": output frequency 0.01 Hz, "70": output current, "71": output voltage 0.1 V, "7A": status monitor (b0 RUN, b1 FWD, b2 REV, b3 SU, b4 OL, b6 FU, b7 ABC), "7B": operation mode read, "FB": operation mode write (0 = NET), "FA": run command (02 forward, 04 reverse, 00 stop), "6D": set frequency read (RAM), "ED": set frequency write RAM, "EE": write RAM+EEPROM}
+troubleshooting:
+  - "Error A (mode error): writes need NET operation mode: Pr.79 = 0 or 2 with Pr.340 = 1, or write FB = 0000 first."
+  - "Error 3 (protocol error): the frame has a wait digit but Pr.123 is not 9999, or the reverse (wait=null in the tools)."
+  - "No reply: station number, Pr.118-120 line settings, CR/LF setting Pr.124, or 4-wire PU connector wiring (SDA/SDB to adapter RX, RDA/RDB to adapter TX)."
+  - "Inverter trips E.PUE / E.SER: communication check time Pr.122 / Pr.336 expired. 9999 disables the check."
+references:
+  - "Mitsubishi FR-E700 / FR-E800 Instruction Manual, communication chapter: Mitsubishi inverter protocol (computer link) (sum check examples 01E1107AD -> F4, 011770 -> 30)"

@@ -1,0 +1,9 @@
+name: FlexRay, SENT, PSI5 (automotive)
+summary: Automotive buses needing dedicated interfaces (Vector, Kvaser, PEAK). SENT and PSI5 are single-wire sensor
+  protocols.
+physical:
+- flexray
+- sent
+- psi5
+status: information only (needs dedicated interfaces)
+tools: []

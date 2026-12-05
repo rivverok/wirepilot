@@ -1,0 +1,28 @@
+vendor: Lenze
+model: i500 (i510 / i550)
+name: Lenze i500 inverter (Modbus RTU network option)
+category: ac-drive
+aliases: [i500, i510, i550, lenze i550]
+summary: Modular inverter; Modbus RTU only on units ordered with the Modbus RTU network option (RS-485 on the control unit).
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: Network connection of the Modbus RTU control unit variant
+    connector: Screw / plug terminals on the control unit (check the variant)
+    defaults: {baudrate: 19200, framing: 8E1, unit: 1, note: "Unverified defaults; use modbus_line_scan if unsure."}
+    device_settings:
+      "Modbus settings object group (0x232x) via EASY Starter or keypad": "node address, baud rate, data format. Exact indices not confirmed here: look them up in the i500 Modbus RTU communication manual."
+      "Control source / setpoint source": "select network control (parameter numbers: see the i500 commissioning manual)"
+    notes:
+      - "Units without the Modbus option (I/O only or another fieldbus) have no Modbus port."
+registers:
+  note: "Lenze maps objects (index:subindex) to Modbus registers by a fixed rule given in the i500 Modbus manual; not reproduced here because it is not confirmed."
+first_steps:
+  - "Confirm the control unit variant is Modbus RTU; set address and baud with EASY Starter."
+  - "open_serial(port, 19200, '8E1'); modbus_line_scan(connection) to find speed and unit if unsure."
+troubleshooting:
+  - "No reply: wrong control unit variant, or the network settings were changed but not saved before a restart."
+references:
+  - "Lenze i500 Modbus RTU communication manual; i500 commissioning documentation"

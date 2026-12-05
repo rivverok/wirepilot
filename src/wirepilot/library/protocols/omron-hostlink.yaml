@@ -1,0 +1,20 @@
+name: Omron Host Link (C-mode) and FINS over Host Link
+summary: Omron ASCII serial protocol for CPM, CQM1, C200H, CP1E/CP1L/CP1H, CJ1/CJ2 and CS1 PLCs. Frame "@" unit header text FCS "*" CR; FCS is the XOR of the characters as 2 hex digits (example @00RD0000000157*). CS/CJ/CP CPUs also carry FINS commands inside Host Link (header FA).
+physical: [rs232, rs422, rs485]
+defaults: {baudrate: 9600, framing: 7E2, unit: 0, note: "Factory default of the Host Link port: 9600 baud, 7 data bits, even parity, 2 stop bits, unit 0."}
+status: implemented (C-mode RD/RR/RH/RL/RJ/RC read, WD/WR/WH/WL/WJ/WC write, MS status, SC mode change, TS test, raw commands, multi-frame both ways; FINS 0101/0102/0501/0601 over header FA); not verified on hardware
+tools: [hostlink_status, hostlink_read, hostlink_write, hostlink_test, hostlink_command, hostlink_set_mode, hostlink_fins_read, hostlink_fins_write, hostlink_fins_status]
+header_codes: {RD: DM read, WD: DM write, RR: CIO/IR read, WR: CIO write, RH: HR read, WH: HR write, RL: LR read, WL: LR write, RJ: AR read, WJ: AR write, RC: timer/counter PV read, WC: timer/counter PV write, MS: status read, SC: status change (mode), TS: test, FA: FINS command}
+end_codes: {"00": normal, "01": not executable in RUN mode, "02": not executable in MONITOR mode, "04": address over, "0B": not executable in PROGRAM mode, "13": FCS error, "14": format error, "15": entry number data error, "16": command not supported, "18": frame length error, "19": not executable, "23": user memory protected}
+troubleshooting:
+  - "No reply at all: Host Link is 7E2 by default (7 data bits, even parity, 2 stop bits). Most adapters and terminals default to 8N1."
+  - "No reply from CP1E/CP1H/CJ1: the serial port's mode in the PLC Setup must be Host Link. NT Link, Serial PLC Link, Serial Gateway and Toolbus do not answer Host Link frames; the USB / peripheral port speaks Toolbus (CX-Programmer only)."
+  - "CS/CJ CPUs: DIP switch pin 5 on the CPU selects between the PLC Setup settings and default / auto-detect settings for the RS-232C port. Its exact meaning differs per CPU family: check the CPU operation manual."
+  - "End code 13 (FCS error): noise, wrong framing, or a converter that drops the parity bit."
+  - "End code 01: the command is not allowed in RUN mode (writes to some areas, SC). MONITOR mode allows memory writes."
+  - "End code 15: the address or count is not decimal, or beyond the area for this CPU."
+  - "IC reply: the CPU does not know the header code (for example RL/WL on CS/CJ, where LR is mapped to CIO 1000-1199)."
+  - "RS-232 wiring on Omron 9-pin ports (unverified per model): 2 SD (PLC transmits), 3 RD (PLC receives), 4 RS, 5 CS, 9 SG (signal ground, not pin 5 as on a PC). Omron cables join RS and CS (4-5) on the PLC side."
+references:
+  - "Omron W342 SYSMAC CS/CJ Series Communications Commands Reference Manual (C-mode commands, FINS over Host Link)"
+  - "Omron CP1E / CP1H / CJ1 CPU operation manuals, serial communications chapters"

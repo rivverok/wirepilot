@@ -1,0 +1,6 @@
+name: SCPI
+summary: Text commands for test instruments (*IDN?, MEAS:VOLT?, SYST:ERR?). Over RS-232, USB-serial, or TCP 5025 raw socket.
+physical: [rs232, ethernet, usb]
+defaults: {baudrate: 9600, framing: 8N1, terminator: "\n", port: 5025}
+status: implemented
+tools: [scpi_query, transact]

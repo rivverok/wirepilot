@@ -1,0 +1,10 @@
+name: CC-Link / CC-Link IE
+summary: Mitsubishi/CLPA networks. CC-Link (RS-485 based, up to 10 Mbit/s) and CC-Link IE Field/TSN need dedicated
+  master hardware; data is usually reached through the PLC with MC protocol/SLMP.
+physical:
+- rs485
+- ethernet-raw
+status: 'information only: use mc-protocol (SLMP) against the PLC or a CC-Link IE Field Basic device (SLMP over
+  UDP)'
+tools:
+- mc_read

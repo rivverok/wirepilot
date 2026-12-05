@@ -1,0 +1,39 @@
+vendor: Mitsubishi Electric
+model: FX3U / FX3UC
+name: Mitsubishi MELSEC FX3U PLC (programming port and computer link)
+category: plc
+aliases: [fx3u, fx3uc, fx3g, melsec fx3u]
+summary: FX3U with the RS-422 mini-DIN 8 programming port (FX programming protocol, 9600 7E1) and optional FX3U-485-BD / FX3U-232-BD / FX3U-485ADP for computer link (dedicated protocol), Modbus (FX3U-485ADP-MB) or N:N.
+protocols: [mitsubishi-fx-port, mitsubishi-computer-link]
+verified: false
+interfaces:
+  - type: rs422
+    protocol: mitsubishi-fx-port
+    port: Programming port (8-pin mini-DIN) on the CPU
+    connector: Mini-DIN 8 female
+    pinout:
+      "1": "RXD- (unverified)"
+      "2": "RXD+ (unverified)"
+      "3": "GND (unverified)"
+      "4": "TXD- (unverified)"
+      "5": "+5 V (unverified, powers converter cables)"
+      "7": "TXD+ (unverified)"
+      note: "Pin assignment as commonly published for FX mini-DIN ports; not confirmed. Use a USB-SC09-FX or FX-USB-AW cable rather than wiring it."
+    defaults: {baudrate: 9600, framing: 7E1}
+  - type: rs485
+    protocol: mitsubishi-computer-link
+    port: FX3U-485-BD board or FX3U-485ADP adapter (channel 1 or 2)
+    connector: Screw terminals (SDA, SDB, RDA, RDB, SG)
+    defaults: {baudrate: 9600, framing: 7E1, station: 0}
+    device_settings:
+      "GX Works2 > PLC parameter > PLC system (2)": "Protocol = dedicated protocol, format 1 or 4, sum check, station number, transmission speed (or D8120 / D8121 for channel 1)"
+    wiring:
+      - "2-wire: join SDA-RDA (+) and SDB-RDB (-); terminate at the end of the bus (the board has a termination selection)."
+first_steps:
+  - "Programming port: open_serial(port, 9600, '7E1'); fx_enq(connection); fx_read(connection, 'D0', 4)."
+  - "Computer link: open_serial at the configured settings; fx_link_read(connection, 'D100', 2, station=0)."
+troubleshooting:
+  - "fx_read of D1024 and above uses the extended E00 command; if it NAKs, read through the computer link instead."
+  - "The programming port is often occupied by an HMI (GOT)."
+references:
+  - "Mitsubishi FX3U User's Manual - Hardware Edition; FX Series User's Manual - Data Communication Edition"

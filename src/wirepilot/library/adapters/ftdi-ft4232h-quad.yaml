@@ -1,0 +1,11 @@
+name: FTDI FT4232H four-port USB serial adapter
+chip: FTDI FT4232H
+summary: Four independent UARTs from one USB port; sold as 4-port RS-232 or RS-422/485 boxes. Useful for sniffing both directions of a link at once.
+provides: [rs232, rs485, rs422, ttl]
+hosts: [pc, pi]
+rank: 35
+usb_ids: ["0403:6011"]
+drivers:
+  windows: FTDI VCP (four COM ports)
+  linux: ftdi_sio (/dev/ttyUSB0..3)
+verified: false

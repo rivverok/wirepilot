@@ -1,0 +1,17 @@
+name: Allen-Bradley 1747-UIC USB to DH-485 / RS-232 interface converter
+chip: Rockwell (USB device class handled by RSLinx driver)
+summary: USB converter with an RJ45 DH-485 port (SLC 500, MicroLogix via 1761-NET-AIC) and a DB9 RS-232 port. With RSLinx it is used with the 1747-UIC drivers; whether generic serial software can use it as a COM port has not been confirmed here.
+provides: [dh485]
+hosts: [pc]
+rank: 60
+usb_ids: []
+drivers:
+  windows: Rockwell 1747-UIC driver (installed with RSLinx Classic)
+  linux: not supported
+wiring:
+  - "RJ45 DH-485 port to the SLC 500 channel 1 / 1747-AIC (not Ethernet: never plug into a switch)."
+  - "DB9 RS-232 port to a processor's DF1 or DH-485 RS-232 port."
+notes:
+  - "For this tool prefer a plain USB-RS-232 adapter (ftdi-usb-rs232) on the processor's DF1 port: pccc_* over DF1 works without Rockwell drivers."
+  - "USB vendor/product ids not recorded (unknown)."
+verified: false

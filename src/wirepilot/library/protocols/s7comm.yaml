@@ -1,0 +1,20 @@
+name: Siemens S7comm (ISO-on-TCP)
+summary: Siemens S7-300/400/1200/1500, LOGO! 8 and S7-200 SMART PLC protocol on TCP 102 (TPKT + COTP + S7). Read/write DB, M, I, Q, T, C and read CPU identity and state.
+physical: [ethernet]
+defaults: {port: 102, rack: 0, slot: "1 (S7-1200/1500), 2 (S7-300)", connection_type: pg}
+status: implemented (read/write, multi-item, SZL identity and CPU state); not verified on hardware
+tools: [s7_identify, s7_connect, s7_read, s7_read_multi, s7_write, s7_cpu_info, s7_cpu_state, s7_read_szl, plc_identify, tcp_probe]
+addresses: ["DB1.DBX0.3 (bit)", "DB1.DBB0 / DBW2 / DBD4 (byte / word / dword)", "M0.1, MB0, MW10, MD20", "I0.0, IB0, IW2 (German E)", "Q0.0, QB0, QW4 (German A)", "T5 (S5TIME), C3 (BCD)"]
+notes:
+  - "Open with open_tcp(host, 102), then s7_connect (COTP + setup communication) before any read."
+  - "Remote TSAP = connection type (1 PG, 2 OP, 3 S7 basic) << 8 | rack * 32 + slot. Local TSAP 0x0100."
+  - "PDU size is negotiated: 240 (S7-300, LOGO!), 480 (S7-1200), 960 (S7-1500/400). Large reads are split automatically."
+  - "S7-1200/1500 (TIA Portal): enable 'Permit access with PUT/GET communication from remote partner' (CPU > Protection & Security > Connection mechanisms) and switch off 'Optimized block access' on every DB to be read; download the hardware configuration."
+  - "LOGO! 8 and S7-200 SMART use fixed TSAPs (pass local_tsap / remote_tsap): LOGO! 8 server connection usually local 0x0100 remote 0x0200 (or 0x0300); S7-200 SMART remote 0x0301 or 0x0101. Unverified community values."
+troubleshooting:
+  - "Connection closed right after the COTP request, or 'refused the COTP connection': wrong rack/slot or TSAP. Try slot 1, 2, 0 (s7_identify tries them); LOGO!/200 SMART need explicit TSAPs. Every retry needs a new TCP connection."
+  - "Error class 0x81 code 0x04 (function not available): PUT/GET access is not enabled on the S7-1200/1500, or the CPU protection level blocks it."
+  - "Item code 0x05 (address out of range): the DB is shorter than the address, or the DB is optimized (S7-1200/1500)."
+  - "Item code 0x0A (object does not exist): the DB number does not exist in the CPU."
+  - "Error 0xD241: the CPU is password-protected for this access level."
+  - "No TCP connection on 102: wrong IP/subnet, or the CP/PN interface is not configured. A CP343-1 has its own IP address separate from the CPU."

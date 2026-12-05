@@ -1,0 +1,15 @@
+name: Kvaser Leaf Light v2
+chip: Kvaser Leaf Light HS v2
+summary: Single-channel high-speed CAN USB interface with DB9 (CiA 303-1). Reliable, well supported by python-can on Windows and a mainline SocketCAN device on Linux.
+provides: [can]
+hosts: [pc, pi]
+rank: 15
+drivers:
+  windows: "Kvaser Drivers for Windows (CANlib) from kvaser.com; open here with interface=kvaser channel=0."
+  linux: "kvaser_usb (mainline kernel); appears as can0, open with interface=socketcan channel=can0."
+wiring:
+  - "DB9 male, CiA 303-1: pin 7 CAN_H, pin 2 CAN_L, pin 3 ground. For vehicles use a CiA-303 OBD-II to DB9 cable (see obd2-db9-cable)."
+notes:
+  - "No built-in termination (as far as known): the bus needs 120 ohm at each end."
+  - "Classic CAN only (the Leaf Light v2 is not a CAN FD interface)."
+verified: false

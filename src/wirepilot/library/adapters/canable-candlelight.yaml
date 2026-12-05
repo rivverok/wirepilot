@@ -1,0 +1,13 @@
+name: CANable / candleLight-compatible USB-CAN (candleLight firmware)
+chip: STM32 with gs_usb firmware
+summary: Low-cost open-hardware CAN adapter. With candleLight firmware it is a native SocketCAN device on Linux and works on Windows through python-can's gs_usb backend.
+provides: [can]
+hosts: [pc, pi]
+rank: 20
+usb_ids: ["1d50:606f"]
+drivers:
+  windows: "libusb (WinUSB via Zadig) for interface=gs_usb channel=0; or flash slcan firmware and use interface=slcan channel=COMx@115200"
+  linux: gs_usb (mainline); appears as can0
+wiring:
+  - Screw terminal or header with CANH, CANL, GND. Many boards have a termination jumper; fit it only when the adapter is at one end of the bus.
+verified: false

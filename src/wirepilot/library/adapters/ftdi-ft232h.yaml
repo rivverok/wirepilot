@@ -1,0 +1,9 @@
+name: FTDI FT232H breakout (Adafruit FT232H, etc.)
+chip: FTDI FT232H
+summary: USB to I2C / SPI / GPIO / UART from a Windows PC. Planned backend (pyftdi); today its UART mode works as a serial port.
+provides: [i2c, spi, ttl]
+hosts: [pc, pi]
+rank: 30
+status: planned for i2c/spi
+usb_ids: ["0403:6014"]
+verified: false

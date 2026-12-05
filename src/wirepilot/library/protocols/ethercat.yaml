@@ -1,0 +1,11 @@
+name: EtherCAT
+summary: Beckhoff fieldbus on raw Ethernet (EtherType 0x88A4). A master needs exclusive raw access to a NIC; the
+  Pi's Ethernet port or a USB-Ethernet adapter works with SOEM.
+physical:
+- ethernet-raw
+status: 'planned phase 2: slave scan, ESC registers, CoE SDO read/write via pysoem (optional dependency), on Linux/Pi
+  with a dedicated NIC. Windows needs Npcap.'
+tools: []
+troubleshooting:
+- Use a NIC dedicated to the EtherCAT segment; the master owns it.
+- 'TwinCAT systems: read data through ADS instead of joining the EtherCAT segment.'

@@ -1,0 +1,36 @@
+vendor: APC by Schneider Electric
+model: Smart-UPS with Network Management Card (AP9630/AP9631 NMC2, AP9640/AP9641 NMC3)
+name: APC Smart-UPS network management card (SNMP)
+category: ups
+aliases: [apc, smart-ups, nmc, ap9630, ap9631, ap9640, ap9641, ups snmp, powernet]
+summary: UPS network card with web, SNMP v1/v3, Modbus TCP on some firmware. Battery status, runtime, load and input/output voltages over SNMP (APC PowerNet-MIB, enterprise 318).
+protocols: [snmp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: snmp
+    port: RJ45 on the network management card
+    defaults: {port: 161, community: public, version: "1"}
+    device_settings:
+      note: "From memory of APC documentation; check the card's user guide for the firmware in use."
+      SNMPv1 access: "Configuration > Network > SNMPv1 > Access: enable. Recent firmware ships with SNMPv1 disabled and only SNMPv3 enabled."
+      Access control: "Configuration > Network > SNMPv1 > Access Control: community names, access type (read/write), and the NMS IP filter (0.0.0.0 = any)"
+    notes:
+      - "The card speaks SNMP v1 (and v3), so use version='1' in the snmp_* tools; v2c GETBULK may not be answered."
+registers:
+  note: "APC PowerNet-MIB OIDs as used by common monitoring plugins; from memory, verify with the PowerNet MIB file for the card's firmware. Support for the standard UPS-MIB (RFC 1628) varies by card/firmware."
+  upsBasicIdentModel: {oid: 1.3.6.1.4.1.318.1.1.1.1.1.1.0, type: string}
+  upsAdvBatteryCapacity: {oid: 1.3.6.1.4.1.318.1.1.1.2.2.1.0, type: gauge, units: percent}
+  upsAdvBatteryRunTimeRemaining: {oid: 1.3.6.1.4.1.318.1.1.1.2.2.3.0, type: timeticks}
+  upsBasicOutputStatus: {oid: 1.3.6.1.4.1.318.1.1.1.4.1.1.0, type: integer, values: "2 onLine, 3 onBattery (more in the MIB)"}
+  upsAdvOutputLoad: {oid: 1.3.6.1.4.1.318.1.1.1.4.2.3.0, type: gauge, units: percent}
+  upsAdvInputLineVoltage: {oid: 1.3.6.1.4.1.318.1.1.1.3.2.1.0, type: gauge, units: V}
+first_steps:
+  - "open_udp(card_ip, 161); snmp_identify(conn, version='1') for the system group (sysObjectID shows enterprise 318)."
+  - "snmp_walk(conn, '1.3.6.1.4.1.318.1.1.1', version='1', max_rows=300) to see the UPS objects."
+troubleshooting:
+  - "Timeouts: SNMPv1 disabled (default on recent firmware), wrong community, or the NMS IP filter does not include this PC."
+  - "Never SET upsAdvControl* objects without the user's explicit instruction: they switch the UPS output off or reboot it."
+references:
+  - "APC Network Management Card User's Guide (SNMP settings)"
+  - "APC PowerNet-MIB (powernet*.mib)"

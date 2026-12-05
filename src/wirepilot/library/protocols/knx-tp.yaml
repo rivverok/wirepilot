@@ -1,0 +1,7 @@
+name: KNX TP
+summary: Building automation twisted-pair bus (9600 bit/s). Needs a KNX USB interface or a KNXnet/IP router/interface
+  (then use knxnet-ip).
+physical:
+- knx-tp
+status: information only (use a KNXnet/IP interface)
+tools: []

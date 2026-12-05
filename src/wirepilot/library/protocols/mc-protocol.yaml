@@ -1,0 +1,18 @@
+name: Mitsubishi MC protocol / SLMP (3E, 1E)
+summary: MELSEC communication protocol for Q, L, iQ-R, iQ-F (FX5) and FX3 Ethernet. Batch read/write of word and bit devices (D, W, R, ZR, M, X, Y, B, L, F, SM, SD, TN, CN...), random read, CPU model.
+physical: [ethernet]
+defaults: {port: "configured in the PLC (5000-5010 are common)", frame: 3E binary, series: q}
+status: implemented (3E binary and ASCII over TCP/UDP; batch read/write 0401/1401 word and bit, random read 0403, CPU model 0101; 1E batch read/write from memory); remote run/stop not implemented; not verified on hardware
+tools: [mc_identify, mc_setup, mc_read, mc_write, mc_random_read, mc_cpu_model, plc_identify]
+addresses: ["D100, W1A0, R0, ZR1000, SD0, TN0, CN0 (words)", "M10, X1F, Y20, B0, L0, F0, SM400, TS0, CS0 (bits)", "X/Y/B/W/SB/SW are hex on Q/L/iQ-R; X/Y octal on FX5 and FX3"]
+notes:
+  - "The MC/SLMP port must be opened in the PLC: GX Works2 (Q/L) Ethernet open settings with protocol 'MC protocol'; GX Works3 (iQ-R, FX5) Ethernet port > External device configuration, add an 'SLMP connection module' with a port number. Note TCP or UDP and binary or ASCII code."
+  - "32-bit values are stored low word first: mc_read word_order little (the default)."
+  - "iQ-R accepts the Q-compatible subcommands; series='iqr' switches to the extended 0x0002/0x0003 subcommands (4-byte device numbers)."
+troubleshooting:
+  - "No reply: wrong port, or TCP vs UDP mismatch, or the port is configured for another protocol (MELSOFT connection, fixed buffer)."
+  - "End code 0xC050 or garbled replies: binary/ASCII mismatch with the PLC's 'communication data code' setting; set mc_setup ascii accordingly."
+  - "End code 0xC059: command/subcommand not supported (Q/L reject the iQ-R subcommands: use series='q')."
+  - "End code 0xC056: device number + count beyond the device range."
+  - "Writes refused while in RUN: enable 'online change' (write during RUN) for the Ethernet port in the PLC settings."
+  - "TCP connection refused when another client is connected: one TCP MC port serves one client; configure more ports for more clients."

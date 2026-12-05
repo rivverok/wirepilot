@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1968" height="1464" viewBox="0 0 1968 1464" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1968" height="1464" fill="#ffffff"/>
+<text x="24" y="40" font-size="22" font-weight="700" fill="#1a202c">Protocol support by physical layer</text>
+<rect x="24" y="58" width="18" height="18" rx="4" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.5"/>
+<text x="50" y="72" font-size="14" fill="#2d3748">Implemented</text>
+<rect x="152" y="58" width="18" height="18" rx="4" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.5"/>
+<text x="178" y="72" font-size="14" fill="#2d3748">Partial</text>
+<rect x="248" y="58" width="18" height="18" rx="4" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="274" y="72" font-size="14" fill="#2d3748">Planned</text>
+<rect x="344" y="58" width="18" height="18" rx="4" fill="#f1f3f5" stroke="#718096" stroke-width="1.5"/>
+<text x="370" y="72" font-size="14" fill="#2d3748">Information / gateway only</text>
+<rect x="24" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="36" y="108" font-size="14" font-weight="700" fill="#2d3748">Serial and USB-serial converters</text>
+<rect x="34" y="120" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="140" font-size="13" fill="#1a202c">Allen-Bradley DF1</text>
+<rect x="34" y="158" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="44" y="178" font-size="13" fill="#1a202c">BACnet MS/TP</text>
+<rect x="34" y="196" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="44" y="216" font-size="13" fill="#1a202c">CC-Link / CC-Link IE</text>
+<rect x="34" y="234" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="254" font-size="13" fill="#1a202c">Danfoss FC protocol</text>
+<rect x="34" y="272" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="44" y="292" font-size="13" fill="#1a202c">DH-485 (Data Highway 485)</text>
+<rect x="34" y="310" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="330" font-size="13" fill="#1a202c">DMX512 (ANSI E1.11 / DMX512-A)</text>
+<rect x="34" y="348" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="368" font-size="13" fill="#1a202c">DNP3 (IEEE 1815)</text>
+<rect x="34" y="386" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="406" font-size="13" fill="#1a202c">GPIB / IEEE-488 (Prologix GPIB-USB, GP…</text>
+<rect x="34" y="424" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="444" font-size="13" fill="#1a202c">HART (wired, via HART modem)</text>
+<rect x="34" y="462" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="482" font-size="13" fill="#1a202c">IEC 60870-5-101</text>
+<rect x="34" y="500" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="44" y="520" font-size="13" fill="#1a202c">IEC 60870-5-103</text>
+<rect x="34" y="538" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="558" font-size="13" fill="#1a202c">IEC 62056-21 (IEC 1107 / IEC 61107) me…</text>
+<rect x="34" y="576" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="44" y="596" font-size="13" fill="#1a202c">INTERBUS</text>
+<rect x="34" y="614" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="634" font-size="13" fill="#1a202c">LIN (Local Interconnect Network) 1.3 /…</text>
+<rect x="34" y="652" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="672" font-size="13" fill="#1a202c">M-Bus (wired, EN 13757-2/-3)</text>
+<rect x="34" y="690" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="710" font-size="13" fill="#1a202c">Mitsubishi FX computer link (dedicated…</text>
+<rect x="34" y="728" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="748" font-size="13" fill="#1a202c">Mitsubishi FX programming port protocol</text>
+<rect x="34" y="766" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="786" font-size="13" fill="#1a202c">Mitsubishi inverter protocol (computer…</text>
+<rect x="34" y="804" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="824" font-size="13" fill="#1a202c">Modbus ASCII</text>
+<rect x="34" y="842" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="862" font-size="13" fill="#1a202c">Modbus RTU</text>
+<rect x="34" y="880" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="44" y="900" font-size="13" fill="#1a202c">NMEA 0183</text>
+<rect x="34" y="918" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="938" font-size="13" fill="#1a202c">Omron Host Link (C-mode) and FINS over…</text>
+<rect x="34" y="956" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="976" font-size="13" fill="#1a202c">PCCC (Allen-Bradley command set for Mi…</text>
+<rect x="34" y="994" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="44" y="1014" font-size="13" fill="#1a202c">PROFIBUS DP</text>
+<rect x="34" y="1032" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1052" font-size="13" fill="#1a202c">Raw serial / ASCII command line</text>
+<rect x="34" y="1070" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1090" font-size="13" fill="#1a202c">SAE J1708 / J1587 (heavy-duty vehicle …</text>
+<rect x="34" y="1108" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1128" font-size="13" fill="#1a202c">SCPI</text>
+<rect x="34" y="1146" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1166" font-size="13" fill="#1a202c">SDI-12</text>
+<rect x="34" y="1184" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1204" font-size="13" fill="#1a202c">Siemens 3964R procedure (with RK 512)</text>
+<rect x="34" y="1222" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="44" y="1242" font-size="13" fill="#1a202c">Siemens MPI (Multi-Point Interface)</text>
+<rect x="34" y="1260" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="44" y="1280" font-size="13" fill="#1a202c">Siemens PPI (S7-200 point-to-point int…</text>
+<rect x="34" y="1298" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="44" y="1318" font-size="13" fill="#1a202c">Siemens USS</text>
+<rect x="34" y="1336" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="44" y="1356" font-size="13" fill="#1a202c">XMODEM / XMODEM-1K / YMODEM</text>
+<rect x="348" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="360" y="108" font-size="14" font-weight="700" fill="#2d3748">CAN / CAN FD</text>
+<rect x="358" y="120" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="140" font-size="13" fill="#1a202c">CANopen (CiA 301)</text>
+<rect x="358" y="158" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="178" font-size="13" fill="#1a202c">CANopen LSS (CiA 305) and PDO mapping</text>
+<rect x="358" y="196" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="368" y="216" font-size="13" fill="#1a202c">CIP Safety</text>
+<rect x="358" y="234" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="254" font-size="13" fill="#1a202c">DeviceNet (ODVA, CIP over CAN)</text>
+<rect x="358" y="272" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="292" font-size="13" fill="#1a202c">ISO-TP (ISO 15765-2)</text>
+<rect x="358" y="310" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="330" font-size="13" fill="#1a202c">NMEA 2000 (IEC 61162-3)</text>
+<rect x="358" y="348" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="368" font-size="13" fill="#1a202c">OBD-II (SAE J1979 / ISO 15031-5) on CA…</text>
+<rect x="358" y="386" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="406" font-size="13" fill="#1a202c">SAE J1939</text>
+<rect x="358" y="424" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="368" y="444" font-size="13" fill="#1a202c">UDS (ISO 14229-1) over ISO-TP</text>
+<rect x="672" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="684" y="108" font-size="14" font-weight="700" fill="#2d3748">Ethernet: TCP / UDP</text>
+<rect x="682" y="120" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="140" font-size="13" fill="#1a202c">BACnet/IP</text>
+<rect x="682" y="158" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="178" font-size="13" fill="#1a202c">Beckhoff ADS (AMS/TCP)</text>
+<rect x="682" y="196" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="216" font-size="13" fill="#1a202c">CIP (Common Industrial Protocol) expli…</text>
+<rect x="682" y="234" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="692" y="254" font-size="13" fill="#1a202c">CIP Safety</text>
+<rect x="682" y="272" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="292" font-size="13" fill="#1a202c">DNP3 (IEEE 1815)</text>
+<rect x="682" y="310" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="330" font-size="13" fill="#1a202c">EtherNet/IP (CIP over TCP/UDP)</text>
+<rect x="682" y="348" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="692" y="368" font-size="13" fill="#1a202c">FOUNDATION Fieldbus H1 / HSE</text>
+<rect x="682" y="386" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="692" y="406" font-size="13" fill="#1a202c">GE SRTP (Service Request Transport Pro…</text>
+<rect x="682" y="424" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="444" font-size="13" fill="#1a202c">GPIB / IEEE-488 (Prologix GPIB-USB, GP…</text>
+<rect x="682" y="462" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="692" y="482" font-size="13" fill="#1a202c">HART-IP</text>
+<rect x="682" y="500" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="692" y="520" font-size="13" fill="#1a202c">HTTP / REST device APIs</text>
+<rect x="682" y="538" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="558" font-size="13" fill="#1a202c">IEC 60870-5-104</text>
+<rect x="682" y="576" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="692" y="596" font-size="13" fill="#1a202c">KNXnet/IP</text>
+<rect x="682" y="614" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="634" font-size="13" fill="#1a202c">Mitsubishi MC protocol / SLMP (3E, 1E)</text>
+<rect x="682" y="652" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="672" font-size="13" fill="#1a202c">Modbus TCP</text>
+<rect x="682" y="690" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="692" y="710" font-size="13" fill="#1a202c">MQTT and Sparkplug B</text>
+<rect x="682" y="728" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="748" font-size="13" fill="#1a202c">Omron FINS (UDP/TCP)</text>
+<rect x="682" y="766" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="786" font-size="13" fill="#1a202c">OPC UA (IEC 62541) client</text>
+<rect x="682" y="804" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="824" font-size="13" fill="#1a202c">PCCC (Allen-Bradley command set for Mi…</text>
+<rect x="682" y="842" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="862" font-size="13" fill="#1a202c">SCPI</text>
+<rect x="682" y="880" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="900" font-size="13" fill="#1a202c">Siemens S7comm (ISO-on-TCP)</text>
+<rect x="682" y="918" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="938" font-size="13" fill="#1a202c">SNMP v1/v2c</text>
+<rect x="682" y="956" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="692" y="976" font-size="13" fill="#1a202c">SSH consoles</text>
+<rect x="682" y="994" width="280" height="30" rx="6" fill="#e6f4ea" stroke="#2f855a" stroke-width="1.4"/>
+<text x="692" y="1014" font-size="13" fill="#1a202c">Telnet (consoles and serial device ser…</text>
+<rect x="996" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="1008" y="108" font-size="14" font-weight="700" fill="#2d3748">Raw Ethernet (layer 2)</text>
+<rect x="1006" y="120" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1016" y="140" font-size="13" fill="#1a202c">CC-Link / CC-Link IE</text>
+<rect x="1006" y="158" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1016" y="178" font-size="13" fill="#1a202c">EtherCAT</text>
+<rect x="1006" y="196" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1016" y="216" font-size="13" fill="#1a202c">Ethernet POWERLINK</text>
+<rect x="1006" y="234" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1016" y="254" font-size="13" fill="#1a202c">PROFINET (IO, DCP)</text>
+<rect x="1006" y="272" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1016" y="292" font-size="13" fill="#1a202c">SERCOS III</text>
+<rect x="1320" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="1332" y="108" font-size="14" font-weight="700" fill="#2d3748">Pi buses: I2C / SPI / 1-Wire / I2S</text>
+<rect x="1330" y="120" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1340" y="140" font-size="13" fill="#1a202c">1-Wire</text>
+<rect x="1330" y="158" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1340" y="178" font-size="13" fill="#1a202c">I2S audio</text>
+<rect x="1330" y="196" width="280" height="30" rx="6" fill="#fdf3dc" stroke="#b7791f" stroke-width="1.4"/>
+<text x="1340" y="216" font-size="13" fill="#1a202c">SMBus / PMBus</text>
+<rect x="1644" y="84" width="300" height="1314" rx="10" fill="#f8fafc" stroke="#cbd5e0" stroke-width="1"/>
+<text x="1656" y="108" font-size="14" font-weight="700" fill="#2d3748">Needs dedicated interface hardware</text>
+<rect x="1654" y="120" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="140" font-size="13" fill="#1a202c">Allen-Bradley DH+ and Remote I/O</text>
+<rect x="1654" y="158" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="178" font-size="13" fill="#1a202c">AS-Interface (AS-i)</text>
+<rect x="1654" y="196" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="216" font-size="13" fill="#1a202c">FlexRay, SENT, PSI5 (automotive)</text>
+<rect x="1654" y="234" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="254" font-size="13" fill="#1a202c">FOUNDATION Fieldbus H1 / HSE</text>
+<rect x="1654" y="272" width="280" height="30" rx="6" fill="#e8f1fd" stroke="#2b6cb0" stroke-width="1.4"/>
+<text x="1664" y="292" font-size="13" fill="#1a202c">IO-Link</text>
+<rect x="1654" y="310" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="330" font-size="13" fill="#1a202c">KNX TP</text>
+<rect x="1654" y="348" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="368" font-size="13" fill="#1a202c">LonWorks / LON</text>
+<rect x="1654" y="386" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="406" font-size="13" fill="#1a202c">Modbus Plus</text>
+<rect x="1654" y="424" width="280" height="30" rx="6" fill="#f1f3f5" stroke="#718096" stroke-width="1.4"/>
+<text x="1664" y="444" font-size="13" fill="#1a202c">PROFIBUS PA</text>
+</svg>

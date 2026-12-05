@@ -1,0 +1,10 @@
+name: Allen-Bradley DH+ and Remote I/O
+summary: Rockwell proprietary token-passing networks on twinax / Belden 9463 'blue hose'. DH+ (57.6 kbps typical) links PLC-5, SLC 5/04 and 1756-DHRIO and carries PCCC; Remote I/O (RIO) connects 1771/1746 I/O racks and drives to a scanner. Both need dedicated hardware (1784-U2DHP, 1784-PKTX, 1756-DHRIO, 1785-KA).
+physical: [dh-plus]
+defaults: {baudrate: 57600, note: "DH+ node addresses are octal (0-77). Termination 150 or 82 ohm per segment length and speed."}
+status: "information only: route PCCC through a DHRIO/gateway with the CIP/PCCC tools, or use the processor's own DF1 or Ethernet port"
+tools: [pccc_read, pccc_write, cip_scan_backplane, library_get]
+troubleshooting:
+  - "A PLC-5 on DH+ behind a 1756-DHRIO is reached with CIP routing through the DHRIO plus Execute PCCC (pccc_read with route). The exact route (DHRIO channel port number, DH+ node converted from octal to decimal) is unverified here: check the DHRIO user manual."
+  - "A PLC-5 channel 0 (25-pin D) can usually be switched to DF1 point-to-point: then use open_serial + df1_configure + pccc_read(plc5=true)."
+  - "Remote I/O is scanner/adapter I/O traffic, not a messaging network: read the values from the scanning PLC instead."

@@ -1,0 +1,26 @@
+vendor: Eastron
+model: SDM120-Modbus
+name: Eastron SDM120 single-phase energy meter (Modbus)
+category: energy-meter
+aliases: [sdm120, sdm120m]
+summary: DIN-rail kWh meter with RS-485 Modbus RTU. Values are 32-bit floats in input registers.
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: Screw terminals A and B on the meter
+    defaults: {baudrate: 2400, framing: 8N1, unit: 1}
+    device_settings:
+      Setup menu (long press): baud 1200/2400/4800/9600, parity, Modbus address
+    termination: Add 120 ohm at the meter if it is the last device on a long run.
+registers:
+  note: "FC04 input registers, float32, high word first (word_order big). Address = register - 30001."
+  voltage: {address: 0, dtype: float32, units: V}
+  current: {address: 6, dtype: float32, units: A}
+  active_power: {address: 12, dtype: float32, units: W}
+  power_factor: {address: 30, dtype: float32}
+  frequency: {address: 70, dtype: float32, units: Hz}
+  import_active_energy: {address: 72, dtype: float32, units: kWh}
+first_steps:
+  - "modbus_read fc 4 unit 1 address 0 count 2 dtype float32 at 2400 8N1."

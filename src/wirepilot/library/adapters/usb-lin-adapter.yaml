@@ -1,0 +1,15 @@
+name: USB-LIN adapter exposing a plain serial port (USB-UART + LIN transceiver such as TJA1021 / MCP2004)
+chip: USB-UART (FTDI, CP210x, CH340) + LIN transceiver
+summary: Raw LIN bytes and breaks through a COM port; the PC acts as LIN master or sniffer.
+provides: [lin]
+hosts: [pc, pi]
+rank: 20
+drivers:
+  windows: "USB-UART vendor driver"
+  linux: "in-kernel USB-serial drivers"
+wiring:
+  - "LIN pin to the bus, GND to vehicle/ECU ground, VBAT 12 V to the transceiver. A master needs the 1 kohm pull-up (with diode) on LIN; slaves have 30 kohm internally."
+notes:
+  - "Commercial LIN interfaces with their own protocol (PEAK PLIN-USB, Vector, Kvaser LIN) are not supported by the lin_ tools."
+  - "Break timing through USB is coarse; see lin.yaml."
+verified: false

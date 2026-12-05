@@ -1,0 +1,19 @@
+vendor: Generic
+model: CANopen node
+name: Any CANopen device (servo drive, I/O module, encoder)
+category: generic
+aliases: [canopen, cia301]
+summary: Starting point for CANopen devices.
+protocols: [canopen]
+verified: true
+interfaces:
+  - type: can
+    protocol: canopen
+    defaults: {bitrate: 500000}
+    wiring:
+      - "CAN_H, CAN_L and CAN_GND. 120 ohm at both ends: about 60 ohm measured between CAN_H and CAN_L with power off."
+first_steps:
+  - "Open CAN at the device's bitrate and can_read for 2 s: a powered node usually sends a boot-up or heartbeat (0x700 + node id)."
+  - "canopen_scan to find node ids, canopen_identify for vendor/product/revision."
+troubleshooting:
+  - "Send errors / bus-off: wrong bitrate, missing termination, or no other node to acknowledge."

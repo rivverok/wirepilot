@@ -1,0 +1,33 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: Micro820 / Micro850 / Micro870
+name: Allen-Bradley Micro800 controllers (2080-LC20, 2080-LC50, 2080-LC70)
+category: plc
+aliases: [micro800, micro820, micro850, micro870, "2080", lc20, lc50, ccw]
+summary: Small controllers programmed with Connected Components Workbench. Embedded EtherNet/IP takes CIP tag reads/writes with no backplane route (route ""). Micro830 has no Ethernet port.
+protocols: [ethernet-ip, cip, modbus-tcp, modbus-rtu]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: ethernet-ip
+    port: Embedded RJ45 (Micro820, Micro850, Micro870)
+    defaults: {port: 44818, route: ""}
+    device_settings:
+      IP address: "Set in CCW (controller properties, Ethernet); factory default is DHCP/BOOTP"
+    notes:
+      - "Only global variables are reachable; local program variables are not exposed over CIP (unverified for every firmware)."
+      - "Micro800 strings read as SHORT_STRING (type 0xDA)."
+  - type: rs232
+    protocol: modbus-rtu
+    port: Embedded serial (Micro820 screw terminals RS-232/RS-485; Micro850/870 via 2080-SERIALISOL plug-in)
+    defaults: {baudrate: 19200, framing: 8N1}
+    notes:
+      - "Serial port protocol is CIP Serial (DF1-like) or Modbus RTU, selected in CCW. CIP Serial over that port is not supported here; use Modbus RTU."
+first_steps:
+  - "tcp_probe <ip>; open_tcp(<ip>, 44818)."
+  - "cip_identity(conn) for the catalog and firmware."
+  - "logix_tag_list(conn, route='') and logix_read(conn, 'Var', route='')."
+troubleshooting:
+  - "logix_* with the default route '1,0' fails (0x01/0x0311 port not available): pass route=''."
+  - "Read Tag Fragmented unsupported on some firmware: logix_read falls back to plain Read Tag for small reads."
+references:
+  - "Rockwell 2080-UM002 Micro800 Programmable Controllers General Instructions"

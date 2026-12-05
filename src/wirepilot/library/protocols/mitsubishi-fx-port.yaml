@@ -1,0 +1,15 @@
+name: Mitsubishi FX programming port protocol
+summary: Protocol of the 8-pin mini-DIN RS-422 programming port on FX0/FX0N/FX1S/FX1N/FX2N/FX3U PLCs (what GX Developer uses). ENQ/ACK link check, read (STX "0" address count ETX sum), write ("1"), force ON/OFF ("7"/"8"), extended E00/E10.
+physical: [rs422]
+defaults: {baudrate: 9600, framing: 7E1}
+status: implemented (ENQ, byte read/write, force on/off, D/M/S/X/Y/T/C address table; extended E00/E10 for D1024 and above is unverified); not verified on hardware
+tools: [fx_enq, fx_read, fx_write, fx_force]
+addresses: {D: "0x1000 + 2n (D0-D1023); D8000+: 0x0E00 + 2(n-8000); D1024+: E00 at 0x4000 + 2n (unverified)", T: "PV 0x0800 + 2n", C: "PV 0x0A00 + 2n, C200-C255 0x0C00 + 4(n-200)", M: "0x0100 + n/8; M8000+: 0x01E0", S: "0x0000 + n/8", X: "0x0080 + n/8 (octal n)", Y: "0x00A0 + n/8 (octal n)", force bit addresses: "S 0x0000, X 0x0400, Y 0x0500, T 0x0600, M 0x0800, C 0x0E00, M8000 0x0F00 (+ n)"}
+troubleshooting:
+  - "No reply: the port runs 9600 7E1. GX Works may switch an FX3U to a higher speed during a session; power-cycling the PLC returns it to 9600."
+  - "NAK: the address is outside this model's memory (e.g. D above the model's range) or the PLC saw a parity/sum error."
+  - "X and Y are numbered in octal: X0-X7, X10-X17. X8 does not exist."
+  - "The port is shared with an HMI/GOT on many machines: unplug the HMI or use the computer link port instead."
+  - "Forced bits can be overwritten by the program on its next scan; forcing outputs moves machinery."
+references:
+  - "Open-source FX programming-port notes and libraries (address table as widely published); Mitsubishi does not publish this protocol as a user manual"

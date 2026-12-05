@@ -1,0 +1,16 @@
+name: HART (wired, via HART modem)
+summary: Digital FSK (Bell 202) on top of the 4-20 mA loop of process transmitters and valve positioners. Commands 0 (identity), 1 (PV), 2 (loop current, % range), 3 (dynamic variables), 12/13 (message, tag, descriptor, date), 48 (additional status).
+physical: [hart, 4-20ma]
+defaults: {baudrate: 1200, framing: 8O1, polling_address: 0, preambles: 5}
+status: implemented (master side, universal commands; no burst-mode listening tool, no write helpers beyond raw hart_command)
+tools: [hart_scan, hart_identify, hart_read_pv, hart_read_variables, hart_read_tag, hart_read_status, hart_command, hart_decode]
+notes:
+  - "HART 5+ devices answer only command 0 to the short (polling) address; the tools learn the 5-byte long address from command 0 and use it for every other command."
+  - "Multidrop: devices at polling address 1-15 (1-63 in HART 6/7) with the loop current parked at 4 mA."
+  - "HART-IP (UDP/TCP 5094 through gateways) is a separate library entry: hart-ip."
+troubleshooting:
+  - "No reply at all: the loop needs 230-1100 ohm between the supply and the transmitter; clip the modem across that resistor or across the transmitter terminals, not in series."
+  - "No reply with a powered loop: check 1200 baud 8O1 (odd parity), and for RS-232 modems try rts_keying=true."
+  - "Response code with communication error flags (parity/framing): the device heard us damaged; usually wrong parity on the PC side or a noisy loop."
+  - "Two masters: a handheld communicator is a secondary master; use secondary_master=true if a primary master (DCS, AMS) is also on the loop."
+  - "Write commands change the 4-20 mA output that the control system sees: put the loop in manual first."

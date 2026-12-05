@@ -1,0 +1,13 @@
+name: IEC 62056-21 (IEC 1107 / IEC 61107) meter readout
+summary: Local readout of electricity, heat, gas and water meters through the optical port (or 20 mA / RS-485). Mode C - /?! at 300 baud 7E1, identification, ACK with baud change, data block of OBIS lines with BCC.
+physical: [optical, rs485, current-loop]
+defaults: {baudrate: 300, framing: 7E1}
+status: implemented (data readout modes A, B, C); programming mode is information only
+tools: [iec62056_readout, iec62056_parse]
+notes:
+  - "Programming mode (ACK 0Z1, P1 password, R1/W1 commands) changes meter settings and needs the utility password; it is described but deliberately not implemented."
+  - "Many meters also speak DLMS/COSEM (IEC 62056-46/53) on the same port after a mode E handshake; that is not covered here."
+troubleshooting:
+  - "No identification: probe position and orientation on the optical port (cable side as the maker shows), 300 baud 7E1, meter address on multi-drop installations, wakeup=true for battery meters."
+  - "Identification but no data: the meter or probe cannot follow the baud switch; use baud_switch=false or a lower max_baud."
+  - "BCC error: optical stray light (shade the probe) or a cheap probe at high baud; lower max_baud."

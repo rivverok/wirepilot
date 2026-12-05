@@ -1,0 +1,6 @@
+name: CANopen (CiA 301)
+summary: Object-dictionary protocol on CAN. Node ids 1-127; SDO for parameters (0x600+id request, 0x580+id reply), PDOs for process data, NMT for state, heartbeat on 0x700+id.
+physical: [can]
+defaults: {bitrate: 500000, note: "Common bitrates 125k, 250k, 500k, 1M."}
+status: implemented (NMT, SDO upload expedited+segmented, SDO download expedited, scan, frame decoding)
+tools: [canopen_scan, canopen_sdo_read, canopen_sdo_write, canopen_nmt, can_read, analyze_can]

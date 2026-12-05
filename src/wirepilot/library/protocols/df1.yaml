@@ -1,0 +1,12 @@
+name: Allen-Bradley DF1
+summary: Rockwell serial link protocol on RS-232 programming/communication ports of MicroLogix, SLC 500, PLC-5 and some drives and gateways. DLE STX ... DLE ETX framing with DLE stuffing, BCC or CRC-16, ACK/NAK/ENQ handshakes; full duplex point-to-point or half-duplex master/slave polling. Carries PCCC commands.
+physical: [rs232, rs485]
+defaults: {baudrate: 19200, framing: 8N1, checksum: crc, node: 1, note: "MicroLogix channel 0 and SLC 5/03-5/05 channel 0 default to DF1 Full Duplex 19200 8N1, CRC, node 1. PLC-5 channel 0 is often DF1 point-to-point at a lower rate with BCC (check the channel configuration)."}
+status: implemented (full duplex with ACK/NAK/ENQ, retries and duplicate detection; half-duplex master polling with DLE ENQ STN / DLE EOT; BCC and CRC). Half-duplex slave reply layout not yet checked against real hardware.
+tools: [df1_configure, df1_echo, pccc_read, pccc_write, pccc_diagnostic_status, pccc_command, checksum_identify, analyze_traffic]
+troubleshooting:
+  - "No ACK at all: wrong COM port, baud or parity, or wrong cable. PC to MicroLogix mini-DIN needs 1761-CBL-PM02; PC to SLC/PLC-5 DB9 needs a null-modem cable. The channel must be set to DF1 Full Duplex (not DH-485, Modbus or ASCII)."
+  - "Repeated NAKs: the error check differs (CRC vs BCC); match df1_configure(checksum=...) to the channel setting."
+  - "ACK then no reply: DST node address wrong (df1_configure(dst=...)), or the processor does not support the command."
+  - "RSLinx or another program holds the COM port: close it (or stop the RSLinx DF1 driver)."
+  - "MicroLogix channel 0 can be forced back to defaults (DF1 full duplex 19200) with the DCOMM button (ML1000/1100/1200/1500) or the LCD menu (ML1400)."

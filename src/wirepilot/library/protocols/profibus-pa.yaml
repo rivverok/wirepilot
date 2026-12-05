@@ -1,0 +1,7 @@
+name: PROFIBUS PA
+summary: Process-automation variant of PROFIBUS on MBP (IEC 61158-2, 31.25 kbit/s, bus-powered). Needs a DP/PA coupler
+  and a PROFIBUS master.
+physical:
+- mbp
+status: information only (needs dedicated hardware)
+tools: []

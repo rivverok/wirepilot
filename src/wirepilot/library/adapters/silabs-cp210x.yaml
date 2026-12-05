@@ -1,0 +1,13 @@
+name: Silicon Labs CP2102/CP2104 USB-UART (TTL boards, many dev kits)
+chip: Silicon Labs CP210x
+summary: 3.3 V TTL UART bridge on many ESP32/dev boards and USB-TTL modules.
+provides: [ttl]
+hosts: [pc, pi]
+rank: 30
+usb_ids: ["10c4:ea60"]
+drivers:
+  windows: CP210x VCP (automatic on Windows 10/11)
+  linux: cp210x (in the kernel)
+wiring:
+  - "Adapter TX to device RX, adapter RX to device TX, GND to GND. Check the device's logic level (3.3 V vs 5 V)."
+verified: false

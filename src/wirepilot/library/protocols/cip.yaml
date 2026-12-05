@@ -1,0 +1,13 @@
+name: CIP (Common Industrial Protocol) explicit messaging
+summary: Object-oriented request/response layer of EtherNet/IP, DeviceNet and ControlNet. Requests name a service and a path (class/instance/attribute, routing port segments, or Logix tag symbols); replies carry a general status and optional extended status.
+physical: [ethernet]
+defaults: {port: 44818, note: "route '' = the device owning the IP; '1,<slot>' = through a ControlLogix backplane (port 1) to a slot; '1,1,2,<ip>,1,0' = out of a second EN2T to another chassis."}
+status: implemented (EPATH logical/port/symbolic segments, Unconnected Send routing, Get_Attributes_All, Get/Set_Attribute_Single, Multiple Service Packet, Forward Open / Large Forward Open / Forward Close for class 3, Identity decode, status names)
+tools: [cip_identity, cip_scan_backplane, cip_get_attribute, cip_set_attribute, cip_request, cip_connect, cip_disconnect]
+troubleshooting:
+  - "0x05 path destination unknown: object/instance does not exist, or the route goes nowhere: check the slot number in the route path."
+  - "0x01 with extended 0x0204 (unconnected request timed out) or 0x0312 (link address not valid): nothing answers at that slot/address; cip_scan_backplane lists the modules."
+  - "0x01 with extended 0x0311 (port not available): the route uses a port the module does not have; backplane is port 1, front Ethernet port of an EN2T is port 2. Micro800 and devices without a backplane need an empty route."
+  - "0x08 service not supported: the service went to the wrong object/device (e.g. Logix tag services to the EN2T itself: add route 1,<cpu slot>)."
+  - "0x26 path size invalid / 0x04 path segment error: malformed path, or a tag name that does not exist."
+  - "0x01 extended 0x0113 out of connections on Forward Open: close other clients (RSLinx, HMIs) or stay with unconnected messaging."

@@ -1,0 +1,6 @@
+name: I2S audio
+summary: Serial audio bus (BCLK, LRCLK, data). On the Pi through ALSA with a codec overlay.
+physical:
+- i2s
+status: 'planned phase 2: capture/playback and level/frequency analysis on the Pi'
+tools: []

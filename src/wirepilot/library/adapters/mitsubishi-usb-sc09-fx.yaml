@@ -1,0 +1,16 @@
+name: Mitsubishi USB-SC09-FX programming cable (and FX-USB-AW)
+chip: various (the genuine cable uses Mitsubishi's driver; clones are commonly Prolific PL2303 or FTDI based)
+summary: USB to RS-422 converter with the 8-pin mini-DIN plug of the FX programming port. Appears as a COM port; use 9600 7E1 with the fx_* tools.
+provides: [rs422]
+hosts: [pc, pi]
+rank: 5
+usb_ids: []
+drivers:
+  windows: "Genuine USB-SC09-FX / FX-USB-AW: Mitsubishi driver (installs a virtual COM port). Clones: PL2303 or FTDI VCP driver."
+  linux: "Clones: pl2303 or ftdi_sio (in the kernel). Genuine Mitsubishi cables: not confirmed to work without a vendor driver."
+wiring:
+  - "Plugs directly into the FX0/FX0N/FX1S/FX1N/FX2N/FX3U mini-DIN 8 programming port. Old FX/FX2/FX2C with a 25-pin D-sub need an adapter (part number not recorded here)."
+notes:
+  - "list_ports shows the clone's chip vendor; the genuine cable's USB id is not recorded here."
+  - "Full-duplex RS-422: no echo."
+verified: false

@@ -1,0 +1,15 @@
+# Bring up can0 at boot. Copy to /etc/systemd/system/, set the bitrate, then:
+#   sudo systemctl enable --now can0.service
+[Unit]
+Description=Bring up SocketCAN interface can0
+After=sys-subsystem-net-devices-can0.device
+BindsTo=sys-subsystem-net-devices-can0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/sbin/ip link set can0 up type can bitrate 500000 restart-ms 100
+ExecStop=/sbin/ip link set can0 down
+
+[Install]
+WantedBy=sys-subsystem-net-devices-can0.device

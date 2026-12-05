@@ -1,0 +1,18 @@
+name: ELM327 OBD-II adapter (USB, Bluetooth or Wi-Fi; also OBDLink, vLinker and clones)
+chip: ELM327 (or a compatible microcontroller) behind a USB-serial chip (FTDI, CH340, PL2303) or a Bluetooth/Wi-Fi module
+summary: Cheap plug-in adapter that speaks every OBD-II protocol (CAN, K-line, J1850) and presents it as AT commands on a serial port. Good for OBD-II only; not a general CAN interface.
+provides: [obd2]
+hosts: [pc, pi]
+rank: 40
+drivers:
+  windows: "USB versions appear as a COM port (driver for the USB-serial chip). Bluetooth: pair it (PIN often 1234 or 0000), then use the outgoing SPP COM port. Wi-Fi versions: open_serial with socket://192.168.0.10:35000."
+  linux: "USB: /dev/ttyUSB0. Bluetooth: bind an rfcomm device (rfcomm bind 0 <mac>) and open /dev/rfcomm0."
+wiring:
+  - "Plugs straight into the OBD-II port (J1962); powered from pin 16."
+notes:
+  - "open_serial at 38400 (most), 115200 (OBDLink, some clones) or 9600 (very old), then elm327_init. If nothing answers, try the other baud rates."
+  - "elm327_obd and elm327_read_dtcs decode the replies; elm327_command sends anything else (ATRV battery voltage, ATDPN protocol in use)."
+  - "Many '<v1.5' clones implement only part of the command set and fail on multi-frame replies or some protocols; genuine ELM327 or OBDLink are more reliable."
+  - "Left plugged in, some adapters keep the car's modules awake and drain the battery."
+  - "No usb_ids listed on purpose: the USB-serial chips inside are shared with ordinary serial adapters."
+verified: false

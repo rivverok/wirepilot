@@ -1,0 +1,7 @@
+name: SSH consoles
+summary: Command-line access to Linux-based controllers, gateways and switches (TCP 22).
+physical:
+- ethernet
+status: planned phase 2 (optional paramiko)
+tools:
+- tcp_probe

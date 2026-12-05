@@ -1,0 +1,30 @@
+vendor: Siemens
+model: SIMATIC S7-1500
+name: Siemens SIMATIC S7-1500 PLC
+category: plc
+aliases: [s7-1500, s71500, "1511", "1513", "1515", "1516", "1518", et200sp cpu]
+summary: Modular PLC with PROFINET ports; S7comm (PUT/GET) server on TCP 102 once PUT/GET access is enabled.
+protocols: [s7comm, modbus-tcp, profinet]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: s7comm
+    port: PROFINET X1 (and X2/X3 on larger CPUs)
+    connector: RJ45
+    defaults: {port: 102, rack: 0, slot: 1, pdu_size: 960}
+    device_settings:
+      "CPU > Protection & Security > Connection mechanisms": "tick 'Permit access with PUT/GET communication from remote partner'"
+      "DB > Properties > Attributes": "untick 'Optimized block access' for DBs to be read"
+    notes:
+      - "Slot 1 is the usual value; slot 0 is accepted by many CPUs. s7_identify tries 1, 2 and 0."
+      - "The S7-1500 also offers OPC UA (TCP 4840) on most CPUs, which works with optimized DBs; not covered by these tools."
+first_steps:
+  - "plc_identify(host) to confirm the CPU and its order number."
+  - "open_tcp(host, 102); s7_connect(connection, rack=0, slot=1)."
+  - "s7_cpu_info(connection); then s7_read with DB offsets from the (non-optimized) DB editor."
+troubleshooting:
+  - "Error 0x8104: PUT/GET not enabled."
+  - "Item code 0x05 / 0x0A on a DB: optimized DB or wrong DB number."
+  - "Connection refused after a few clients: the CPU's S7 connection resources are used up (HMI, other SCADA)."
+references:
+  - "S7-1500 Communication Function Manual, PUT/GET"

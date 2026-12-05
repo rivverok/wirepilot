@@ -1,0 +1,16 @@
+name: SAE J1708 / J1587 (heavy-duty vehicle data link)
+summary: 9600 8N1 two-wire RS-485-type bus on trucks and buses (pre-J1939 and alongside it). Message = MID + J1587 parameters (PID + data) + checksum (two's complement of the byte sum), at most 21 bytes, separated by idle time.
+physical: [rs485]
+defaults: {baudrate: 9600, framing: 8N1}
+status: implemented (stream decoder with checksum and J1587 PID structure, short PID table with scales, PID 194 fault codes, listener, PID request without bus arbitration); not verified on a vehicle
+tools: [j1708_listen, j1708_decode, j1708_request]
+pids: {"84": "road speed 0.5 mph/bit", "91": "accelerator pedal 0.4 %/bit", "92": "engine load 0.5 %/bit", "100": "oil pressure 0.5 psi/bit", "110": "coolant temperature 1 degF/bit", "168": "battery voltage 0.05 V/bit", "190": "engine speed 0.25 rpm/bit", "194": "diagnostic codes", "245": "total distance 0.1 mi/bit", "247": "engine hours 0.05 h/bit"}
+notes:
+  - "Diagnostic connectors (check the vehicle): 6-pin Deutsch A = J1708 +, B = J1708 -; 9-pin Deutsch F = J1708 +, G = J1708 -."
+  - "Scales are as commonly published from SAE J1587; verify against the standard before relying on them."
+troubleshooting:
+  - "Nothing received: ignition off, wrong pins, or the pair reversed (swap A/B)."
+  - "Bytes but no valid messages: not 9600 8N1, or a USB adapter that inserts long gaps is fine (the decoder does not depend on gaps) but a wrong baud is not."
+  - "Transmitting: a plain RS-485 adapter drives the bus differently from J1708 transceivers and has no collision detection. Listen only unless the adapter is J1708-rated."
+references:
+  - "SAE J1708 (serial data communications between microcomputer systems in heavy-duty vehicles), SAE J1587 (electronic data interchange)"

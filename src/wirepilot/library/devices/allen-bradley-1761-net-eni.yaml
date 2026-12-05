@@ -1,0 +1,31 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: 1761-NET-ENI / ENIW
+name: Allen-Bradley 1761-NET-ENI EtherNet/IP to DF1 interface
+category: gateway
+aliases: [net-eni, eni, eniw, 1761-net-eni, 1761-net-eniw, df1 ethernet gateway]
+summary: Small DIN-rail gateway that gives a MicroLogix/SLC/PLC-5 DF1 port an Ethernet address. PCCC requests arriving over EtherNet/IP are passed to the processor's DF1 port.
+protocols: [ethernet-ip, pccc, df1]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: pccc
+    port: RJ45 10/100
+    defaults: {port: 44818, route: ""}
+    device_settings:
+      IP address: "BOOTP by default, or set with the ENI/ENIW Utility over the serial port"
+    notes:
+      - "Use pccc_* tools with no route against the ENI's IP; they reach the processor behind it. Series D or later is required for EtherNet/IP PCCC from non-Rockwell clients (unverified)."
+  - type: rs232
+    protocol: df1
+    port: 8-pin mini-DIN to the processor (1761-CBL-AM00 for MicroLogix, 1761-CBL-AP00/PM02 for SLC/PLC-5 DB9)
+    defaults: {baudrate: 19200, framing: 8N1, checksum: crc}
+    notes:
+      - "The ENI autobauds to the processor's DF1 full duplex channel (CRC); the processor channel must be DF1 Full Duplex."
+first_steps:
+  - "tcp_probe <eni ip>; open_tcp(<eni ip>, 44818); enip_list_identity(conn) (shows the ENI)."
+  - "pccc_diagnostic_status(conn) (answered by the processor behind it); pccc_read(conn, 'N7:0')."
+troubleshooting:
+  - "ENI answers ListIdentity but PCCC times out: the DF1 link to the processor is down (cable, processor channel not DF1 full duplex, baud)."
+  - "The ENI's own 'DF1 node' and the processor node must not clash (ENI default node 0?, processor 1): unverified, check the ENI utility."
+references:
+  - "Rockwell 1761-UM006 MicroLogix Ethernet Interface (ENI) User Manual"

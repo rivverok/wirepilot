@@ -1,0 +1,14 @@
+name: Siemens 3964R procedure (with RK 512)
+summary: Siemens point-to-point link procedure. STX/DLE handshake, DLE doubling, DLE ETX + BCC (XOR), 2 s acknowledgement timeout (QVZ), 220 ms character timeout (ZVZ), priority rule for simultaneous STX. RK 512 adds FETCH/SEND headers for DB, I, Q, M access. Used by CP 340/341/441, S5 CP 524/544 and many devices that talk to Siemens PLCs.
+physical: [rs232, rs422, 20ma]
+defaults: {baudrate: 9600, framing: 8E1, note: "Whatever the CP is parameterized to; 8E1 is common, 8O1 also used. The two partners need different priorities."}
+status: implemented (3964R send/receive with conflict resolution and retries, 3964 without BCC, RK 512 FETCH and SEND for DB/I/Q/M split into 128-byte commands); not verified on hardware
+tools: [s3964r_send, s3964r_receive, s3964r_rk512_fetch, s3964r_rk512_send]
+troubleshooting:
+  - "No DLE after STX: wrong baud/parity, the partner's interface is not set to 3964(R), or cable (RS-232 needs a null-modem; RS-422 pairs crossed T to R)."
+  - "Repeated STX conflicts: both sides have the same priority. Set one high and one low (tools default to low)."
+  - "NAK after DLE ETX: BCC error (3964 vs 3964R mismatch: try bcc=false) or the partner could not process the telegram."
+  - "FETCH accepted but no reaction telegram: the partner runs plain 3964R without RK 512, or the DB does not exist."
+  - "RK 512 error numbers in the reaction telegram are listed in the CP 341 manual; DB number and data word offset are limited to 0-255 in the header."
+references:
+  - "SIMATIC S7-300 CP 340 / CP 341 Point-to-Point Communication manuals: 3964(R) procedure and RK 512 computer connection"

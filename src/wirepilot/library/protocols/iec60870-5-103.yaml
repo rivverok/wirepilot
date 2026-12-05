@@ -1,0 +1,13 @@
+name: IEC 60870-5-103
+summary: Protection relay interface (informative interface of protection equipment). Same FT1.2 serial framing as IEC 101 (link address 1 byte), different ASDUs addressed by FUN (function type) and INF (information number). Used on older relays from ABB, Siemens, Schneider, GE and others, often over fibre or RS-485.
+aliases: [iec 103, iec103, 60870-5-103, t103, vdew]
+physical: [rs485, rs232, fibre]
+defaults: {baudrate: 9600, framing: 8E1, link_address_size: 1}
+status: "partial (link init and general interrogation with decoding of identification, time-tagged messages and measurands; generic services, disturbance records and commands not implemented). Not tested on a real relay."
+tools: [iec101_configure, iec101_link_init, iec103_interrogation, iec101_poll, iec101_decode]
+troubleshooting:
+  - "Configure with iec101_configure(profile=\"103\", link_address=<relay address>) before iec101_link_init."
+  - "FUN/INF numbers outside the compatible range are vendor specific: get the relay's 103 interoperability list."
+  - "Measurands are fractions of 1.2 or 2.4 times the rated value; scale with the relay's CT/VT ratings."
+references:
+  - "IEC 60870-5-103:1997 Companion standard for the informative interface of protection equipment"

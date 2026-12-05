@@ -1,0 +1,31 @@
+vendor: Mitsubishi Electric
+model: FX2N
+name: Mitsubishi MELSEC FX2N PLC (programming port and computer link)
+category: plc
+aliases: [fx2n, fx2nc, fx1n, fx1s, melsec fx2n]
+summary: FX2N with the RS-422 mini-DIN 8 programming port (9600 7E1) and optional FX2N-485-BD / FX2N-232-BD for computer link (dedicated protocol, D8120/D8121).
+protocols: [mitsubishi-fx-port, mitsubishi-computer-link]
+verified: false
+interfaces:
+  - type: rs422
+    protocol: mitsubishi-fx-port
+    port: Programming port (8-pin mini-DIN)
+    connector: Mini-DIN 8 female
+    defaults: {baudrate: 9600, framing: 7E1}
+    notes:
+      - "Use a USB-SC09-FX (or SC-09) cable. Pin assignment: see the FX3U entry (unverified)."
+  - type: rs485
+    protocol: mitsubishi-computer-link
+    port: FX2N-485-BD expansion board
+    connector: Screw terminals (SDA, SDB, RDA, RDB, SG)
+    defaults: {baudrate: 9600, framing: 7E1, station: 0}
+    device_settings:
+      D8120: "communication format word: data length, parity, stop bits, baud, protocol (dedicated protocol bit), sum check, format 1/4; written by the program at first scan (bit layout: FX Data Communication manual)"
+      D8121: "station number 00-0F"
+      D8129: "timeout check time"
+first_steps:
+  - "open_serial(port, 9600, '7E1'); fx_enq(connection); fx_read(connection, 'D0', 4); fx_read(connection, 'X0', 8)."
+troubleshooting:
+  - "D8120 changes take effect after a power cycle or STOP->RUN; the program usually writes it at first scan (M8002)."
+references:
+  - "Mitsubishi FX Series User's Manual - Data Communication Edition (computer link)"

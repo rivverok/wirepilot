@@ -1,0 +1,7 @@
+name: FOUNDATION Fieldbus H1 / HSE
+summary: Process instrumentation bus (H1 31.25 kbit/s on MBP; HSE on Ethernet UDP 1089-1091).
+physical:
+- mbp
+- ethernet
+status: information only; HSE discovery planned phase 3
+tools: []

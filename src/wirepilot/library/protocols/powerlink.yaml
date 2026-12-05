@@ -1,0 +1,6 @@
+name: Ethernet POWERLINK
+summary: B&R-originated real-time Ethernet (EtherType 0x88AB) with CANopen object dictionary semantics.
+physical:
+- ethernet-raw
+status: 'planned phase 3: passive frame decoding first; acting as managing node needs openPOWERLINK.'
+tools: []

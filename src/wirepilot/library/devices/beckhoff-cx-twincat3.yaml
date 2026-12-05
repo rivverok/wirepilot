@@ -1,0 +1,31 @@
+vendor: Beckhoff
+model: CX embedded PC / IPC with TwinCAT 3
+name: Beckhoff CX embedded PC or industrial PC running TwinCAT 3
+category: plc
+aliases: [cx, cx9020, cx5130, cx5140, cx8190, twincat, twincat 3, tc3, beckhoff ipc]
+summary: TwinCAT 3 PLC runtime reachable by ADS on TCP 48898 (AMS port 851) once a route for this PC exists.
+protocols: [ads, modbus-tcp]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: ads
+    port: Ethernet X000/X001 (the port not used for EtherCAT)
+    connector: RJ45
+    defaults: {port: 48898, ams_port: 851, target_netid: "shown in the TwinCAT router (often IP + .1.1)"}
+    device_settings:
+      "Static route on the PLC": "TwinCAT tray icon > Router > Edit Routes (or XAE SYSTEM > Routes > Static Routes) > Add: this PC's IP, AMS NetId <PC IP>.1.1, transport TCP/IP"
+      "TwinCAT/BSD": "add the route to /usr/local/etc/TwinCAT/3.1/Target/StaticRoutes.xml and restart TwinCAT"
+      "PLC runtime": "a boot project must be activated and TwinCAT in run mode (green icon)"
+    notes:
+      - "The PLC's NetId must be known: read it in the tray icon (Router > Change AMS NetId) or the Device Manager web page; pass it to ads_setup if it is not IP + .1.1."
+first_steps:
+  - "Add the route on the PLC for this PC (see device_settings)."
+  - "ads_identify(host) to check the route and read the runtime name and state."
+  - "open_tcp(host, 48898); ads_setup(connection, target_netid='<PLC NetId>'); ads_device_info(connection)."
+  - "ads_read_symbol(connection, 'MAIN.nCounter')."
+troubleshooting:
+  - "TCP connects but drops after the first request: route missing or wrong source NetId."
+  - "0x0006 target port not found: no PLC runtime on 851 (no boot project or TwinCAT in config mode)."
+  - "0x0710 symbol not found: wrong path or variable not used in the program."
+references:
+  - "Beckhoff Information System: TwinCAT 3 ADS, ADS Return Codes, Routes (TE1000)"

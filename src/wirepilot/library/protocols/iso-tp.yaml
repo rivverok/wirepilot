@@ -1,0 +1,11 @@
+name: ISO-TP (ISO 15765-2)
+summary: Transport layer that carries messages up to 4095 bytes (or 4 GB with the 2016 escape) over 8-byte CAN frames using single, first, consecutive and flow-control frames. Used by OBD-II, UDS, and many proprietary diagnostics.
+physical: [can]
+defaults: {bitrate: 500000, note: "Ids depend on the application: OBD-II 0x7E0/0x7E8 (11-bit) or 0x18DA<target><source> (29-bit normal fixed addressing)."}
+status: implemented (SF/FF/CF/FC, block size and STmin both directions, wait frames, padding, 11/29-bit, extended addressing, CAN FD frame sizes, functional one-to-many requests)
+tools: [isotp_request, isotp_send, isotp_receive, isotp_decode_frame, can_describe_frame, can_read]
+troubleshooting:
+  - "No flow control after the first frame: wrong rx_id, wrong 11/29-bit addressing, or the ECU ignores frames shorter than 8 bytes (keep padding on)."
+  - "Sequence error in the reply: frames lost (bus load, adapter receive filter) or a second tester on the bus answering flow control too."
+  - "Reply stops part way: our flow control went to the wrong id; for 11-bit OBD the FC goes to the physical id (reply id - 8)."
+  - "Padding value rarely matters, but some ECUs reject anything other than 8-byte frames; 0xCC, 0xAA, 0x55 and 0x00 are all seen in practice."

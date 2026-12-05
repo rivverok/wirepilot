@@ -1,0 +1,7 @@
+name: HTTP / REST device APIs
+summary: Many modern drives, IO-Link masters, gateways and meters expose JSON over HTTP.
+physical:
+- ethernet
+status: 'planned phase 2: generic http_request tool restricted to the device subnet'
+tools:
+- tcp_probe

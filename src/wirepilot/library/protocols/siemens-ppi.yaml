@@ -1,0 +1,15 @@
+name: Siemens PPI (S7-200 point-to-point interface)
+summary: S7-200 RS-485 protocol (PROFIBUS FDL frames SD1/SD2/SD4/E5, FCS = byte sum) carrying S7 read/write PDUs. Token passing multi-master bus, default PLC address 2, PC address 0, 9600 8E1.
+physical: [rs485]
+defaults: {baudrate: 9600, framing: 8E1, plc_address: 2, local_address: 0, note: "Also 19200 and 187500 if set in the System Block."}
+status: "implemented, read only: V, I, Q, M, SM, AI, AQ via S7 read-var, frame sequence as in libnodave (SD2 FC 6C, E5, poll SD1 FC 5C/7C); FDL status scan. Single master only: no token passing, no writes. Not verified on hardware."
+tools: [ppi_read, ppi_scan]
+troubleshooting:
+  - "No reply: 9600 8E1, PLC address 2, RS-485 on the 9-pin port (pin 3 = B / D+, pin 8 = A / D-, pin 5 = ground). Swap the pair if nothing answers."
+  - "Silent while the PLC is in RUN: the user program may put the port in Freeport mode (SMB30 / SMB130). Switch to STOP, or use the other port on CPU 224XP/226."
+  - "Errors only when an HMI or TD 200 is connected: that is a second master passing the token. This tool does not join the token ring; disconnect the other master for testing."
+  - "Item error 0x0A / 0x05: the area or address does not exist on this CPU (V memory size differs per CPU)."
+  - "USB/PPI cable 6ES7901-3DB30: may not present a plain COM port; the RS-232 PC/PPI cable or a generic USB-RS485 adapter is the known route for third-party software."
+references:
+  - "libnodave (nodave.c): _daveExchangePPI, _daveGetResponsePPI, _daveSendRequestData"
+  - "S7-200 Programmable Controller System Manual, communication chapter"

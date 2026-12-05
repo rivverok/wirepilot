@@ -1,0 +1,15 @@
+name: USB M-Bus master / level converter (small 1-10 unit-load USB converters, or larger rail-mount masters)
+chip: M-Bus transceiver (e.g. TSS721-based slave side, discrete or dedicated master circuit) with a USB-serial bridge
+summary: Powers the M-Bus (~36 V) and converts the meters' current-modulated replies to UART data on a COM port.
+provides: [mbus]
+hosts: [pc, pi]
+rank: 10
+drivers:
+  windows: "depends on the bridge chip (FTDI, CP210x, CH340)"
+  linux: "in-kernel USB-serial drivers"
+wiring:
+  - "Two wires to the meters, polarity free. Star or line topology; keep total cable capacitance within the converter's rating."
+notes:
+  - "Check the number of unit loads the converter supports (1 UL per meter typically); small USB converters drive only a few meters."
+  - "Usual line settings 2400 8E1; factory-new meters often at 300 baud."
+verified: false

@@ -1,0 +1,5 @@
+name: Raw serial / ASCII command line
+summary: Vendor command lines, AT commands, debug consoles, barcode scanners, scales. Use send/read/transact with the right terminator.
+physical: [rs232, rs485, ttl, usb]
+status: implemented
+tools: [send, read, transact, autobaud, analyze_traffic]

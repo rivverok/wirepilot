@@ -1,0 +1,16 @@
+name: BACnet/IP
+summary: Building automation protocol (HVAC controllers, chillers, boilers, VAV boxes, lighting, meters). UDP 47808 (0xBAC0). Devices hold objects (analog-input, binary-output, multi-state-value, device ...) with properties (present-value, object-name, units ...). Who-Is/I-Am discovery; commandable outputs use a 16-level priority array.
+aliases: [bacnet, bacnet ip, ashrae 135, bac0]
+physical: [ethernet]
+defaults: {port: 47808}
+status: "implemented (Who-Is/I-Am discovery, ReadProperty, ReadPropertyMultiple, WriteProperty with priority, object list, device identity, routed requests to MS/TP via DNET/DADR, error/reject/abort decoding, offline decoder). Segmented replies are not reassembled (arrays are read element by element instead); COV subscriptions, BBMD/foreign-device registration and acting as a device are not implemented."
+tools: [bacnet_who_is, bacnet_device_info, bacnet_object_list, bacnet_read_property, bacnet_read_multiple, bacnet_write_property, bacnet_decode]
+troubleshooting:
+  - "Who-Is gets nothing on Windows: allow Python through the firewall for UDP (inbound broadcasts are blocked by default); make sure no other BACnet tool holds UDP 47808."
+  - "Devices on another subnet do not answer a broadcast Who-Is: send it unicast to the device IP, or to the subnet's broadcast address; a BBMD is needed for routine cross-subnet discovery."
+  - "I-Am shows snet/sadr: the device is behind a BACnet router (often MS/TP); pass dnet=snet and dadr=sadr to the read/write tools."
+  - "write-access-denied on present-value of an input: inputs are written only when out-of-service is true."
+  - "A write seems ignored: a higher priority (lower number) holds the point; read priority-array, and relinquish with value null at your priority when done."
+  - "abort segmentation-not-supported on object-list: normal for big devices; bacnet_object_list falls back to element-by-element reads."
+references:
+  - "ANSI/ASHRAE Standard 135 (BACnet), clauses 6 (network layer), 20 (encoding), 21 (data types), Annex J (BACnet/IP)"

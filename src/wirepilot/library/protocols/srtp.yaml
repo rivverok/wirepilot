@@ -1,0 +1,10 @@
+name: GE SRTP (Service Request Transport Protocol)
+summary: GE Fanuc / Emerson PACSystems and Series 90 PLC protocol on TCP 18245 (read/write %R, %AI, %AQ, %I, %Q, %M).
+physical: [ethernet]
+defaults: {port: 18245}
+status: planned. Not implemented because the 56-byte message layout (header offsets, service request codes and segment selectors) is only partly documented in public sources and could not be confirmed against a reference capture here; a wrong layout would produce requests the PLC rejects or misinterprets.
+tools: [tcp_probe]
+notes:
+  - "Until it is implemented: tcp_probe shows whether port 18245 is open; Modbus TCP (if enabled on the PACSystems Ethernet interface) is the alternative for reading %R registers."
+troubleshooting:
+  - "Port 18245 closed: the Ethernet interface is not configured or SRTP is disabled."

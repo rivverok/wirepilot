@@ -1,0 +1,15 @@
+name: Vector VN1610 (information)
+chip: Vector VN1610, 2 x CAN / CAN FD
+summary: Two-channel CAN FD USB interface common in automotive workshops and development (CANoe, CANalyzer). Usable from python-can on Windows if the Vector driver and XL library are installed.
+provides: [can]
+hosts: [pc]
+rank: 25
+drivers:
+  windows: "Vector driver setup plus XL Driver Library (vxlapi64.dll). Assign the channel to an application name in 'Vector Hardware Config' (python-can uses app_name 'CANalyzer' or a name you create). python-can interface=vector channel=0 (or 1)."
+  linux: "Not supported by Vector on Linux for python-can; use another adapter on the Raspberry Pi."
+wiring:
+  - "Two DB9 CAN connectors (CiA 303-1 pinout: pin 7 CAN_H, pin 2 CAN_L, pin 3 ground), one per channel, as commonly documented. Some cable variants (Y-cables) split one connector into two channels."
+notes:
+  - "open_can here passes interface/channel/bitrate only; the Vector backend may also need app_name, which open_can does not expose yet. If opening fails, configure the channel in Vector Hardware Config under the default application name."
+  - "Information entry: not tested with this terminal."
+verified: false

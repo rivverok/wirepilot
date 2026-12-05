@@ -1,0 +1,52 @@
+vendor: Mitsubishi Electric
+model: FR-E800
+name: Mitsubishi FR-E800 inverter (Mitsubishi inverter protocol / Modbus RTU)
+category: ac-drive
+aliases: [fr-e800, fr-e820, fr-e840, fr-e700, mitsubishi inverter]
+summary: Compact inverter with RS-485 on the PU connector (RJ45) and, on RS-485 models, on control terminals. Mitsubishi inverter protocol by default; Modbus RTU selectable (Pr.549).
+protocols: [mitsubishi-inverter, modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: mitsubishi-inverter
+    port: PU connector (front, RJ45)
+    connector: RJ45
+    pinout: {"1": "SG", "2": "P5S (5 V, do not connect)", "3": "RDA", "4": "SDB", "5": "SDA", "6": "RDB", "7": "SG", "8": "P5S (5 V, do not connect)", note: "As in the FR series manuals as remembered; unverified. 4-wire: adapter TX+ to RDA, TX- to RDB, RX+ to SDA, RX- to SDB; 2-wire: join RDA-SDA and RDB-SDB."}
+    defaults: {baudrate: 19200, framing: 8E2, station: 0}
+    device_settings:
+      Pr.117: "PU station number (default 0)"
+      Pr.118: "PU speed (192 = 19200, default)"
+      Pr.119: "stop bit / data length (1 = 8 bit, 2 stop, default)"
+      Pr.120: "parity (2 = even, default)"
+      Pr.122: "PU communication check time (9999 = no check)"
+      Pr.123: "waiting time (9999 = set in the frame, default)"
+      Pr.124: "CR/LF (1 = CR, default)"
+      Pr.79 / Pr.340: "operation mode; Pr.340 = 1 starts in NET mode so communication can write"
+      Pr.338 / Pr.339: "run command source / speed command source (0 = communication)"
+  - type: rs485
+    protocol: modbus-rtu
+    port: RS-485 terminals (RS-485 terminal models) with Pr.549 = 1
+    connector: Screw terminals (RDA1, RDB1, SDA1, SDB1, SG)
+    defaults: {baudrate: 9600, framing: 8E1, unit: 1}
+    device_settings:
+      Pr.549: "protocol: 0 = Mitsubishi inverter protocol, 1 = Modbus RTU"
+      Pr.331 / Pr.332 / Pr.333 / Pr.334: "station number, speed, stop bits / data length, parity for the RS-485 terminals"
+      Pr.336 / Pr.337 / Pr.341: "communication check time, waiting time, CR/LF"
+registers:
+  note: "Modbus holding registers as listed in the FR-E800 manual (one-based 4xxxx numbers; subtract 40001 for the address). Unverified."
+  inverter_status_control: {register: 40009}
+  operation_mode: {register: 40010}
+  running_frequency_ram: {register: 40014, units: "0.01 Hz"}
+  running_frequency_eeprom: {register: 40015}
+  output_frequency: {register: 40201, units: "0.01 Hz"}
+  output_current: {register: 40202}
+  output_voltage: {register: 40203}
+  parameters: "Pr.n at register 41000 + n"
+first_steps:
+  - "PU connector: open_serial(port, 19200, '8E2'); mitsu_inv_status(connection, station=0)."
+  - "To control from the PC: Pr.340 = 1 (NET mode at power-on), Pr.338 = 0, Pr.339 = 0; then mitsu_inv_set_frequency and mitsu_inv_run (with the user's go-ahead)."
+troubleshooting:
+  - "NAK error A: not in NET mode. NAK 3: Pr.123 does not match the wait digit (wait=null when Pr.123 is a fixed time)."
+  - "E.PUE / E.SER trip: communication check time expired (Pr.122 / Pr.336)."
+references:
+  - "Mitsubishi FR-E800 Instruction Manual (Communication), Mitsubishi inverter protocol and Modbus RTU chapters"

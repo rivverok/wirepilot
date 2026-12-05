@@ -1,0 +1,6 @@
+name: SERCOS III
+summary: Motion control real-time Ethernet (EtherType 0x88CD), ring topology.
+physical:
+- ethernet-raw
+status: information only (needs a SERCOS master or a gateway)
+tools: []

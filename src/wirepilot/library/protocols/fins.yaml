@@ -1,0 +1,17 @@
+name: Omron FINS (UDP/TCP)
+summary: Omron PLC protocol on port 9600, over UDP or FINS/TCP. Memory area read/write (DM, CIO, W, H, A, EM, timers/counters), controller data (model) and status.
+physical: [ethernet]
+defaults: {port: 9600, plc_node: "last octet of the PLC IP", our_node: "last octet of this PC's IP", unit: 0}
+status: implemented (memory area read/write 0101/0102, controller data read 0501, controller status read 0601, FINS/TCP handshake); not verified on hardware
+tools: [fins_identify, fins_setup, fins_read, fins_write, fins_controller_info, plc_identify, tcp_probe]
+addresses: ["D100 (DM)", "CIO0, CIO0.05 (bit)", "W10, W10.03", "H5", "A100", "T0 / C0 (present values)", "E0_100 (EM bank 0)"]
+notes:
+  - "UDP: open_udp(host, 9600). TCP: open_tcp(host, 9600); fins_setup runs the node address handshake."
+  - "32-bit values are stored low word first (D100 = low, D101 = high): fins_read word_order little (the default)."
+  - "NJ/NX controllers answer FINS only for variables mapped to CJ memory (AT %D100 etc.) or with 'memory used for CJ-series units' enabled."
+troubleshooting:
+  - "No UDP reply: the Ethernet unit may be set to static automatic address conversion. It then replies to UDP port 9600 on the IP whose last octet is our node number: reopen with open_udp(host, 9600, local_port=9600) and set our_node to this PC's last IP octet."
+  - "End code 0101 / 0205: wrong node numbers; plc_node is the PLC's FINS node (default = last IP octet, check the rotary switches on CJ/CS Ethernet units)."
+  - "End code 1101: the memory area code is not valid on this PLC model (e.g. EM bank not present)."
+  - "End code 1103 / 1104: the address or address + count is beyond the area."
+  - "FINS/TCP error 0x21/0x24: the node number is already in use; let the PLC assign one (fins_setup without our_node)."

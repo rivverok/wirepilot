@@ -1,0 +1,8 @@
+name: CIP Safety
+summary: Safety layer on EtherNet/IP and DeviceNet. Not something a diagnostic tool should originate; safety connections
+  can be observed but never produced here.
+physical:
+- ethernet
+- can
+status: information only by design
+tools: []

@@ -1,0 +1,13 @@
+name: PEAK-System PCAN-USB
+chip: PEAK PCAN-USB
+summary: Robust, widely supported CAN adapter; first choice on Windows, and a native SocketCAN device on Linux/Raspberry Pi.
+provides: [can]
+hosts: [pc, pi]
+rank: 10
+usb_ids: ["0c72:000c"]
+drivers:
+  windows: PEAK PCAN driver (peak-system.com); open here with interface=pcan channel=PCAN_USBBUS1
+  linux: peak_usb (mainline kernel); appears as can0, open with interface=socketcan channel=can0
+wiring:
+  - "DB9 male, CiA 303-1: pin 2 = CAN_L, pin 7 = CAN_H, pin 3 = CAN_GND. Termination: the bus needs 120 ohm at each end (about 60 ohm measured across CAN_H/CAN_L with power off)."
+verified: false

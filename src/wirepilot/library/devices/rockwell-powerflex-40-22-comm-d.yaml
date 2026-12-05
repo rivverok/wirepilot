@@ -1,0 +1,36 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: PowerFlex 40 with 22-COMM-D DeviceNet adapter
+name: Allen-Bradley PowerFlex 40 AC drive with 22-COMM-D DeviceNet adapter
+category: ac-drive
+aliases: [pf40, powerflex40, 22b, 22-comm-d, 22commd, devicenet drive]
+summary: Compact AC drive whose internal 22-COMM-D option makes it a DeviceNet slave (explicit messaging for parameters, polled I/O for logic command/status and speed).
+protocols: [devicenet]
+verified: false
+interfaces:
+  - type: can
+    protocol: devicenet
+    port: 22-COMM-D adapter (internal comms cover of the PowerFlex 40), DeviceNet plug
+    connector: 5-pin open-style DeviceNet plug (screw terminals)
+    pinout:
+      "1": "V- (black)"
+      "2": "CAN_L (blue)"
+      "3": "shield (bare)"
+      "4": "CAN_H (white)"
+      "5": "V+ 24 V (red)"
+      note: "Standard DeviceNet open-style order as commonly printed on the plug; confirm against the label on the adapter."
+    defaults: {bitrate: 125000, note: "125k/250k/500k selectable; node address and data rate are set with the adapter's switches or its parameters (see the 22-COMM-D user manual). Factory default address is reportedly 63."}
+    device_settings:
+      P036 [Start Source]: set to 5 "Comm Port" to start/stop over DeviceNet I/O (unverified for this drive family)
+      P038 [Speed Reference]: set to 5 "Comm Port" for the speed reference over DeviceNet (unverified)
+    wiring:
+      - "Trunk with a 121 ohm terminator at each end; 24 V network power must be present for the adapter to go online."
+    notes:
+      - "Explicit messaging reaches the drive parameters through the adapter's parameter objects (class 0x0F) and the DPI parameter object; parameter numbering through DeviceNet is not verified here."
+first_steps:
+  - "open_can at the network rate (125000 if unknown), devicenet_check_mac on the master id you plan to use (0), then devicenet_scan."
+  - "devicenet_identity on the drive's MAC: vendor 1 (Rockwell), product name, revision, serial."
+  - "devicenet_get_attribute class 0x0F instance <parameter> attribute 1 reads a parameter value (unverified mapping)."
+troubleshooting:
+  - "'object state conflict' on allocate: a PLC scanner owns the drive; scan with the PLC offline or read through the PLC."
+  - "Adapter network LED flashing red: duplicate address or wrong data rate."
+references: ["Rockwell 22-COMM-D DeviceNet Adapter User Manual (22COMM-UM003)", "PowerFlex 40 User Manual (22B-UM001)"]

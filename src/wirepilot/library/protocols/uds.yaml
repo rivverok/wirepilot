@@ -1,0 +1,12 @@
+name: UDS (ISO 14229-1) over ISO-TP
+summary: Unified Diagnostic Services, the manufacturer diagnostic protocol of modern ECUs (sessions, read/write data identifiers, DTC information, routines, security access, flashing). Runs on CAN through ISO-TP (ISO 15765-3/-2), also on DoIP.
+physical: [can]
+defaults: {bitrate: 500000, note: "Ids are manufacturer specific; the OBD engine ECU pair 0x7E0/0x7E8 usually answers UDS too. 29-bit vehicles use 0x18DA<ecu>F1 / 0x18DAF1<ecu>."}
+status: implemented (0x10 session, 0x11 reset, 0x14 clear DTC, 0x19 sub 01/02/0A, 0x22 read DID, 0x27 raw seed/key, 0x3E tester present, raw requests, NRC names, 0x78 response pending)
+tools: [uds_session, uds_read_did, uds_read_dtcs, uds_clear_dtcs, uds_ecu_reset, uds_tester_present, uds_security_access, uds_request]
+troubleshooting:
+  - "NRC 0x7F / 0x7E (not supported in active session): switch to the extended session first (uds_session 3) and keep it alive with uds_tester_present."
+  - "NRC 0x33 security access denied: the service needs SecurityAccess; no key algorithms are provided here."
+  - "NRC 0x22 conditions not correct: engine running, vehicle moving, or voltage out of range."
+  - "No reply: the ECU may speak only KWP2000 (ISO 14230) or only OBD-II on that id; or the vehicle has a diagnostic gateway that filters the OBD port."
+  - "ECUReset (0x11), ClearDTC (0x14), write services (0x2E, 0x2F, 0x31, 0x34-0x37) change the ECU: always ask the owner first."

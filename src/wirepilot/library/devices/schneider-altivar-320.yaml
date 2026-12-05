@@ -1,0 +1,40 @@
+vendor: Schneider Electric
+model: Altivar 320 (ATV320)
+name: Schneider Electric Altivar Machine ATV320 (Modbus RTU)
+category: ac-drive
+aliases: [atv320, altivar 320, atv32]
+summary: AC drive with Modbus RTU on the front RJ45 Modbus/CANopen port.
+protocols: [modbus-rtu]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: RJ45 Modbus/CANopen communication port
+    connector: RJ45
+    pinout: {"4": "D1 (B / +)", "5": "D0 (A / -)", "8": "common (0 V)", "7": "10 V supply (do not connect)", "1": "CAN_H", "2": "CAN_L", "3": "CAN_GND", note: "As in ATV32/ATV320 manuals as remembered; unverified."}
+    defaults: {baudrate: 19200, framing: 8E1, unit: null}
+    device_settings:
+      "[Communication] COM- > [Modbus network] Md1- > [Modbus Address] Add": "default OFF: set an address 1-247 before anything answers"
+      "[Baud rate] tbr": "default 19.2 kbit/s"
+      "[Format] tFO": "default 8-E-1"
+      "[Modbus timeout] ttO": "default 10 s"
+      "[Command] CtL- > [Ref.1 channel] Fr1": "Modbus (MdB) for the speed reference over Modbus"
+      "[Command] CtL- > [Control mode] CHCF / [Cmd channel 1] Cd1": "not separate, or separate with Cd1 = Modbus"
+    notes:
+      - "Changes to address / baud need a power cycle."
+registers:
+  note: "Schneider logical addresses, used directly as the Modbus address (unverified)."
+  CMD_control_word: {address: 8501, access: write, values: {"6": "shutdown", "7": "switch on", "15": "enable operation (run forward)", "0x080F": "run reverse (verify)", "0x0080": "fault reset (bit 7)"}}
+  LFR_frequency_reference: {address: 8502, access: write, units: "0.1 Hz"}
+  LFRD_speed_reference: {address: 8602, access: write, units: rpm}
+  ETA_status_word: {address: 3201, access: read}
+  RFR_output_frequency: {address: 3202, access: read, units: "0.1 Hz"}
+  LCR_motor_current: {address: 3204, access: read, units: "0.1 A"}
+first_steps:
+  - "Set [Modbus Address] (default OFF), power-cycle; open_serial(port, 19200, '8E1'); modbus_read(connection, <address>, 3201, 2)."
+  - "To run: write 6, then 7, then 15 to address 8501 and a reference to 8602 (CiA 402 style state machine), with the user's go-ahead."
+troubleshooting:
+  - "No reply from a new drive: the Modbus address is OFF by default."
+  - "SLF1 fault: Modbus timeout ttO; keep polling."
+references:
+  - "Schneider Electric Altivar Machine ATV320 Programming Manual and Modbus Serial Link Manual"

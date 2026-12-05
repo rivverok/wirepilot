@@ -1,0 +1,32 @@
+vendor: Raymarine / Garmin / others
+model: NMEA 2000 network
+name: Marine NMEA 2000 network (Raymarine SeaTalk NG, Garmin, Simrad/B&G, Lowrance, engines and sensors)
+category: generic
+aliases: [n2k, nmea2000, seatalkng, seatalk ng, garmin, raymarine, marine, boat, chartplotter]
+summary: "Listen to a boat's instrument backbone (position, heading, depth, wind, engine and battery data) and see which devices are present."
+protocols: [nmea2000]
+verified: false
+interfaces:
+  - type: can
+    protocol: nmea2000
+    port: A spare T-connector drop on the backbone (Micro-C), or a SeaTalk NG to DeviceNet/Micro-C adapter cable on Raymarine systems
+    connector: M12 5-pin A-coded "Micro-C" (DeviceNet style)
+    pinout:
+      "1": "shield (bare)"
+      "2": "NET-S +12 V (red)"
+      "3": "NET-C ground (black)"
+      "4": "NET-H CAN_H (white)"
+      "5": "NET-L CAN_L (blue)"
+    defaults: {bitrate: 250000}
+    wiring:
+      - "Connect the CAN adapter's CAN_H/CAN_L/GND to NET-H/NET-L/NET-C through a drop cable. Do not fit adapter termination: the backbone has terminators at both ends."
+      - "Raymarine SeaTalk NG uses its own connectors with the same signals; Raymarine sells SeaTalk NG to DeviceNet (Micro-C) adapter cables."
+    notes:
+      - "Prefer listening only. The tools send only ISO requests from the null address (n2k_request), which devices accept without our device claiming an address."
+first_steps:
+  - "open_can at 250000, n2k_listen for 5 s: devices by source address with heading, position, depth and so on."
+  - "n2k_request pgn 60928 lists every device's NAME (manufacturer); n2k_request pgn 126996 gives model, software version and serial."
+troubleshooting:
+  - "Nothing received: backbone power off (needs 12 V on NET-S/NET-C from one point), or adapter on the wrong pair."
+  - "Raymarine/Garmin proprietary PGNs appear as raw bytes."
+references: ["canboat project PGN database (github.com/canboat/canboat)", "NMEA 2000 network design guides from Garmin, Raymarine and Maretron"]

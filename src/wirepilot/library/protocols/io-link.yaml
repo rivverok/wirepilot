@@ -1,0 +1,9 @@
+name: IO-Link
+summary: Point-to-point 3-wire sensor protocol (COM1/2/3 = 4.8/38.4/230.4 kbit/s on a 24 V C/Q line). Needs an IO-Link
+  master; most masters publish data over Modbus TCP, EtherNet/IP, PROFINET or an IoT JSON/REST API.
+physical:
+- io-link
+status: 'planned phase 2: IO-Link master IoT JSON (ifm, Balluff, SICK) over HTTP; USB IO-Link masters phase 3. Today
+  read process data through the master''s Modbus TCP/EtherNet/IP interface.'
+tools:
+- modbus_read

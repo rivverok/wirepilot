@@ -1,0 +1,16 @@
+name: Enttec Open DMX USB (or any FTDI-based USB-RS485 cable used for DMX)
+chip: FTDI FT232R + RS-485 transceiver
+summary: Cheapest DMX512 output; the PC generates all timing (break, refresh), so timing is coarse.
+provides: [dmx512, rs485]
+hosts: [pc, pi]
+rank: 20
+usb_ids: ["0403:6001"]
+drivers:
+  windows: "FTDI VCP"
+  linux: "ftdi_sio"
+wiring:
+  - "XLR-5: pin 1 common, pin 2 data-, pin 3 data+. Terminate the last fixture with 120 ohm."
+notes:
+  - "Use dmx_send with adapter=open. Expect break and mark-after-break in the millisecond range because each is a USB request; most fixtures accept it."
+  - "Setting the FTDI latency timer to 1 ms improves refresh regularity."
+verified: false

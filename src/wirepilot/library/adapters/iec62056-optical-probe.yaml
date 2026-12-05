@@ -1,0 +1,15 @@
+name: IEC 62056-21 optical probe (USB "IR read head" for meter optical ports)
+chip: IR LED + phototransistor with a USB-serial bridge (often FTDI or CP210x), magnetic holder
+summary: Reads electricity, heat and gas meters through the optical interface on the meter front.
+provides: [optical]
+hosts: [pc, pi]
+rank: 10
+drivers:
+  windows: "depends on the USB chip"
+  linux: "ftdi_sio / cp210x"
+wiring:
+  - "Place the probe on the meter's optical port (ring magnet). Orientation matters: most probes have the cable pointing down or up as the maker states."
+notes:
+  - "Use iec62056_readout (300 baud 7E1 start). Cheap probes may not work above 9600 baud; keep max_baud at 9600 or lower."
+  - "Strong daylight can disturb the phototransistor; shade the probe."
+verified: false

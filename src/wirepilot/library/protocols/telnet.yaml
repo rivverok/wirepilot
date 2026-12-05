@@ -1,0 +1,10 @@
+name: Telnet (consoles and serial device servers)
+summary: TCP text sessions with IAC option negotiation (RFC 854/855). The tool answers or refuses negotiation and strips it so the console text is clean. RFC 2217 (Telnet COM Port Control) is handled by pyserial via open_serial rfc2217://host:port.
+physical: [ethernet]
+defaults: {port: 23}
+status: implemented (negotiation filter; NAWS and TTYPE optional)
+tools: [telnet_transact, open_tcp, open_serial]
+troubleshooting:
+  - "Junk bytes (0xFF 0xFB ...) in plain read output: use telnet_transact instead of read/transact on that connection."
+  - "Server keeps asking or waits: some servers need SGA/ECHO accepted (accept_remote=[ECHO, SGA]) for character mode."
+  - "Serial device server in raw TCP mode needs no telnet handling; in RFC 2217 mode open it with open_serial rfc2217://host:port."

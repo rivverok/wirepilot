@@ -1,0 +1,15 @@
+name: M-Bus (wired, EN 13757-2/-3)
+summary: Two-wire bus for heat, water, gas and electricity meters, powered by the master's level converter (~36 V). Short frames (SND_NKE, REQ_UD2), long frames (RSP_UD) with DIF/VIF data records.
+physical: [mbus]
+defaults: {baudrate: 2400, framing: 8E1}
+status: implemented (master; primary and secondary addressing, scans, RSP_UD decoding of common VIFs)
+tools: [mbus_scan, mbus_read, mbus_select, mbus_scan_secondary, mbus_set_primary_address, mbus_decode]
+notes:
+  - "Primary addresses 1-250 (0 = unconfigured, 254 = any single meter, 253 = secondary-selected meter)."
+  - "Wireless M-Bus (EN 13757-4, 868 MHz) is a different physical layer and is not covered."
+  - "Decoding covers primary VIFs and a few FB/FD extensions; manufacturer-specific data is returned as hex."
+troubleshooting:
+  - "Nothing answers: try 300 and 9600 baud as well as 2400; check the converter powers the bus (about 36 V between the wires)."
+  - "Garbled replies during a scan: two meters share a primary address; use mbus_scan_secondary and give each a unique address."
+  - "Collision on secondary select: several meters match the wildcard; give more digits."
+  - "Large buses: the level converter must be rated for the number of unit loads."

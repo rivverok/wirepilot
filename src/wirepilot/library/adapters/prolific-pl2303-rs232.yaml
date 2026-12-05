@@ -1,0 +1,11 @@
+name: Prolific PL2303 USB to RS-232 cable
+chip: Prolific PL2303
+summary: Very common in older shop kits. Works, but counterfeit chips are refused by current Windows drivers (Code 10 / "PL2303HXA phased out").
+provides: [rs232]
+hosts: [pc, pi]
+rank: 60
+usb_ids: ["067b:2303", "067b:23a3"]
+drivers:
+  windows: Prolific driver; old HXA/XA chips need the legacy 3.3.2 driver
+  linux: pl2303 (in the kernel)
+verified: false

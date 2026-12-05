@@ -1,0 +1,6 @@
+name: Modbus TCP
+summary: Modbus PDUs over TCP port 502 with a 7-byte MBAP header. Unit id selects the device behind a gateway.
+physical: [ethernet]
+defaults: {port: 502, unit: 1}
+status: implemented
+tools: [tcp_probe, modbus_read, modbus_write]

@@ -1,0 +1,5 @@
+name: PROFIBUS DP
+summary: RS-485 fieldbus at 9.6 kbit/s to 12 Mbit/s with token passing. Needs a dedicated PROFIBUS interface (ASIC-based); a plain USB-RS485 adapter cannot take part, but can sniff at low baud rates with 8E1.
+physical: [rs485]
+status: information only
+tools: [read, analyze_traffic]

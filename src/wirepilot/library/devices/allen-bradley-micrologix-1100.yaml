@@ -1,0 +1,38 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: MicroLogix 1100 (1763)
+name: Allen-Bradley MicroLogix 1100 controller (1763-L16xxx)
+category: plc
+aliases: [micrologix, ml1100, "1763", l16bwa, l16awa, l16bbb, l16dwd, rslogix 500]
+summary: Small SLC-style controller (RSLogix 500 data files N7, F8, B3, T4, ...). Channel 1 EtherNet/IP takes PCCC (Execute PCCC); channel 0 RS-232/485 speaks DF1.
+protocols: [ethernet-ip, pccc, df1, modbus-rtu]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: pccc
+    port: Channel 1, RJ45 10/100 EtherNet/IP
+    defaults: {port: 44818, route: ""}
+    device_settings:
+      Channel 1 IP: "Set in RSLogix 500 channel configuration or with BOOTP (factory: BOOTP enabled, no address)"
+    notes:
+      - "Use pccc_* tools with no route; logix_* tools do not apply (no tag names, data-table addresses only)."
+  - type: rs232
+    protocol: df1
+    port: Channel 0, 8-pin mini-DIN (combined isolated RS-232 / RS-485)
+    connector: 8-pin mini-DIN
+    defaults: {baudrate: 19200, framing: 8N1, checksum: crc, node: 1}
+    device_settings:
+      Channel 0 driver: "DF1 Full Duplex (default), DF1 Half Duplex Slave, DH-485, Modbus RTU, ASCII"
+    wiring:
+      - "PC DB9 to channel 0: 1761-CBL-PM02 cable (mini-DIN 8 to DB9 female, null-modem wiring inside), on a USB-RS-232 adapter."
+    notes:
+      - "The communications toggle push button (DCOMM) applies default DF1 full duplex 19200 settings to channel 0 temporarily."
+first_steps:
+  - "Ethernet: open_tcp(<ip>, 44818); pccc_diagnostic_status(conn); pccc_read(conn, 'N7:0', 10)."
+  - "Serial: open_serial(<COM>, 19200, '8N1'); df1_configure(conn) (full duplex, CRC, node 1); df1_echo(conn); pccc_read(conn, 'N7:0')."
+troubleshooting:
+  - "EXT STS 0x06 on read: the data file does not exist in this program (check RSLogix 500 data files)."
+  - "DF1 no ACK: wrong cable (needs 1761-CBL-PM02), channel 0 not in DF1 Full Duplex, or baud mismatch; press DCOMM to force defaults."
+  - "Writes refused (STS 0x70 / 0x60): controller in program mode or channel write protection."
+references:
+  - "Rockwell 1763-UM001 MicroLogix 1100 Programmable Controllers User Manual"
+  - "Rockwell 1770-6.5.16 DF1 Protocol and Command Set Reference Manual"

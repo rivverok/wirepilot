@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <style>
+      .box { fill:#ffffff; stroke:#4a5568; stroke-width:1.5; rx:8; }
+      .grp { fill:#f4f7fb; stroke:#9fb3c8; stroke-width:1.5; stroke-dasharray:6 4; rx:12; }
+      .core { fill:#e8f1fd; stroke:#2b6cb0; stroke-width:1.5; rx:8; }
+      .hw { fill:#fdf3e7; stroke:#c05621; stroke-width:1.5; rx:8; }
+      .dev { fill:#edf7ed; stroke:#2f855a; stroke-width:1.5; rx:8; }
+      .t { font-size:15px; font-weight:600; fill:#1a202c; }
+      .s { font-size:12.5px; fill:#4a5568; }
+      .h { font-size:13px; font-weight:700; fill:#2d3748; letter-spacing:.05em; }
+      .ln { stroke:#4a5568; stroke-width:1.6; fill:none; marker-end:url(#a); }
+    </style>
+  </defs>
+  <rect width="1400" height="860" fill="#ffffff"/>
+
+  <!-- clients -->
+  <text x="40" y="38" class="h">CLIENTS</text>
+  <rect x="40" y="52" width="250" height="70" class="box"/>
+  <text x="56" y="80" class="t">AI client (MCP)</text>
+  <text x="56" y="102" class="s">Claude Code, Claude Desktop, any MCP host</text>
+  <rect x="40" y="138" width="250" height="70" class="box"/>
+  <text x="56" y="166" class="t">Browser</text>
+  <text x="56" y="188" class="s">web terminal, phone or PC</text>
+  <rect x="40" y="224" width="250" height="70" class="box"/>
+  <text x="56" y="252" class="t">Shell</text>
+  <text x="56" y="274" class="s">wirepilot term / ports / hookup ...</text>
+  <rect x="40" y="310" width="250" height="88" class="box"/>
+  <text x="56" y="338" class="t">Desktop app (tray icon)</text>
+  <text x="56" y="360" class="s">runs and restarts the server, Settings</text>
+  <text x="56" y="379" class="s">page, start with Windows (default off)</text>
+
+  <!-- process -->
+  <rect x="340" y="20" width="700" height="600" class="grp"/>
+  <text x="360" y="46" class="h">WIREPILOT PROCESS (Windows PC or Raspberry Pi)</text>
+
+  <rect x="360" y="60" width="320" height="64" class="core"/>
+  <text x="376" y="86" class="t">MCP server</text>
+  <text x="376" y="107" class="s">stdio, or streamable HTTP at /mcp + token</text>
+  <rect x="700" y="60" width="320" height="64" class="core"/>
+  <text x="716" y="86" class="t">Web UI + JSON API</text>
+  <text x="716" y="107" class="s">/  and  /api/tool/&lt;name&gt;</text>
+
+  <rect x="360" y="146" width="660" height="60" class="core"/>
+  <text x="376" y="172" class="t">Toolbox: 269 tools (51 core + 6 protocol toolsets), shared by MCP, web, CLI</text>
+  <text x="376" y="193" class="s">MCP lists core + catalog (list_toolsets, describe_tools, run_tool) unless --toolsets</text>
+
+  <rect x="360" y="228" width="210" height="120" class="box"/>
+  <text x="376" y="254" class="t">Protocol stacks</text>
+  <text x="376" y="276" class="s">CIP, Logix, PCCC, DF1, S7, FINS</text>
+  <text x="376" y="295" class="s">MC/SLMP, ADS, Modbus, DNP3</text>
+  <text x="376" y="314" class="s">IEC 60870-5, BACnet, SNMP, HART</text>
+  <text x="376" y="333" class="s">CANopen, J1939, OBD-II, OPC UA ...</text>
+
+  <rect x="585" y="228" width="210" height="120" class="box"/>
+  <text x="601" y="254" class="t">Diagnostics</text>
+  <text x="601" y="276" class="s">autobaud, Modbus line scan</text>
+  <text x="601" y="295" class="s">unit / node scans, loopback</text>
+  <text x="601" y="314" class="s">TCP port probe</text>
+  <text x="601" y="333" class="s">EtherNet/IP discovery</text>
+
+  <rect x="810" y="228" width="210" height="120" class="box"/>
+  <text x="826" y="254" class="t">Analysis</text>
+  <text x="826" y="276" class="s">protocol recognition</text>
+  <text x="826" y="295" class="s">timing, echo, line faults</text>
+  <text x="826" y="314" class="s">checksum identification</text>
+  <text x="826" y="333" class="s">CAN id statistics</text>
+
+  <rect x="360" y="370" width="435" height="100" class="core"/>
+  <text x="376" y="396" class="t">Connection manager</text>
+  <text x="376" y="418" class="s">one reader thread per link, timestamped traffic log,</text>
+  <text x="376" y="437" class="s">receive buffer, echo learning, captures (JSON Lines)</text>
+  <text x="376" y="456" class="s">I2C / SPI used directly (request/response buses)</text>
+
+  <rect x="810" y="370" width="210" height="100" class="box"/>
+  <text x="826" y="396" class="t">Library (YAML files)</text>
+  <text x="826" y="418" class="s">devices: pinouts, registers</text>
+  <text x="826" y="437" class="s">adapters: USB ids, wiring</text>
+  <text x="826" y="456" class="s">protocols: defaults, tools</text>
+
+  <rect x="360" y="492" width="660" height="110" class="core"/>
+  <text x="376" y="518" class="t">Transports</text>
+  <text x="376" y="540" class="s">serial (pyserial: COM, ttyUSB, loop://, socket://, rfc2217://)   ·   TCP, UDP</text>
+  <text x="376" y="559" class="s">CAN (python-can: socketcan, pcan, gs_usb, slcan, kvaser, virtual)</text>
+  <text x="376" y="578" class="s">I2C, SPI (Linux)   ·   simulator (echo, Modbus, SCPI)</text>
+
+  <!-- hardware -->
+  <text x="1080" y="38" class="h">ADAPTERS</text>
+  <rect x="1080" y="52" width="290" height="58" class="hw"/>
+  <text x="1096" y="76" class="t">USB to RS-485 / RS-422</text>
+  <text x="1096" y="96" class="s">FTDI, CH340, isolated converters</text>
+  <rect x="1080" y="122" width="290" height="58" class="hw"/>
+  <text x="1096" y="146" class="t">USB to RS-232 / TTL</text>
+  <text x="1096" y="166" class="s">FTDI, PL2303, CP210x</text>
+  <rect x="1080" y="192" width="290" height="58" class="hw"/>
+  <text x="1096" y="216" class="t">USB to CAN</text>
+  <text x="1096" y="236" class="s">PCAN-USB, CANable / candleLight</text>
+  <rect x="1080" y="262" width="290" height="58" class="hw"/>
+  <text x="1096" y="286" class="t">Raspberry Pi HAT and GPIO</text>
+  <text x="1096" y="306" class="s">MCP2515 CAN, RS-485, UART, I2C, SPI</text>
+  <rect x="1080" y="332" width="290" height="58" class="hw"/>
+  <text x="1096" y="356" class="t">Ethernet</text>
+  <text x="1096" y="376" class="s">Modbus TCP, EtherNet/IP, SCPI LAN</text>
+
+  <text x="1080" y="440" class="h">ENDPOINTS</text>
+  <rect x="1080" y="454" width="290" height="148" class="dev"/>
+  <text x="1096" y="480" class="t">Field devices</text>
+  <text x="1096" y="503" class="s">AC drives (PowerFlex, SINAMICS)</text>
+  <text x="1096" y="522" class="s">PLCs and I/O</text>
+  <text x="1096" y="541" class="s">energy meters, sensors</text>
+  <text x="1096" y="560" class="s">bench instruments</text>
+  <text x="1096" y="579" class="s">servo drives on CANopen</text>
+
+  <!-- arrows clients -> servers -->
+  <path d="M290,87 H360" class="ln"/>
+  <path d="M290,173 C320,173 320,124 700,110" class="ln" />
+  <path d="M290,259 C330,259 330,176 360,176" class="ln"/>
+  <path d="M290,354 H340" class="ln"/>
+  <!-- servers -> toolbox -->
+  <path d="M520,124 V146" class="ln"/>
+  <path d="M860,124 V146" class="ln"/>
+  <!-- toolbox -> modules -->
+  <path d="M465,206 V228" class="ln"/>
+  <path d="M690,206 V228" class="ln"/>
+  <path d="M915,206 V228" class="ln"/>
+  <!-- modules -> connection manager / library -->
+  <path d="M465,348 V370" class="ln"/>
+  <path d="M690,348 V370" class="ln"/>
+  <path d="M915,348 V359 H760 V370" class="ln"/>
+  <path d="M1020,176 H1032 V420 H1020" class="ln"/>
+  <!-- conn -> transports -->
+  <path d="M580,470 V492" class="ln"/>
+  <!-- transports -> adapters -->
+  <path d="M1020,512 C1050,512 1050,81 1080,81" class="ln"/>
+  <path d="M1020,528 C1055,528 1055,151 1080,151" class="ln"/>
+  <path d="M1020,544 C1060,544 1060,221 1080,221" class="ln"/>
+  <path d="M1020,560 C1065,560 1065,291 1080,291" class="ln"/>
+  <path d="M1020,576 C1070,576 1070,361 1080,361" class="ln"/>
+  <!-- adapters -> endpoints -->
+  <path d="M1225,390 V454" class="ln"/>
+
+  <!-- deployment strip -->
+  <rect x="40" y="650" width="1330" height="180" class="grp"/>
+  <text x="60" y="678" class="h">DEPLOYMENTS</text>
+  <rect x="60" y="694" width="400" height="116" class="box"/>
+  <text x="76" y="720" class="t">PC only</text>
+  <text x="76" y="744" class="s">Desktop app or wirepilot mcp (stdio) on the PC,</text>
+  <text x="76" y="763" class="s">adapters on the PC's USB.</text>
+  <rect x="490" y="694" width="400" height="116" class="box"/>
+  <text x="506" y="720" class="t">Raspberry Pi on the LAN</text>
+  <text x="506" y="744" class="s">Pi: apt install the .deb; the service runs</text>
+  <text x="506" y="763" class="s">wirepilot serve with a token; the AI on the PC uses</text>
+  <text x="506" y="782" class="s">http://pi:8765/mcp over the network.</text>
+  <rect x="920" y="694" width="430" height="116" class="box"/>
+  <text x="936" y="720" class="t">Raspberry Pi direct to the PC</text>
+  <text x="936" y="744" class="s">Ethernet cable PC to Pi (link-local or static IPs),</text>
+  <text x="936" y="763" class="s">or Pi 4/5 USB-C gadget Ethernet; same HTTP endpoint.</text>
+</svg>

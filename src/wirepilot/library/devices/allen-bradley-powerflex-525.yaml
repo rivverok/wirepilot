@@ -1,0 +1,58 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: PowerFlex 525
+name: Allen-Bradley PowerFlex 525 AC drive
+category: ac-drive
+aliases: [pf525, powerflex525, 25b]
+summary: Compact AC drive with embedded RS-485 (Modbus RTU / DSI) on the RJ45 port and embedded EtherNet/IP.
+protocols: [modbus-rtu, ethernet-ip]
+verified: false
+interfaces:
+  - type: rs485
+    protocol: modbus-rtu
+    port: RJ45 "DSI" port on the front of the control module
+    connector: RJ45 (8P8C)
+    pinout:
+      "4": "RS-485 data (one side of the pair)"
+      "5": "RS-485 data (other side of the pair)"
+      note: "The pair is on pins 4 and 5. Polarity naming differs between Rockwell and adapter vendors: if no reply, swap the two wires. An AK-U0-RJ45-TB2P terminal block adapter breaks the RJ45 out to screw terminals."
+    defaults: {baudrate: 19200, framing: 8N1, unit: 100}
+    device_settings:
+      C123 [RS485 Data Rate]: baud rate (default 19.2k)
+      C124 [RS485 Node Addr]: Modbus unit id (default 100)
+      C125 [Comm Loss Action]: what the drive does when polling stops
+      C126 [Comm Loss Time]: seconds without traffic before C125 acts
+      C127 [RS485 Format]: RTU 8-N-1 / 8-E-1 / 8-O-1 / 8-N-2 ...
+      P046 [Start Source 1]: set to 3 "Serial/DSI" to start/stop over Modbus
+      P047 [Speed Reference1]: set to 3 "Serial/DSI" for the speed reference over Modbus
+    wiring:
+      - "Daisy-chain drives on one twisted pair; 120 ohm termination at both physical ends of the trunk."
+      - "Connect the adapter's GND to the drive's common if the adapter has one."
+    termination: 120 ohm across the pair at each end of the trunk; none at drops in the middle.
+    notes:
+      - "Power-cycle the drive after changing C123/C124/C127; comm parameters take effect on reset."
+  - type: ethernet
+    protocol: ethernet-ip
+    port: Embedded EtherNet/IP RJ45
+    defaults: {port: 44818}
+    device_settings:
+      C128 [EN Addr Sel]: 1 = parameters (static IP in C129-C132), 2 = BOOTP (default)
+    notes:
+      - "enip_discover on the subnet returns the drive's product name and revision."
+      - "Parameters over Ethernet: open_tcp(ip, 44818), then cip_identity(conn) and drive_param_read(conn, parameter=1) (P001 Output Freq). If the Parameter object (0x0F) is refused, try object='dpi'."
+registers:
+  note: "Zero-based Modbus addresses. Verify against the PowerFlex 525 user manual, appendix on RS-485 (DSI) protocol."
+  logic_command: {address: 8192, access: write (FC06), bits: {0: stop, 1: start, 2: jog, 3: clear faults, "4-5": "direction 01 forward, 10 reverse"}}
+  speed_reference: {address: 8193, access: write (FC06), units: "Hz x 100 (6000 = 60.00 Hz)"}
+  logic_status: {address: 8448, access: read (FC03), bits: {0: ready, 1: active (running), 2: command forward, 3: rotating forward, 4: accelerating, 5: decelerating, 7: faulted, 8: at reference}}
+  output_frequency: {address: 8449, access: read (FC03), units: "Hz x 100"}
+  parameters: "Parameter n is read at holding register address n (FC03); some firmware revisions use n-1. Read P001 [Output Freq] to check which."
+first_steps:
+  - "On the drive keypad set C124 node address (default 100), C123 baud, C127 format; power-cycle."
+  - "wirepilot: open serial at that baud/format, then modbus_read unit 100 address 8448 count 2 (logic status, output frequency)."
+  - "Over Ethernet instead: open_tcp(drive_ip, 44818), cip_identity, then drive_param_read / drive_param_write."
+  - "If no reply: modbus_line_scan with units [100, 1] across 9600/19200/38400 and 8N1/8E1."
+troubleshooting:
+  - "F081 Comm Loss on the drive: polling stopped longer than C126; raise C126 or keep polling."
+  - "Reads work but start does nothing: P046 is not 3 (Serial/DSI), or the drive is faulted (logic status bit 7)."
+references:
+  - "Rockwell publication 520-UM001 (PowerFlex 520-Series User Manual), appendix: RS-485 (DSI) Protocol"

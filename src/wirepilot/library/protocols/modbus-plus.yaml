@@ -1,0 +1,13 @@
+name: Modbus Plus
+summary: "Schneider (Modicon) 1 Mbit/s token-passing peer network on shielded twisted pair (HDLC-like framing). Not RS-485 Modbus; needs dedicated interface hardware or a bridge to Modbus TCP."
+physical: [modbus-plus]
+defaults: {baudrate: 1000000, note: "Node addresses 1-64."}
+status: information only
+tools: [modbus_read, modbus_write]
+hardware_needed:
+  - "PC interface cards with the Schneider driver (SA85, PCI-85, PCMCIA 416NHM212 series)"
+  - "Bridges / gateways: Schneider Modbus Plus to Ethernet bridge (174CEV20040 series), third-party Modbus Plus to Modbus TCP gateways. Behind a gateway use open_tcp + modbus_read with the gateway's unit-id mapping."
+troubleshooting:
+  - "A USB-RS485 adapter cannot decode Modbus Plus: different bit rate and line coding."
+references:
+  - "Schneider Electric Modbus Plus Network Planning and Installation Guide"

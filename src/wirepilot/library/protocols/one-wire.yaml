@@ -1,0 +1,7 @@
+name: 1-Wire
+summary: Maxim single-wire sensor bus (DS18B20 temperatures, iButtons). On the Pi via the w1-gpio overlay (GPIO4);
+  on a PC via a DS9490R USB adapter or a DS2480B serial bridge.
+physical:
+- one-wire
+status: 'planned phase 2: Pi w1 sysfs reading and DS2480B over serial'
+tools: []

@@ -1,0 +1,28 @@
+vendor: Generic
+model: DNP3 outstation / RTU
+name: Any DNP3 outstation (RTU, relay, recloser control, meter, PLC with DNP3)
+category: generic
+aliases: [dnp3, rtu, outstation, scada rtu, recloser]
+summary: Starting point for a DNP3 device not yet in the library, over TCP/UDP 20000 or serial RS-232/485.
+protocols: [dnp3]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: dnp3
+    defaults: {port: 20000, master_address: 1, outstation_address: 10}
+    notes:
+      - "Get from the device configuration: outstation address, allowed master address(es), allowed master IPs, TCP port, and whether unsolicited reporting is enabled."
+  - type: rs485
+    protocol: dnp3
+    defaults: {baudrate: 9600, framing: 8N1, master_address: 1, outstation_address: 10}
+    wiring:
+      - "2-wire RS-485: A to A, B to B, signal ground; several outstations can share the line with different addresses."
+    termination: 120 ohm at each end of a long trunk.
+first_steps:
+  - "TCP: open_tcp(ip, 20000). Serial: open_serial(port, 9600) (try 19200/38400 if nothing answers)."
+  - "dnp3_scan(conn, 0, 100) (link status only, harmless) to find the outstation address; dnp3_configure(conn, master=1, outstation=<found>)."
+  - "dnp3_integrity_poll(conn); look at IIN hints; dnp3_clear_restart and dnp3_time_sync if asked."
+  - "Controls only after the user confirms the point index, operation (pulse/latch/trip/close) and that it is safe."
+troubleshooting:
+  - "Link status answers but application requests time out: wrong master address (the outstation filters it)."
+  - "OBJECT_UNKNOWN on a class poll: some devices do not support class 0 in one request; read groups one by one (dnp3_read g1, g30 ...)."

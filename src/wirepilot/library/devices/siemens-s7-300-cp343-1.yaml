@@ -1,0 +1,29 @@
+vendor: Siemens
+model: SIMATIC S7-300 with CP 343-1
+name: Siemens SIMATIC S7-300 PLC with CP 343-1 Ethernet module (or PN/DP CPU)
+category: plc
+aliases: [s7-300, s7300, cp343, cp 343-1, "315-2", "317-2", "314c", 6gk7 343]
+summary: Classic S7-300; S7comm on TCP 102 through a CP 343-1 module or the PN port of a PN/DP CPU. CPU in slot 2.
+protocols: [s7comm, profibus-dp, profinet]
+verified: false
+interfaces:
+  - type: ethernet
+    protocol: s7comm
+    port: RJ45 on the CP 343-1 (or X2 PN port of a 31x-2 PN/DP CPU)
+    connector: RJ45
+    defaults: {port: 102, rack: 0, slot: 2, pdu_size: 240}
+    device_settings:
+      "HW Config > CP 343-1 properties": IP address of the CP (it is separate from the CPU and from any PN port)
+    notes:
+      - "Address the CPU as rack 0 slot 2 even when connecting through the CP: the CP routes the S7 connection to the CPU."
+      - "No PUT/GET setting exists on the S7-300; all DBs are accessible by offset."
+first_steps:
+  - "s7_identify(host) (tries slot 1, 2, 0; expect slot 2)."
+  - "open_tcp(host, 102); s7_connect(connection, rack=0, slot=2)."
+  - "s7_cpu_info(connection); s7_read(connection, 'DB10.DBW0')."
+troubleshooting:
+  - "COTP refused with slot 1: use slot 2."
+  - "PDU 240 limits each request to about 222 bytes; larger reads are split automatically."
+  - "CP 343-1 Lean has few connection resources; close other clients if connections fail."
+references:
+  - "CP 343-1 manual; S7-300 CPU 31x technical data (S7 communication)"

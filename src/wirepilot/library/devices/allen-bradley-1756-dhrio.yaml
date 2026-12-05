@@ -1,0 +1,27 @@
+vendor: Allen-Bradley (Rockwell Automation)
+model: 1756-DHRIO / DHRIOXT
+name: Allen-Bradley 1756-DHRIO ControlLogix DH+ / Remote I/O module
+category: gateway
+aliases: [dhrio, 1756-dhrio, dh+ bridge, data highway plus]
+summary: ControlLogix module with two channels, each DH+ or Remote I/O. Bridges CIP from the chassis to PLC-5/SLC 5/04 processors on DH+. Information only here (DH+ itself needs this hardware).
+protocols: [dh-plus, cip, pccc]
+verified: false
+interfaces:
+  - type: dh-plus
+    protocol: dh-plus
+    port: Channel A / Channel B (3-pin Phoenix and 8-pin mini-DIN)
+    notes:
+      - "Configure each channel's mode, DH+ node address (octal) and baud with the rotary switches and RSLinx/Studio 5000."
+  - type: ethernet
+    protocol: cip
+    port: None of its own; reached through a 1756-EN2T in the same chassis
+    defaults: {route: "1,<dhrio slot>"}
+    notes:
+      - "cip_scan_backplane shows the DHRIO and its slot. Reaching a DH+ node needs a CIP route through the DHRIO channel to the DH+ node and Execute PCCC; the port numbers and route format are unverified here: check the DHRIO user manual (DH+ routing tables)."
+first_steps:
+  - "open_tcp(<EN2T ip>, 44818); cip_scan_backplane(conn) to find the DHRIO slot; cip_identity(conn, '1,<slot>')."
+  - "Try pccc_diagnostic_status(conn, route='1,<dhrio slot>,<channel port>,<DH+ node decimal>') (unverified route form)."
+troubleshooting:
+  - "DH+ node addresses are octal on the network and in RSLinx; convert to decimal for the route."
+references:
+  - "Rockwell 1756-UM514 ControlLogix Data Highway Plus-Remote I/O Communication Interface Module User Manual"

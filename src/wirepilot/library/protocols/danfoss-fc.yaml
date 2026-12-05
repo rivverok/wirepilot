@@ -1,0 +1,17 @@
+name: Danfoss FC protocol
+summary: Danfoss VLT drive protocol on RS-485 (FC 51, FC 102, FC 202, FC 301/302 ...). Telegram STX 0x02, LGE, ADR, optional parameter block PKE/IND/PWE, PCD1 control/status word, PCD2 reference/actual value, BCC (XOR). Same structure as Siemens USS.
+physical: [rs485]
+defaults: {baudrate: 9600, framing: 8E1, address: 1, note: "Drive parameters 8-30 Protocol = FC, 8-31 Address, 8-32 Baud rate, 8-33 Parity / stop bits."}
+status: implemented (parameter read/write word/dword RAM/EEPROM with error codes, control word + reference, FC-profile status word decode); not verified on hardware
+tools: [danfoss_read_parameter, danfoss_write_parameter, danfoss_control]
+notes:
+  - "Parameter numbers drop the dash: 3-41 is PNU 341, 16-13 is 1613. Values are integers scaled by the conversion index in the parameter list (index -2: 1000 = 10.00)."
+  - "Control word 0x047C = start, 0x043C = ramp stop, 0x0434 = coast, 0x04BC = reset (FC profile, 8-10). Bit 10 = 0 makes the drive ignore the control word, which the read tools use."
+  - "Bus reference 0x4000 = 100 % of the reference range (3-02 / 3-03)."
+troubleshooting:
+  - "No reply: 8-30 set to Modbus RTU instead of FC, wrong address 8-31, baud 8-32, or parity 8-33 (default even, 1 stop)."
+  - "Error 17 on write: parameter can only be changed while the motor is stopped. Error 11: no write access in this set-up or mode."
+  - "Drive ignores start: 8-01 Control Site / 8-02 Control Source not set to the FC port, or 8-50 to 8-56 (bus vs digital input selection) choose the terminals."
+  - "Alarm / trip on communication loss: 8-03 Control Timeout Time and 8-04 Control Timeout Function."
+references:
+  - "Danfoss VLT AutomationDrive FC 301/302 Design Guide / Programming Guide, chapter RS-485 installation and set-up, FC protocol (examples PKE E19E, 1155)"
