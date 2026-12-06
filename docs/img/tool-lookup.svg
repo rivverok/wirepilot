@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <style>
+      .box { fill:#ffffff; stroke:#4a5568; stroke-width:1.5; }
+      .core { fill:#e8f1fd; stroke:#2b6cb0; stroke-width:1.5; }
+      .dev { fill:#edf7ed; stroke:#2f855a; stroke-width:1.5; }
+      .hw { fill:#fdf3e7; stroke:#c05621; stroke-width:1.5; }
+      .t { font-size:15px; font-weight:600; fill:#1a202c; }
+      .s { font-size:12.5px; fill:#4a5568; }
+      .l { font-size:12px; fill:#2d3748; }
+      .ln { stroke:#4a5568; stroke-width:1.5; fill:none; marker-end:url(#a); }
+      .dl { stroke:#718096; stroke-width:1.3; fill:none; stroke-dasharray:5 4; marker-end:url(#a); }
+    </style>
+  </defs>
+  <rect width="1180" height="560" fill="#ffffff"/>
+  <text x="30" y="34" class="t" style="font-size:18px">How the AI finds a tool (MCP)</text>
+
+  <rect x="30" y="220" width="190" height="110" rx="8" class="box"/>
+  <text x="46" y="250" class="t">AI client</text>
+  <text x="46" y="272" class="s">Claude Code,</text>
+  <text x="46" y="290" class="s">Claude Desktop ...</text>
+
+  <rect x="300" y="60" width="520" height="80" rx="8" class="core"/>
+  <text x="316" y="86" class="t">Listed at session start: 14 entry tools (7.3 KB)</text>
+  <text x="316" y="107" class="s">list_ports, list_connections, open_serial/tcp/udp/can, close_connection,</text>
+  <text x="316" y="125" class="s">transact, library_search, hookup_guide, and the 4 catalog tools below</text>
+
+  <rect x="300" y="210" width="250" height="90" rx="8" class="core"/>
+  <text x="316" y="236" class="t">find_tools(query)</text>
+  <text x="316" y="256" class="t">tool_index(area | family)</text>
+  <text x="316" y="280" class="s">one line per tool, about 1-4 KB</text>
+
+  <rect x="600" y="210" width="240" height="90" rx="8" class="core"/>
+  <text x="616" y="236" class="t">describe_tools([names])</text>
+  <text x="616" y="260" class="s">parameters and description</text>
+  <text x="616" y="278" class="s">of the chosen tools only (max 10)</text>
+
+  <rect x="890" y="210" width="250" height="90" rx="8" class="core"/>
+  <text x="906" y="236" class="t">run_tool(name, arguments)</text>
+  <text x="906" y="260" class="s">calls any tool and returns</text>
+  <text x="906" y="278" class="s">its result</text>
+
+  <rect x="300" y="340" width="250" height="80" rx="8" class="dev"/>
+  <text x="316" y="366" class="t">hookup_guide(device)</text>
+  <text x="316" y="388" class="s">wiring, settings, and commands</text>
+  <text x="316" y="406" class="s">with the device's defaults filled in</text>
+
+  <rect x="300" y="460" width="840" height="74" rx="8" class="hw"/>
+  <text x="316" y="486" class="t">Toolbox: 270 tools in 13 areas and about 55 families</text>
+  <text x="316" y="508" class="s">catalog.py: ENTRY_TOOLS, FAMILIES (one-line summaries), AREAS, SYNONYMS. recipes.yaml: ready-made commands.</text>
+
+  <path d="M220,250 C260,250 260,100 296,100" class="ln"/>
+  <text x="236" y="150" class="l">reads</text>
+  <path d="M220,265 L296,255" class="ln"/>
+  <path d="M220,300 C260,300 260,380 296,380" class="ln"/>
+  <path d="M550,255 L596,255" class="ln"/>
+  <text x="556" y="246" class="l">pick</text>
+  <path d="M840,255 L886,255" class="ln"/>
+  <text x="846" y="246" class="l">call</text>
+  <path d="M550,380 L900,380 C940,380 940,340 940,304" class="ln"/>
+  <text x="640" y="398" class="l">commands go straight to run_tool</text>
+  <path d="M1060,300 L1060,456" class="ln"/>
+  <path d="M425,456 L425,424" class="dl"/>
+  <path d="M575,456 L575,320 L520,320 L520,304" class="dl"/>
+  <text x="586" y="440" class="l">index and commands are built from the toolbox</text>
+</svg>

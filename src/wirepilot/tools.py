@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import analysis, checksums, diagnostics
+from . import analysis, catalog, checksums, diagnostics
 from .connection import ConnectionManager, event_to_json
 from .library import get_library
 from .protocols import ProtocolError, canopen, modbus, scpi, uss
@@ -277,14 +277,25 @@ def build_toolbox(manager: ConnectionManager, toolsets: list[str] | None = None)
         return {"frames": out, "count": len(out)}
 
     @tool
-    def analyze_can(connection: str, seconds: float | None = 10.0) -> dict:
-        """Statistics of CAN traffic in the log: ids, counts, rates, changing bytes, and CANopen/J1939
-        interpretation. Use it to understand an unknown bus."""
+    def analyze_can(connection: str, seconds: float | None = 10.0, listen_s: float = 0.0) -> dict:
+        """Summarise CAN traffic: ids, counts, rates, changing bytes, and CANopen/J1939/OBD-II naming.
+        Frames are logged in the background while the connection is open. listen_s: seconds to wait
+        first (use 5-10 on a fresh connection). seconds: how far back to look. Use it to understand an unknown bus."""
         c = conn(connection)
+        if listen_s:
+            time.sleep(min(float(listen_s), 60.0))
+            if seconds is not None:
+                seconds = max(seconds, float(listen_s) + 0.5)
         cutoff = time.time() - seconds if seconds else 0
         evs = [e for e in c.events_since(0, 1_000_000) if e["dir"] == "rx" and e["t"] >= cutoff]
         if not evs:
-            return {"frames": 0, "hint": "No CAN frames received. Check bitrate, termination (60 ohm across H/L), and that the interface is up."}
+            return {
+                "frames": 0,
+                "hint": "No CAN frames received. Most often the bitrate is wrong (cars 500000, trucks/engines/boats 250000, "
+                "CANopen/DeviceNet 125000-1000000), CAN_H/CAN_L are swapped or not connected, the bus is not powered "
+                "(ignition off), or the bus has no termination (power off and measure about 60 ohm between H and L). "
+                "Some buses are silent until a tester asks: try obd_detect or j1939_address_claims.",
+            }
         span = max(evs[-1]["t"] - evs[0]["t"], 1e-6)
         by_id: dict[int, list[dict]] = {}
         for e in evs:
@@ -589,51 +600,52 @@ def build_toolbox(manager: ConnectionManager, toolsets: list[str] | None = None)
             b.close()
 
     # ================================================================== tool catalog
-    # Protocol toolsets add ~200 tools. MCP clients see only the core set by default and reach
-    # the rest through these three tools (see server.build_server).
+    # MCP clients see only catalog.ENTRY_TOOLS. These four tools are the table of contents
+    # for the rest (see catalog.py).
 
     @tool
-    def list_toolsets() -> dict:
-        """List the protocol tool groups (Rockwell CIP/PCCC/DF1, Siemens/Omron/Mitsubishi/Beckhoff
-        Ethernet PLCs, SCADA/building/SNMP, legacy serial PLCs and drives, instruments/meters,
-        CAN/automotive/OPC UA) with their tool names. Then describe_tools(toolset) for parameters and
-        run_tool(name, arguments) to call one."""
-        return {
-            "toolsets": [
-                {"name": g, "summary": toolsets_mod.describe(g), "tools": names}
-                for g, names in tools.groups.items()
-                if g != "core"
-            ]
-        }
+    def find_tools(query: str, limit: int = 8) -> dict:
+        """Search all tools by what you want to do, e.g. "read engine fault codes", "find modbus baud rate",
+        "read a logix tag". Returns names with one-line summaries; then describe_tools([names]) and run_tool."""
+        hits = catalog.find(tools, query, max(1, min(limit, 20)))
+        return {"tools": hits, "next": "describe_tools([names]) for parameters, then run_tool(name, arguments)." if hits else "No match. tool_index() lists every area."}
 
     @tool
-    def describe_tools(toolset: str | None = None, names: list[str] | None = None) -> dict:
-        """Full description and JSON parameter schema of the tools in one toolset, or of the named tools.
-        Use before run_tool."""
+    def tool_index(section: str | None = None) -> dict:
+        """Table of contents of all tools. No argument: areas with their families. With an area
+        (e.g. "vehicles") or a family (e.g. "obd"): its tools with one-line summaries."""
+        return catalog.index(tools, section)
+
+    @tool
+    def describe_tools(names: list[str]) -> dict:
+        """Full description and JSON parameter schema of the named tools only (up to 10). Use before run_tool."""
         from mcp.server.mcpserver.tools import Tool as _McpTool
 
-        if names is None:
-            if not toolset or toolset not in tools.groups:
-                raise ToolFailure(f"give a toolset ({', '.join(tools.groups)}) or names")
-            names = tools.groups[toolset]
+        if isinstance(names, str):
+            names = [n.strip() for n in names.split(",") if n.strip()]
+        if not names:
+            raise ToolFailure("give tool names, e.g. describe_tools([\"modbus_read\"]); find_tools or tool_index lists them")
+        if len(names) > 10:
+            raise ToolFailure("at most 10 names per call")
         out = []
         for n in names:
             if n not in tools:
-                raise ToolFailure(f"no tool {n!r}")
+                close = catalog.find(tools, n.replace("_", " "), 3)
+                raise ToolFailure(f"no tool {n!r}" + (f"; similar: {', '.join(c['name'] for c in close)}" if close else ""))
             fn = tools[n]
             out.append({"name": n, "description": (fn.__doc__ or "").strip(), "parameters": _McpTool.from_function(fn).parameters})
         return {"tools": out}
 
     @tool
     def run_tool(name: str, arguments: dict | None = None) -> dict:
-        """Call any tool by name with a dict of arguments (the way to use protocol toolset tools
-        that are not listed directly). Example: run_tool("logix_read", {"connection": "tcp1", "tag": "Counter"})."""
-        if name not in tools or name in ("run_tool",):
-            raise ToolFailure(f"no tool {name!r}; list_toolsets shows the names")
+        """Call any tool by name with a dict of arguments (how tools found with find_tools/tool_index are
+        used). Example: run_tool("logix_read", {"connection": "tcp1", "tag": "Counter"})."""
+        if name not in tools or name == "run_tool":
+            raise ToolFailure(f"no tool {name!r}; find_tools or tool_index lists the names")
         try:
             return tools[name](**(arguments or {}))
         except TypeError as e:
-            raise ToolFailure(f"bad arguments for {name}: {e}. describe_tools(names=[{name!r}]) shows the parameters.") from e
+            raise ToolFailure(f"bad arguments for {name}: {e}. describe_tools([{name!r}]) shows the parameters.") from e
 
     from . import toolsets as toolsets_mod
 

@@ -55,6 +55,7 @@ def register(tool, conn, manager) -> None:
     from ..tools import ToolFailure
 
     s7_sessions: dict[str, s7.S7Session] = {}
+    s7_owner: dict[str, Any] = {}  # connection id -> the Connection the session was made on
     fins_nodes: dict[str, dict[str, Any]] = {}
     mc_settings: dict[str, dict[str, Any]] = {}
     ads_addrs: dict[str, adsp.AmsAddr] = {}
@@ -105,9 +106,20 @@ def register(tool, conn, manager) -> None:
         c = conn(connection)
         if c.transport.kind != "tcp":
             raise ToolFailure("S7comm runs over TCP port 102: open_tcp(host, 102) first")
+        existing = s7_sessions.get(connection)
+        if existing is not None and s7_owner.get(connection) is c:
+            return {
+                "connected": True,
+                "already_connected": True,
+                "local_tsap": f"0x{existing.local_tsap:04X}",
+                "remote_tsap": f"0x{existing.remote_tsap:04X}",
+                "pdu_size": existing.pdu_size,
+                "note": "this TCP connection already has an S7 session; for another rack/slot close it and open a new one",
+            }
         cl = s7.S7Client(c, timeout=timeout)
         sess = cl.connect(rack, slot, connection_type, local_tsap, remote_tsap, pdu_size)
         s7_sessions[connection] = sess
+        s7_owner[connection] = c
         return {
             "connected": True,
             "local_tsap": f"0x{sess.local_tsap:04X}",

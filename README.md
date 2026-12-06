@@ -10,9 +10,9 @@ It runs on a Windows PC or on a Raspberry Pi. On a Pi it sits next to the machin
 
 | Block | What it does |
 |---|---|
-| MCP server | Exposes every tool to an AI client: over stdio (same PC) or streamable HTTP at `/mcp` with a token (Pi on the network). |
-| Web UI + JSON API | Browser terminal at `/`: ports, connections, live traffic (ASCII/hex), send bar, one-click diagnostics, device library. Every tool is also at `/api/tool/<name>`. |
-| Toolbox | 269 tools, one implementation shared by MCP, the web UI and the CLI: 51 core tools plus six protocol toolsets. |
+| MCP server | Gives an AI client every tool: over stdio (same PC) or streamable HTTP at `/mcp` with a token (Pi on the network). Lists 14 entry tools (7 KB); the AI finds the rest through a table of contents (`find_tools`, `tool_index`). |
+| Web UI + JSON API | Browser page at `/`: terminal with live traffic, a Devices tab (wiring, settings, connect, ready-made commands per device), a Commands tab (over 100 ready-made commands by task, plus every tool with per-parameter help). Every tool is also at `/api/tool/<name>`. |
+| Toolbox | 270 tools, one implementation shared by MCP, the web UI and the CLI: 52 core tools plus six protocol toolsets. Ready-made commands in `recipes.yaml` sit on top of them. |
 | Protocol stacks | Over 40 protocols on serial, CAN, TCP and UDP: Rockwell CIP/EtherNet/IP, Logix tags, PCCC and DF1; Siemens S7; Omron FINS and Host Link; Mitsubishi MC/SLMP and FX; Beckhoff ADS; Modbus; DNP3; IEC 60870-5; BACnet; SNMP; HART; M-Bus; GPIB; OBD-II/UDS/J1939; DeviceNet; CANopen; NMEA 2000; OPC UA. See [docs/protocols.md](docs/protocols.md). |
 | Diagnostics | Port listing with adapter identification by USB id, autobaud, Modbus line scan (baud x framing x unit), unit and node scans, loopback test, industrial TCP port probe, EtherNet/IP discovery. |
 | Analysis | Recognises Modbus RTU/ASCII, NMEA, USS and text in captured traffic; measures response times; detects RS-485 echo; explains likely line faults (baud, parity, polarity); identifies unknown checksums. |
@@ -39,7 +39,7 @@ Downloads are on the [releases page](https://github.com/rivverok/wirepilot/relea
 | Desktop app | Does |
 |---|---|
 | Tray icon | Open terminal, Settings and AI connection, allow other computers, start with Windows, quit |
-| Settings page | Port; allow other computers to connect (a token is then required); which tools the AI sees; start with Windows (off by default); copy-paste setup lines for Claude Code and Claude Desktop |
+| Settings page | Port; allow other computers to connect (a token is then required); what the AI is shown and how big it is; start with Windows (off by default); copy-paste setup lines for Claude Code and Claude Desktop |
 | Start with Windows | Off unless you turn it on, in the installer or in the app. Starts in the tray without opening the browser |
 | Settings file | `%APPDATA%\wirepilot\settings.json`, log in `app.log` next to it |
 
@@ -94,7 +94,29 @@ More clients and a smoke test in [docs/mcp-clients.md](docs/mcp-clients.md).
 
 ## Tools
 
-The MCP server lists the 51 core tools by default. The protocol toolsets are reached through `list_toolsets`, `describe_tools` and `run_tool`, or listed directly with `wirepilot serve --toolsets rockwell,scada` (or `all`). That keeps the AI's context small: listing all 269 tools would put about 230 KB of tool definitions into it.
+The MCP server lists 14 entry tools (about 7 KB of definitions). The AI reaches the other 256 through a table of contents, loading the parameters of a tool only when it needs that tool:
+
+| Step | Call | Returns |
+|---|---|---|
+| Search | `find_tools("read engine fault codes")` | about 8 matching tools, one line each (about 1.3 KB) |
+| Browse | `tool_index()`, then `tool_index("vehicles")` or `tool_index("obd")` | 13 areas (2 KB); one area's or family's tools, one line each (1-7 KB) |
+| Load | `describe_tools(["j1939_read_dm1"])` | parameters of only the named tools |
+| Call | `run_tool("j1939_read_dm1", {...})` | the result |
+
+`hookup_guide(device)` also returns ready-made commands for the device (tool and arguments). Listing every tool directly is not offered: it would put about 200 KB of definitions into every session. `wirepilot serve --toolsets vehicles,modbus` lists named areas, families or groups in addition to the entry tools. Details and a diagram in [docs/mcp-clients.md](docs/mcp-clients.md).
+
+## Web page
+
+| Tab | Use |
+|---|---|
+| Terminal | Ports, a guided form to open serial/TCP/UDP/CAN connections (baud and framing explained, CAN adapter and bitrate presets, TCP port presets), live traffic, send bar, and the ready-made commands that work on the selected connection |
+| Devices | Search the library; a device's page shows what adapter to use, the wiring, what to set on the device, a Connect form filled in with its defaults, and commands for it (one per register in its register map, plus its protocol's commands) |
+| Commands | Over 100 ready-made commands grouped by task (find what is connected, serial line, Modbus, CAN, vehicles, Rockwell, other PLCs, drives, building/IT, SCADA, instruments, offline decoding). Each explains itself, asks only for what it needs, and opens a suitable connection if none is open. "Every tool (advanced)" has all 270 tools with per-parameter help |
+| Settings | Desktop app only: see the table above |
+
+![Devices tab](docs/img/web-devices.png)
+
+![Commands tab](docs/img/web-commands.png)
 
 
 | Group | Tools |
@@ -108,7 +130,7 @@ The MCP server lists the 51 core tools by default. The protocol toolsets are rea
 | CANopen | `canopen_scan`, `canopen_identify`, `canopen_sdo_read`, `canopen_sdo_write`, `canopen_nmt` |
 | SCPI, USS | `scpi_query`, `uss_transact` |
 | Pi buses | `i2c_scan`, `i2c_read`, `i2c_write`, `spi_transfer` |
-| Catalog | `list_toolsets`, `describe_tools`, `run_tool` |
+| Catalog | `find_tools`, `tool_index`, `describe_tools`, `run_tool` |
 
 | Toolset | Tools | Covers |
 |---|---|---|

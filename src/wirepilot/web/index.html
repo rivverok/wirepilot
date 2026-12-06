@@ -5,30 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WirePilot</title>
 <style>
-  :root { --bg:#0f1419; --panel:#161d26; --line:#253040; --text:#d8dee9; --dim:#7b8794; --acc:#4fa3ff; --rx:#7fd1b9; --tx:#f0b35a; --err:#ff6b6b; --info:#9aa5b1; }
+  :root { --bg:#0f1419; --panel:#161d26; --panel2:#1b2430; --line:#253040; --text:#d8dee9; --dim:#8b97a5; --acc:#4fa3ff; --rx:#7fd1b9; --tx:#f0b35a; --err:#ff6b6b; --ok:#6fcf97; --info:#9aa5b1; }
   * { box-sizing: border-box; }
   body { margin:0; font:14px system-ui, sans-serif; background:var(--bg); color:var(--text); height:100vh; display:grid; grid-template-rows:auto 1fr; }
   header { display:flex; align-items:center; gap:16px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
   header h1 { font-size:16px; margin:0; font-weight:600; }
-  header .tabs button { background:none; border:none; color:var(--dim); padding:6px 10px; cursor:pointer; font-size:14px; }
+  header .tabs button { background:none; border:none; border-radius:0; color:var(--dim); padding:6px 10px; cursor:pointer; font-size:14px; }
   header .tabs button.on { color:var(--text); border-bottom:2px solid var(--acc); }
   header .status { margin-left:auto; color:var(--dim); font-size:12px; }
-  main { display:grid; grid-template-columns:300px 1fr 360px; min-height:0; }
+  main { display:grid; min-height:0; }
+  #view-terminal { grid-template-columns:300px 1fr 400px; }
+  #view-devices, #view-commands { grid-template-columns:340px 1fr; }
+  #view-settings { grid-template-columns:1fr 1fr; }
   aside, section { border-right:1px solid var(--line); overflow:auto; padding:12px; min-height:0; }
-  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:14px 0 6px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:16px 0 6px; }
   h2:first-child { margin-top:0; }
+  h3 { font-size:15px; margin:0 0 6px; }
+  p { margin:6px 0; }
+  a { color:var(--acc); cursor:pointer; text-decoration:none; }
   input, select, textarea { background:#0b1016; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 7px; font:inherit; width:100%; }
+  input[type=checkbox], input[type=radio] { width:auto; }
   textarea { font-family:ui-monospace, Consolas, monospace; }
-  label { display:block; font-size:12px; color:var(--dim); margin:6px 0 2px; }
+  label { display:block; font-size:12px; color:var(--dim); margin:8px 0 2px; }
   button { background:#1f2a37; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 10px; cursor:pointer; font:inherit; }
   button:hover { border-color:var(--acc); }
+  button:disabled { opacity:.5; cursor:default; }
   button.primary { background:var(--acc); color:#04121f; border-color:var(--acc); font-weight:600; }
-  .row { display:flex; gap:6px; align-items:center; }
+  button.small { padding:2px 8px; font-size:12px; }
+  .row { display:flex; gap:8px; align-items:flex-end; }
   .row > * { flex:1; }
-  .list div { padding:6px 8px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; }
-  .list div.on { border-color:var(--acc); background:#132235; }
+  .dim { color:var(--dim); }
+  .help { color:var(--dim); font-size:12px; margin-top:2px; }
+  .list > div { padding:6px 8px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; }
+  .list > div:hover { border-color:#3a4a60; }
+  .list > div.on { border-color:var(--acc); background:#132235; }
   .list small { color:var(--dim); display:block; }
-  #term { display:grid; grid-template-rows:auto 1fr auto auto; height:100%; padding:0; }
+  .hidden { display:none !important; }
+  .card { border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:12px; background:var(--panel); }
+  .card.sub { background:var(--panel2); }
+  .callout { border-left:3px solid var(--acc); background:#132235; padding:6px 10px; margin:8px 0; border-radius:0 4px 4px 0; font-size:13px; }
+  .callout.warn { border-color:var(--tx); background:#2a2215; }
+  .callout.err { border-color:var(--err); background:#2a1717; }
+  .callout.ok { border-color:var(--ok); background:#15261d; }
+  .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:8px; border:1px solid var(--line); color:var(--dim); margin-left:6px; vertical-align:middle; }
+  .badge.warn { color:var(--tx); border-color:#5a4520; }
+  .badge.ok { color:var(--ok); border-color:#245a3a; }
+  .badge.danger { color:var(--err); border-color:#5a2525; }
+  table.kv, table.grid { border-collapse:collapse; width:100%; font-size:13px; margin:4px 0; }
+  table.kv td, table.grid td, table.grid th { border-bottom:1px solid var(--line); padding:4px 6px; vertical-align:top; text-align:left; }
+  table.kv td:first-child { color:var(--dim); white-space:nowrap; width:1%; padding-right:14px; }
+  table.grid th { color:var(--dim); font-weight:500; white-space:nowrap; }
+  .mono, table.grid td, table.kv td { font-family:ui-monospace, Consolas, monospace; font-size:12.5px; }
+  table.kv td:first-child { font-family:system-ui, sans-serif; }
+  table.prose td { font-family:system-ui, sans-serif; font-size:13px; }
+  pre.out { background:#0b1016; border:1px solid var(--line); border-radius:4px; padding:8px; font-size:12px; overflow:auto; max-height:50vh; white-space:pre-wrap; margin:6px 0; }
+  details > summary { cursor:pointer; }
+  .result { margin-top:10px; }
+  .result .head { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--dim); }
+  .tabsline { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .tabsline button.on { border-color:var(--acc); background:#132235; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .cmdrow { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px; cursor:pointer; }
+  .cmdrow:hover { border-color:#3a4a60; }
+  .cmdrow.open { border-color:var(--acc); }
+  .cat > summary { font-weight:600; padding:6px 0; }
+  .cat .item { padding:4px 8px; border-radius:4px; cursor:pointer; font-size:13px; }
+  .cat .item:hover { background:#1a2533; }
+  .cat .item.on { background:#132235; color:#fff; }
+  .fam { margin:6px 0 2px 4px; font-size:12px; color:var(--dim); }
+  .open-form { border:1px dashed #33435a; border-radius:6px; padding:10px; margin:8px 0; }
+  .open-form .row { flex-wrap:wrap; }
+  .open-form .row > * { min-width:150px; }
+  .spin { display:inline-block; width:10px; height:10px; border:2px solid var(--dim); border-top-color:transparent; border-radius:50%; animation:sp 1s linear infinite; vertical-align:middle; margin-right:6px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  /* terminal */
+  #term { display:grid; grid-template-rows:auto 1fr auto; height:100%; padding:0; }
   #termbar { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); }
   #termbar label { display:inline; margin:0 4px 0 0; }
   #log { overflow:auto; font-family:ui-monospace, Consolas, monospace; font-size:13px; padding:8px 12px; white-space:pre-wrap; word-break:break-all; }
@@ -38,52 +89,32 @@
   #sendbar { display:flex; gap:6px; padding:8px 12px; border-top:1px solid var(--line); }
   #sendbar input { flex:1; font-family:ui-monospace, Consolas, monospace; }
   #sendbar select { width:auto; }
-  #quick { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 10px; }
-  pre.out { background:#0b1016; border:1px solid var(--line); border-radius:4px; padding:8px; font-size:12px; overflow:auto; max-height:60vh; white-space:pre-wrap; }
-  .hidden { display:none !important; }
-  .tool { border:1px solid var(--line); border-radius:4px; padding:8px; margin-bottom:8px; }
-  .tool summary { cursor:pointer; font-family:ui-monospace, Consolas, monospace; }
-  .tool p { color:var(--dim); font-size:12px; white-space:pre-wrap; }
-  .warn { color:var(--tx); font-size:12px; }
-  #view-settings section { max-width:760px; }
   .check { display:flex; gap:8px; align-items:flex-start; margin:10px 0; color:var(--text); font-size:14px; }
   .check input { width:auto; margin-top:3px; }
   .check small { display:block; color:var(--dim); font-size:12px; }
   .copy { position:relative; }
   .copy button { position:absolute; top:4px; right:4px; padding:1px 8px; font-size:12px; }
-  @media (max-width: 1000px) { main { grid-template-columns:1fr; } aside, section { border-right:none; border-bottom:1px solid var(--line); } }
+  @media (max-width: 1000px) { #view-terminal, #view-devices, #view-commands, #view-settings { grid-template-columns:1fr; } aside, section { border-right:none; border-bottom:1px solid var(--line); } }
 </style>
 </head>
 <body>
 <header>
   <h1>WirePilot</h1>
-  <div class="tabs"><button data-tab="terminal" class="on">Terminal</button><button data-tab="tools">All tools</button><button data-tab="settings" id="settingsTab" class="hidden">Settings</button></div>
+  <div class="tabs">
+    <button data-tab="terminal" class="on">Terminal</button>
+    <button data-tab="devices">Devices</button>
+    <button data-tab="commands">Commands</button>
+    <button data-tab="settings" id="settingsTab" class="hidden">Settings</button>
+  </div>
   <div class="status" id="status">connecting…</div>
 </header>
+
 <main id="view-terminal">
   <aside>
-    <h2>Ports <button id="refreshPorts" style="float:right;padding:1px 6px">↻</button></h2>
+    <h2>Ports <button id="refreshPorts" class="small" style="float:right">Rescan</button></h2>
     <div class="list" id="ports"></div>
-    <h2>Open</h2>
-    <label>Kind</label>
-    <select id="kind"><option value="serial">Serial</option><option value="tcp">TCP</option><option value="udp">UDP</option><option value="can">CAN</option><option value="sim">Simulator</option></select>
-    <div id="f-serial">
-      <label>Port</label><input id="s-port" placeholder="COM3 or /dev/ttyUSB0">
-      <div class="row"><div><label>Baud</label><input id="s-baud" value="9600"></div><div><label>Framing</label><input id="s-framing" value="8N1"></div></div>
-    </div>
-    <div id="f-tcp" class="hidden">
-      <div class="row"><div><label>Host</label><input id="t-host" placeholder="192.168.1.10"></div><div style="flex:.5"><label>Port</label><input id="t-port" value="502"></div></div>
-    </div>
-    <div id="f-can" class="hidden">
-      <div class="row"><div><label>Interface</label><input id="c-if" value="socketcan"></div><div><label>Channel</label><input id="c-ch" value="can0"></div></div>
-      <label>Bitrate</label><input id="c-br" value="500000">
-    </div>
-    <div id="f-sim" class="hidden">
-      <label>Device</label><select id="sim-dev"><option>modbus</option><option>scpi</option><option>echo</option></select>
-      <div class="row"><div><label>Baud</label><input id="sim-baud" value="9600"></div><div><label>Framing</label><input id="sim-framing" value="8N1"></div></div>
-      <p class="warn">The Modbus simulator answers only at 19200 8E1, unit 1. Try "Modbus line scan".</p>
-    </div>
-    <p><button class="primary" id="openBtn" style="width:100%">Open</button></p>
+    <h2>Open a connection</h2>
+    <div id="termOpen"></div>
     <h2>Connections</h2>
     <div class="list" id="conns"></div>
   </aside>
@@ -92,7 +123,7 @@
       <strong id="connTitle">no connection</strong>
       <span style="margin-left:auto"></span>
       <label>View</label><select id="viewFmt" style="width:auto"><option value="auto">Auto</option><option value="ascii">ASCII</option><option value="hex">Hex</option><option value="both">Both</option></select>
-      <label><input type="checkbox" id="showTx" checked style="width:auto"> TX</label>
+      <label><input type="checkbox" id="showTx" checked> TX</label>
       <button id="clearView">Clear view</button>
       <button id="closeConn">Close</button>
     </div>
@@ -101,89 +132,809 @@
       <select id="sendFmt"><option value="ascii">ASCII</option><option value="hex">Hex</option></select>
       <input id="sendData" placeholder="Type and press Enter (ASCII supports \r \n \xHH)">
       <select id="eol"><option value="\r\n">CRLF</option><option value="\r">CR</option><option value="\n">LF</option><option value="">none</option></select>
-      <input id="canId" placeholder="CAN id" class="hidden" style="flex:0 0 90px">
+      <input id="canId" placeholder="CAN id (hex)" class="hidden" style="flex:0 0 110px">
       <button class="primary" id="sendBtn">Send</button>
-    </div>
-    <div id="quick">
-      <button data-q="analyze_traffic">Analyze traffic</button>
-      <button data-q="autobaud">Autobaud</button>
-      <button data-q="modbus_line_scan">Modbus line scan</button>
-      <button data-q="modbus_scan_units">Modbus unit scan</button>
-      <button data-q="modbus_read">Modbus read…</button>
-      <button data-q="loopback_test">Loopback test</button>
-      <button data-q="analyze_can">Analyze CAN</button>
-      <button data-q="save_capture">Save capture</button>
     </div>
   </section>
   <aside style="border-right:none">
-    <h2>Device library</h2>
-    <div class="row"><input id="libq" placeholder="powerflex, v20, rs485 adapter…"><select id="libHost" style="flex:0 0 70px"><option value="pc">PC</option><option value="pi">Pi</option></select></div>
-    <div class="list" id="libres" style="margin-top:8px"></div>
-    <h2>Result</h2>
-    <pre class="out" id="out">Tool results appear here.</pre>
+    <h2>Commands for this connection</h2>
+    <div id="termCmds"><p class="dim">Open or select a connection to see the commands that work on it.</p></div>
+    <h2>Find a device</h2>
+    <div class="row"><input id="termLibQ" placeholder="powerflex, v20, j1939, rs485 adapter…"><button id="termLibGo" style="flex:0 0 auto">Search</button></div>
+    <p class="help">Opens the Devices tab: wiring, settings and ready-made commands for the device.</p>
   </aside>
 </main>
-<main id="view-tools" class="hidden" style="grid-template-columns:1fr 1fr">
-  <section id="toolList"></section>
-  <section><h2>Result</h2><pre class="out" id="out2"></pre></section>
+
+<main id="view-devices" class="hidden">
+  <aside>
+    <div class="row"><input id="libq" placeholder="Search: powerflex, v20, j1939, rs485…"><select id="libHost" style="flex:0 0 74px" title="Which computer you connect from"><option value="pc">PC</option><option value="pi">Pi</option></select></div>
+    <div class="tabsline" id="libKinds"><button data-k="" class="on">All</button><button data-k="device">Devices</button><button data-k="adapter">Adapters</button><button data-k="protocol">Protocols</button></div>
+    <div class="list" id="libres"></div>
+  </aside>
+  <section id="libPage" style="border-right:none">
+    <div class="card"><h3>Device library</h3>
+      <p>Pick a device on the left. Its page tells you which adapter to use, how to wire it, what to set on the device, opens the connection with the right settings, and gives you ready-made commands for it.</p>
+      <p class="dim">Adapters and protocols have pages too. Entries marked "unverified" have not been checked on real hardware: confirm pin numbers and parameter numbers in the device manual.</p>
+    </div>
+  </section>
 </main>
-<main id="view-settings" class="hidden" style="grid-template-columns:1fr 1fr">
+
+<main id="view-commands" class="hidden">
+  <aside>
+    <input id="cmdq" placeholder="Search commands and tools…">
+    <div id="cmdKindNote" class="help hidden"></div>
+    <div id="cmdList" style="margin-top:8px"></div>
+  </aside>
+  <section id="cmdPage" style="border-right:none">
+    <div class="card"><h3>Commands</h3>
+      <p>Ready-made commands grouped by task. Each one explains what it does, asks only for what it needs, and opens the right kind of connection for you if you have none.</p>
+      <p>Not sure where to start? <a data-go="commands/list-ports">List serial ports and adapters</a>, <a data-go="commands/can-analyze">see what is on a CAN bus</a>, <a data-go="commands/modbus-line-scan">find an unknown Modbus device</a> or <a data-go="commands/tcp-probe">check what runs on an IP address</a>.</p>
+      <p class="dim">"Every tool (advanced)" at the bottom of the list has all tools with every parameter.</p>
+    </div>
+  </section>
+</main>
+
+<main id="view-settings" class="hidden">
   <section>
     <h2>Server</h2>
     <label>Port</label><input id="setPort" type="number" min="1024" max="65535" style="width:140px">
     <label class="check"><input type="checkbox" id="setNet"><span>Allow other computers to connect<small>MCP and the web terminal become reachable on this computer's network addresses. A token is then required for every request.</small></span></label>
     <div id="tokenRow" class="hidden"><label>Token</label><div class="row"><input id="setToken" readonly><button id="newToken" style="flex:0 0 auto">New token</button></div></div>
-    <h2>Tools listed to the AI</h2>
-    <label class="check"><input type="radio" name="ts" value="catalog"><span>Core tools plus the catalog (recommended)<small>51 tools; the AI reaches every protocol tool through list_toolsets / describe_tools / run_tool.</small></span></label>
-    <label class="check"><input type="radio" name="ts" value="all"><span>Every tool<small>All protocol tools listed directly: uses much more of the AI's context.</small></span></label>
-    <label class="check"><input type="radio" name="ts" value="some"><span>Core tools plus these groups:</span></label>
-    <div id="tsGroups" style="padding-left:24px"></div>
+    <h2>What the AI sees</h2>
+    <div id="aiListing" class="card sub"></div>
     <h2>This app</h2>
     <label class="check" id="autostartRow"><input type="checkbox" id="setAuto"><span id="autostartLabel">Start with Windows<small>Starts in the tray when you log in, without opening the browser. Off by default.</small></span></label>
     <label class="check"><input type="checkbox" id="setBrowser"><span>Open the terminal in the browser when the app starts</span></label>
-    <div class="row" style="margin-top:12px"><button class="primary" id="saveSettings" style="flex:0 0 auto">Save</button><span id="setMsg" class="warn"></span></div>
-    <p class="warn">Changing the port, network access, token or tool listing restarts the server and closes open connections.</p>
+    <div class="row" style="margin-top:12px;align-items:center"><button class="primary" id="saveSettings" style="flex:0 0 auto">Save</button><span id="setMsg" class="help"></span></div>
+    <p class="help">Changing the port, network access or token restarts the server and closes open connections.</p>
   </section>
   <section style="border-right:none">
     <h2>Connect an AI</h2>
     <div id="clientInfo"></div>
   </section>
 </main>
+
 <script>
+'use strict';
 const qs = new URLSearchParams(location.search);
 const TOKEN = qs.get('token') || localStorage.getItem('wirepilot_token') || '';
 if (qs.get('token')) localStorage.setItem('wirepilot_token', qs.get('token'));
 const $ = id => document.getElementById(id);
-let current = null, lastSeq = 0, timer = null, framed = false;
+const AUTH = TOKEN ? {Authorization: 'Bearer ' + TOKEN} : {};
+const S = {conns: [], ports: {serial: [], can: [], platform: ''}, tools: null, recipes: null, current: null, pickers: new Set(), lastSeq: 0, framed: false, libKind: '', libSel: null};
 
-async function call(name, args = {}) {
-  const r = await fetch('api/tool/' + name, {method:'POST', headers:{'Content-Type':'application/json', ...(TOKEN ? {Authorization:'Bearer ' + TOKEN} : {})}, body: JSON.stringify(args)});
+// ------------------------------------------------------------------ helpers
+// append() skips null/false so optional parts can be passed inline
+const nativeAppend = Element.prototype.append;
+Element.prototype.append = function (...kids) { nativeAppend.apply(this, kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false)); };
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+async function getJSON(path) {
+  const r = await fetch(path, {headers: AUTH});
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-function show(obj, el = 'out') { $(el).textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); }
-async function run(name, args, el) { try { const r = await call(name, args); show(r, el); return r; } catch (e) { show('Error: ' + e.message, el); } }
-function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+async function call(name, args = {}) {
+  const r = await fetch('api/tool/' + name, {method: 'POST', headers: {'Content-Type': 'application/json', ...AUTH}, body: JSON.stringify(args)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const KIND_NAMES = {serial: 'serial', sim: 'simulator', tcp: 'TCP', udp: 'UDP', can: 'CAN'};
+function connDesc(c) {
+  const t = c.transport;
+  if (t.kind === 'serial') return `${t.port} ${t.baudrate || ''} ${t.framing || ''}`;
+  if (t.kind === 'sim') return `simulator ${t.device || ''} ${t.baudrate || ''}`;
+  if (t.kind === 'can') return `CAN ${t.interface}:${t.channel} ${t.bitrate ? t.bitrate / 1000 + ' kbit/s' : ''}`;
+  return `${(t.kind || '').toUpperCase()} ${t.host}:${t.port}`;
+}
+function connLabel(c) { return `${c.id} · ${connDesc(c)}`; }
+function kindsFor(needs) { return (S.recipes && S.recipes.needs[needs]) || []; }
+function needsText(needs) {
+  return {serial: 'a serial connection', can: 'a CAN connection', tcp: 'a TCP connection', udp: 'a UDP connection', net: 'a TCP or UDP connection', stream: 'a serial, TCP or UDP connection', any: 'an open connection'}[needs] || '';
+}
+function elapsedTimer(span) {
+  const t0 = Date.now();
+  const id = setInterval(() => { span.textContent = 'Running… ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 500);
+  span.textContent = 'Running…';
+  return () => clearInterval(id);
+}
 
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('view-terminal').classList.toggle('hidden', b.dataset.tab !== 'terminal');
-  $('view-tools').classList.toggle('hidden', b.dataset.tab !== 'tools');
-  $('view-settings').classList.toggle('hidden', b.dataset.tab !== 'settings');
-  if (b.dataset.tab === 'tools') loadTools();
-  if (b.dataset.tab === 'settings') loadSettings();
-});
+// ------------------------------------------------------------------ result rendering
+const CALLOUT_KEYS = {error: 'err', parse_error: 'err', warning: 'warn', verification_note: 'warn', hint: '', hints: '', note: '', suggestions: '', next: '', diagnosis: ''};
+function isScalar(v) { return v === null || typeof v !== 'object'; }
+function scalarText(v) {
+  if (v === null || v === undefined) return '–';
+  if (typeof v === 'boolean') return v ? 'yes' : 'no';
+  return String(v);
+}
+function renderValue(v, depth = 0) {
+  if (isScalar(v)) return h('span', {class: v === null ? 'dim' : ''}, scalarText(v));
+  if (Array.isArray(v)) {
+    if (!v.length) return h('span', {class: 'dim'}, '(none)');
+    if (v.every(isScalar)) { const s = v.map(scalarText).join(', '); return h('span', {}, s.length > 800 ? s.slice(0, 800) + ' …' : s); }
+    if (v.every(x => x && typeof x === 'object' && !Array.isArray(x)) && depth < 3) {
+      const keys = [...new Set(v.flatMap(Object.keys))].slice(0, 14);
+      const rows = v.slice(0, 500).map(o => h('tr', {}, keys.map(k => h('td', {}, isScalar(o[k]) ? scalarText(o[k]) : (depth >= 2 ? JSON.stringify(o[k]) : renderValue(o[k], depth + 1))))));
+      const t = h('table', {class: 'grid'}, h('tr', {}, keys.map(k => h('th', {}, k.replace(/_/g, ' ')))), rows);
+      return v.length > 500 ? h('div', {}, t, h('p', {class: 'dim'}, `… ${v.length - 500} more (see raw JSON)`)) : t;
+    }
+    return h('div', {}, v.map(x => h('div', {}, renderValue(x, depth + 1))));
+  }
+  if (depth > 4) return h('span', {class: 'mono'}, JSON.stringify(v));
+  const entries = Object.entries(v);
+  if (!entries.length) return h('span', {class: 'dim'}, '(empty)');
+  return h('table', {class: 'kv'}, entries.map(([k, x]) => h('tr', {}, h('td', {}, k.replace(/_/g, ' ')), h('td', {}, renderValue(x, depth + 1)))));
+}
+function renderResult(r) {
+  const box = h('div', {class: 'result'});
+  if (r && typeof r === 'object' && !Array.isArray(r)) {
+    const rest = {};
+    for (const [k, v] of Object.entries(r)) {
+      if (k in CALLOUT_KEYS && v && (typeof v === 'string' || (Array.isArray(v) && v.every(x => typeof x === 'string')))) {
+        for (const line of [].concat(v)) box.append(h('div', {class: 'callout ' + CALLOUT_KEYS[k]}, line));
+      } else rest[k] = v;
+    }
+    box.append(renderValue(rest));
+  } else box.append(renderValue(r));
+  box.append(h('details', {}, h('summary', {class: 'dim', style: 'font-size:12px;margin-top:6px'}, 'Raw JSON'), h('pre', {class: 'out'}, JSON.stringify(r, null, 2))));
+  return box;
+}
+function renderError(e) { return h('div', {class: 'callout err'}, e.message || String(e)); }
 
-// ---- Settings tab (only when running as the desktop app) ----
+// ------------------------------------------------------------------ open-connection form
+const BAUDS = [300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 76800, 115200, 230400];
+const FRAMINGS = [['8N1', '8N1 · most devices'], ['8E1', '8E1 · Modbus RTU default, Siemens USS/PPI, Danfoss'], ['8O1', '8O1 · HART'], ['8N2', '8N2'], ['8E2', '8E2 · Mitsubishi inverters'], ['7E1', '7E1 · Mitsubishi FX, optical meter probes, Modbus ASCII'], ['7E2', '7E2 · Omron Host Link'], ['7N2', '7N2'], ['7O1', '7O1']];
+const TCP_PORTS = [[502, 'Modbus TCP'], [44818, 'EtherNet/IP (Allen-Bradley, PowerFlex)'], [102, 'Siemens S7'], [9600, 'Omron FINS'], [48898, 'Beckhoff ADS'], [5000, 'Mitsubishi MC (common choice)'], [5025, 'SCPI instruments'], [20000, 'DNP3'], [2404, 'IEC 60870-5-104'], [4840, 'OPC UA'], [23, 'Telnet console'], [4001, 'Serial device server'], [10001, 'Serial device server'], [1234, 'Prologix GPIB-Ethernet']];
+const UDP_PORTS = [[161, 'SNMP'], [47808, 'BACnet/IP'], [9600, 'Omron FINS'], [20000, 'DNP3'], [3671, 'KNXnet/IP']];
+const BITRATES = [[125000, '125 kbit/s · DeviceNet, some CANopen'], [250000, '250 kbit/s · trucks/engines (J1939), boats (NMEA 2000), many CANopen'], [500000, '500 kbit/s · cars (OBD-II), many CANopen'], [1000000, '1 Mbit/s · some CANopen and servo drives'], [50000, '50 kbit/s'], [100000, '100 kbit/s'], [800000, '800 kbit/s']];
+
+function selectWithOther(options, value, placeholder) {
+  // options: [[value, label]]; returns {el, get()}
+  const known = options.some(o => String(o[0]) === String(value));
+  const sel = h('select', {}, options.map(([v, l]) => h('option', {value: v}, l)), h('option', {value: '__other'}, 'Other…'));
+  const other = h('input', {placeholder: placeholder || '', class: 'hidden', style: 'margin-top:4px'});
+  if (value !== undefined && value !== null && value !== '') { if (known) sel.value = String(value); else { sel.value = '__other'; other.value = value; other.classList.remove('hidden'); } }
+  sel.onchange = () => other.classList.toggle('hidden', sel.value !== '__other');
+  return {el: h('div', {}, sel, other), get: () => sel.value === '__other' ? other.value.trim() : sel.value, sel};
+}
+function canPresets() {
+  const win = (S.ports.platform || '').startsWith('win');
+  const detected = (S.ports.can || []).map(c => ({iface: c.interface, ch: c.channel, label: 'Found: ' + (c.label || c.interface + ' ' + c.channel), hint: c.hint}));
+  const presets = win
+    ? [{iface: 'pcan', ch: 'PCAN_USBBUS1', label: 'PEAK PCAN-USB'}, {iface: 'gs_usb', ch: '0', label: 'candleLight / CANable (candleLight firmware)'}, {iface: 'slcan', ch: null, label: 'CANable or USB-CAN with slcan firmware (pick its COM port)'}, {iface: 'kvaser', ch: '0', label: 'Kvaser'}, {iface: 'vector', ch: '0', label: 'Vector'}, {iface: 'ixxat', ch: '0', label: 'IXXAT'}]
+    : [{iface: 'socketcan', ch: 'can0', label: 'SocketCAN can0 (Pi CAN HAT, most USB adapters on Linux)'}, {iface: 'socketcan', ch: 'can1', label: 'SocketCAN can1'}, {iface: 'slcan', ch: null, label: 'Adapter with slcan firmware (pick its serial port)'}];
+  return [...detected, ...presets, {iface: 'virtual', ch: 'test', label: 'Practice: software bus, no hardware'}, {iface: '__custom', ch: '', label: 'Other (type interface and channel)'}];
+}
+function portOptions() {
+  return S.ports.serial.map(p => {
+    const ad = p.possible_adapters ? p.possible_adapters.map(a => a.name).join(' / ') : (p.adapter ? p.adapter.name : (p.description || ''));
+    return [p.port, `${p.port}${ad ? ' · ' + ad : ''}`];
+  });
+}
+function serialPortPicker(selected) {
+  // dropdown of detected serial ports + Rescan; typing a name is the last option, for ports the OS does not list
+  const sel = h('select', {style: 'flex:1'});
+  const other = h('input', {placeholder: 'e.g. COM7, /dev/ttyAMA0, rfc2217://192.168.1.20:4001', class: 'hidden', style: 'margin-top:4px'});
+  const btn = h('button', {type: 'button', title: 'Look for serial ports again (after plugging in an adapter)'}, 'Rescan');
+  const note = h('div', {class: 'help'});
+  function fill(want) {
+    const opts = portOptions();
+    sel.innerHTML = '';
+    if (!opts.length) sel.append(h('option', {value: ''}, 'No serial ports found'));
+    for (const [v, l] of opts) sel.append(h('option', {value: v}, l));
+    sel.append(h('option', {value: '__other'}, 'Type a port name…'));
+    if (want === '__other') sel.value = '__other';
+    else if (want && opts.some(o => String(o[0]) === String(want))) sel.value = String(want);
+    else sel.value = opts.length ? String(opts[0][0]) : '';
+    other.classList.toggle('hidden', sel.value !== '__other');
+    if (!opts.length) note.textContent = 'Plug in the USB adapter (install its driver if Windows asks), then press Rescan.';
+  }
+  sel.onchange = () => { other.classList.toggle('hidden', sel.value !== '__other'); if (sel.value === '__other') other.focus(); };
+  btn.onclick = async () => {
+    const before = new Set(S.ports.serial.map(p => p.port));
+    const keep = sel.value;
+    btn.disabled = true; btn.textContent = 'Scanning…'; note.textContent = '';
+    try {
+      await refreshPorts();
+      const added = S.ports.serial.map(p => p.port).filter(p => !before.has(p));
+      fill(added[0] || keep);
+      const n = S.ports.serial.length, at = new Date().toLocaleTimeString();
+      note.textContent = n ? `Scanned ${at}: ${n} serial port${n === 1 ? '' : 's'}` + (added.length ? `; new: ${added.join(', ')} (selected).` : '.')
+        : `Scanned ${at}: no serial ports found. Plug in the USB adapter (install its driver if Windows asks), then press Rescan.`;
+    } catch (e) { note.textContent = 'Scan failed: ' + e.message; }
+    finally { btn.disabled = false; btn.textContent = 'Rescan'; }
+  };
+  fill(selected);
+  return {el: h('div', {}, h('div', {style: 'display:flex;gap:6px'}, sel, btn), other, note), get: () => sel.value === '__other' ? other.value.trim() : sel.value};
+}
+function openForm(kinds, preset, onOpened) {
+  // kinds: allowed connection kinds; preset: {kind, port, baudrate, framing, bitrate}
+  preset = preset || {};
+  const allowed = kinds.filter(k => k !== 'sim');
+  if (kinds.includes('serial') || kinds.includes('sim')) allowed.push('sim');
+  let kind = preset.kind && allowed.includes(preset.kind) ? preset.kind : allowed[0];
+  const box = h('div', {class: 'open-form'});
+  const body = h('div');
+  const msg = h('div');
+  const kindSel = h('select', {}, allowed.map(k => h('option', {value: k}, {serial: 'Serial port (USB adapter, RS-232/485/TTL)', tcp: 'TCP (Ethernet)', udp: 'UDP (Ethernet)', can: 'CAN bus', sim: 'Simulator (practice without hardware)'}[k])));
+  kindSel.value = kind;
+  let getter = () => null;
+  function build() {
+    body.innerHTML = ''; msg.innerHTML = '';
+    if (kind === 'serial') {
+      const port = serialPortPicker(preset.serialPort);
+      const baud = selectWithOther(BAUDS.map(b => [b, String(b)]), preset.baudrate || 9600, 'baud rate');
+      const fr = FRAMINGS.some(f => f[0] === preset.framing) || !preset.framing ? FRAMINGS : [[preset.framing, preset.framing], ...FRAMINGS];
+      const framing = h('select', {}, fr.map(([v, l]) => h('option', {value: v}, l))); framing.value = preset.framing || '8N1';
+      const rts = h('input', {type: 'checkbox'});
+      body.append(
+        h('label', {}, 'Port'), port.el,
+        h('div', {class: 'row'}, h('div', {}, h('label', {}, 'Baud rate'), baud.el), h('div', {}, h('label', {}, 'Data bits, parity, stop bits'), framing)),
+        h('div', {class: 'help'}, 'Use what is set on the device. Unknown? Open at 9600 and run "Find the baud rate" or "Find an unknown Modbus device".'),
+        h('details', {}, h('summary', {class: 'help'}, 'Advanced'), h('label', {class: 'check'}, rts, h('span', {}, 'RS-485 direction by RTS', h('small', {}, 'Linux only, for adapters without automatic direction control.')))));
+      getter = () => {
+        if (!port.get()) throw new Error('Pick a serial port. None listed? Plug in the adapter and press Rescan.');
+        return ['open_serial', {port: port.get(), baudrate: +baud.get(), framing: framing.value, rs485_rts_control: rts.checked}];
+      };
+    } else if (kind === 'tcp' || kind === 'udp') {
+      const host = h('input', {placeholder: '192.168.1.10', value: preset.host || ''});
+      const port = selectWithOther((kind === 'tcp' ? TCP_PORTS : UDP_PORTS).map(([p, l]) => [p, `${p} · ${l}`]), preset.port || (kind === 'tcp' ? 502 : 161), 'port number');
+      const lport = h('input', {placeholder: '0 = any', value: preset.local_port || ''});
+      body.append(h('label', {}, 'Device IP address'), host, h('label', {}, 'Port'), port.el,
+        h('div', {class: 'help'}, 'This computer must be on the device\'s network (same subnet or routed). "What runs on this IP address?" finds the open ports.'),
+        kind === 'udp' ? h('details', {}, h('summary', {class: 'help'}, 'Advanced'), h('label', {}, 'Local port'), lport) : null);
+      getter = () => kind === 'tcp' ? ['open_tcp', {host: host.value.trim(), port: +port.get()}] : ['open_udp', {host: host.value.trim(), port: +port.get(), local_port: +(lport.value || 0)}];
+    } else if (kind === 'can') {
+      const presets = canPresets();
+      const ad = h('select', {}, presets.map((p, i) => h('option', {value: i}, p.label)));
+      const com = serialPortPicker(preset.serialPort);
+      const comRow = h('div', {class: 'hidden'}, h('label', {}, 'Serial port of the adapter'), com.el);
+      const ci = h('input', {placeholder: 'interface, e.g. pcan'}), cc = h('input', {placeholder: 'channel, e.g. PCAN_USBBUS1'});
+      const custom = h('div', {class: 'row hidden'}, h('div', {}, h('label', {}, 'Interface'), ci), h('div', {}, h('label', {}, 'Channel'), cc));
+      const hint = h('div', {class: 'help'});
+      const br = h('select', {}, BITRATES.map(([v, l]) => h('option', {value: v}, l))); br.value = String(preset.bitrate || 500000);
+      if (!BITRATES.some(b => b[0] === +br.value)) { br.prepend(h('option', {value: preset.bitrate}, preset.bitrate + ' bit/s')); br.value = String(preset.bitrate); }
+      ad.onchange = () => { const p = presets[+ad.value]; comRow.classList.toggle('hidden', p.iface !== 'slcan'); custom.classList.toggle('hidden', p.iface !== '__custom'); hint.textContent = p.hint || ''; };
+      ad.onchange();
+      body.append(h('label', {}, 'Adapter'), ad, comRow, custom, hint, h('label', {}, 'Bitrate'), br,
+        h('div', {class: 'help'}, 'A wrong bitrate shows no frames (or error frames). On a vehicle the ignition must be on. Turn the adapter\'s termination on only if it is at the end of the bus.'));
+      getter = () => {
+        const p = presets[+ad.value];
+        const iface = p.iface === '__custom' ? ci.value.trim() : p.iface;
+        if (p.iface === 'slcan' && !com.get()) throw new Error('Pick the adapter\'s serial port. None listed? Plug it in and press Rescan.');
+        const ch = p.iface === 'slcan' ? `${com.get()}@115200` : (p.iface === '__custom' ? cc.value.trim() : p.ch);
+        return ['open_can', {interface: iface, channel: ch, bitrate: +br.value}];
+      };
+    } else if (kind === 'sim') {
+      const dev = h('select', {}, h('option', {value: 'modbus'}, 'Modbus RTU device (answers only at 19200 8E1, unit 1)'), h('option', {value: 'scpi'}, 'SCPI instrument (*IDN?, MEAS:VOLT?)'), h('option', {value: 'echo'}, 'Echo (like a TX-RX jumper)'));
+      const baud = selectWithOther(BAUDS.map(b => [b, String(b)]), 9600, 'baud');
+      const framing = h('select', {}, FRAMINGS.map(([v, l]) => h('option', {value: v}, l)));
+      body.append(h('label', {}, 'Simulated device'), dev, h('div', {class: 'row'}, h('div', {}, h('label', {}, 'Baud rate'), baud.el), h('div', {}, h('label', {}, 'Framing'), framing)),
+        h('div', {class: 'help'}, 'The Modbus simulator starts at the wrong settings on purpose: run "Find an unknown Modbus device" to see the scan find it.'));
+      getter = () => ['open_sim', {device: dev.value, baudrate: +baud.get(), framing: framing.value}];
+    }
+  }
+  kindSel.onchange = () => { kind = kindSel.value; build(); };
+  const btn = h('button', {class: 'primary'}, 'Open connection');
+  btn.onclick = async () => {
+    msg.innerHTML = '';
+    btn.disabled = true;
+    try {
+      const [tool, args] = getter();
+      const r = await call(tool, args);
+      await loadConns();
+      selectConn(r.connection);
+      msg.append(h('div', {class: 'callout ok'}, `Opened ${r.connection}.`));
+      if (onOpened) onOpened(r.connection);
+    } catch (e) { msg.append(renderError(e)); } finally { btn.disabled = false; }
+  };
+  box.append(allowed.length > 1 ? h('div', {}, h('label', {}, 'Connection type'), kindSel) : null, body, h('div', {style: 'margin-top:10px'}, btn), msg);
+  build();
+  return box;
+}
+
+// ------------------------------------------------------------------ connection picker
+function connPicker(needs, openPreset) {
+  const kinds = kindsFor(needs);
+  const sel = h('select');
+  const formBox = h('div', {class: 'hidden'});
+  const wrap = h('div', {}, h('label', {}, 'Connection (' + needsText(needs) + ')'), sel, formBox);
+  let wanted = null;
+  formBox.append(openForm(kinds, openPreset, id => { wanted = id; refresh(); }));
+  function refresh() {
+    const list = S.conns.filter(c => kinds.includes(c.transport.kind));
+    const prev = wanted || sel.value;
+    const keepNew = !wanted && prev === '__new';
+    wanted = null;
+    sel.innerHTML = '';
+    for (const c of list) sel.append(h('option', {value: c.id}, connLabel(c)));
+    sel.append(h('option', {value: '__new'}, list.length ? 'Open another connection…' : 'No suitable connection open: open one below'));
+    const pick = keepNew ? '__new' : [prev, S.current].find(id => id && list.some(c => c.id === id));
+    sel.value = pick || (list[0] ? list[0].id : '__new');
+    formBox.classList.toggle('hidden', sel.value !== '__new');
+  }
+  sel.onchange = () => formBox.classList.toggle('hidden', sel.value !== '__new');
+  wrap.refresh = refresh;
+  wrap.value = () => (sel.value === '__new' ? null : sel.value);
+  S.pickers.add(wrap);
+  refresh();
+  return wrap;
+}
+function refreshPickers() {
+  for (const p of [...S.pickers]) { if (!p.isConnected) { S.pickers.delete(p); continue; } p.refresh(); }
+}
+
+// ------------------------------------------------------------------ fields
+function fieldInput(f, value) {
+  const v = value !== undefined ? value : f.default;
+  let input;
+  if (f.type === 'select') {
+    input = h('select', {}, f.options.map(([ov, ol]) => h('option', {value: JSON.stringify(ov)}, ol)));
+    if (v !== undefined) {
+      const key = JSON.stringify(v);
+      if (!f.options.some(o => JSON.stringify(o[0]) === key)) input.prepend(h('option', {value: key}, String(v)));
+      input.value = key;
+    }
+  } else if (f.type === 'bool') {
+    input = h('input', {type: 'checkbox'}); input.checked = !!v;
+  } else {
+    const shown = v === undefined || v === null ? '' : (Array.isArray(v) ? v.join(', ') : (f.type === 'json' && typeof v !== 'string' ? JSON.stringify(v) : String(v)));
+    input = h('input', {value: shown, placeholder: f.placeholder || ''});
+  }
+  input.dataset.name = f.name;
+  return input;
+}
+function parseInt0(s) { s = String(s).trim(); if (/^-?0x[0-9a-f]+$/i.test(s)) return parseInt(s, 16); const n = Number(s); if (s === '' || isNaN(n)) throw new Error(`"${s}" is not a number`); return n; }
+function fieldValue(f, input) {
+  if (f.type === 'select') return JSON.parse(input.value);
+  if (f.type === 'bool') return input.checked;
+  const s = input.value.trim();
+  if (s === '') { if (f.required) throw new Error(`${f.label} is required`); return undefined; }
+  if (f.type === 'int') return parseInt0(s);
+  if (f.type === 'float') { const n = Number(s); if (isNaN(n)) throw new Error(`${f.label}: "${s}" is not a number`); return n; }
+  if (f.type === 'ints') return s.replace(/^\[|\]$/g, '').split(/[\s,]+/).filter(Boolean).map(parseInt0);
+  if (f.type === 'texts') return s.split(',').map(x => x.trim()).filter(Boolean);
+  if (f.type === 'json') { try { return JSON.parse(s); } catch { return s; } }
+  return input.value;
+}
+
+// ------------------------------------------------------------------ recipe card
+function recipeCard(r, prefill, opts) {
+  prefill = prefill || {}; opts = opts || {};
+  const card = h('div', {class: 'card' + (opts.sub ? ' sub' : '')});
+  card.append(h('h3', {}, r.title, r.danger ? h('span', {class: 'badge danger'}, 'changes the device') : null));
+  if (r.explain) card.append(h('p', {class: 'dim'}, r.explain));
+  if (r.danger) card.append(h('div', {class: 'callout warn'}, r.danger));
+  const picker = r.needs && r.needs !== 'none' ? connPicker(r.needs, r.open) : null;
+  if (picker) card.append(picker);
+  const inputs = [];
+  for (const f of r.ask || []) {
+    const inp = fieldInput(f, prefill[f.name]);
+    inputs.push([f, inp]);
+    card.append(f.type === 'bool' ? h('label', {class: 'check'}, inp, h('span', {}, f.label, f.help ? h('small', {}, f.help) : null))
+      : h('div', {}, h('label', {}, f.label, f.required ? ' *' : ''), inp, f.help ? h('div', {class: 'help'}, f.help) : null));
+  }
+  const fixed = Object.fromEntries(Object.entries(prefill).filter(([k]) => !(r.ask || []).some(f => f.name === k)));
+  const btn = h('button', {class: 'primary'}, 'Run');
+  const status = h('span', {class: 'help', style: 'margin-left:10px'});
+  const out = h('div');
+  btn.onclick = async () => {
+    out.innerHTML = '';
+    let values;
+    try {
+      values = {...fixed};
+      for (const [f, inp] of inputs) { const v = fieldValue(f, inp); if (v !== undefined) values[f.name] = v; }
+    } catch (e) { out.append(renderError(e)); return; }
+    const connId = picker ? picker.value() : null;
+    if (picker && !connId) { out.append(renderError(new Error('Open a connection first (form above), or pick one.'))); return; }
+    if (r.danger && !confirm(r.danger + '\n\nRun "' + r.title + '"?')) return;
+    btn.disabled = true;
+    const stop = elapsedTimer(status);
+    const t0 = Date.now();
+    try {
+      const results = await runSteps(r, values, connId);
+      status.textContent = `Done in ${((Date.now() - t0) / 1000).toFixed(1)} s`;
+      if (results.length === 1) out.append(renderResult(results[0][1]));
+      else results.forEach(([tool, res], i) => out.append(h('details', {open: i === results.length - 1}, h('summary', {class: 'dim'}, `Step ${i + 1}: ${tool}`), renderResult(res))));
+    } catch (e) {
+      status.textContent = 'Failed';
+      out.append(renderError(e));
+    } finally { stop(); btn.disabled = false; loadConns(); }
+  };
+  const how = h('details', {style: 'margin-top:8px'}, h('summary', {class: 'help'}, 'What this runs'), h('div', {class: 'help mono'}, (r.steps || []).map(s => h('div', {}, s.tool + (s.args && Object.keys(s.args).length ? ' ' + JSON.stringify(s.args) : '')))));
+  card.append(h('div', {style: 'margin-top:12px'}, btn, status), how, out);
+  return card;
+}
+async function runSteps(r, values, connId) {
+  const results = [];
+  let prev = null;
+  for (const step of r.steps) {
+    const meta = S.tools.tools[step.tool];
+    const names = meta.params.map(p => p.name);
+    const args = {...(step.args || {})};
+    for (const [k, v] of Object.entries(values)) if (names.includes(k)) args[k] = v;
+    if (names.includes('connection')) args.connection = connId;
+    for (const [k, key] of Object.entries(step.bind || {})) args[k] = prev ? prev[key] : undefined;
+    if (r.confirm_arg && names.includes(r.confirm_arg)) args[r.confirm_arg] = true;
+    prev = await call(step.tool, args);
+    results.push([step.tool, prev]);
+  }
+  return results;
+}
+function allRecipes() { return S.recipes.categories.flatMap(c => c.recipes); }
+function recipeById(id) { return allRecipes().find(r => r.id === id); }
+
+// ------------------------------------------------------------------ advanced tool card
+function typeToField(p) {
+  const t = p.type;
+  const f = {name: p.name, label: p.name, help: p.help, required: p.required};
+  if (/^bool/.test(t)) {
+    f.type = 'select';
+    f.options = [[null, 'default' + (p.default !== null && p.default !== undefined ? ` (${p.default})` : '')], [true, 'true'], [false, 'false']];
+    f.default = null;
+    return f;
+  }
+  f.type = /list\[int\]/.test(t) ? 'ints' : /list\[str\]/.test(t) ? 'texts' : /^(list|dict|Any)/.test(t) ? 'json' : /^int/.test(t) ? 'int' : /^float/.test(t) ? 'float' : 'text';
+  f.default = p.default === null ? undefined : p.default;
+  return f;
+}
+const FAMILY_NEEDS = {can: 'can', canopen: 'can', devicenet: 'can', isotp: 'can', n2k: 'can', obd: 'can', uds: 'can', j1939: 'can', cip: 'tcp', enip: 'tcp', logix: 'tcp', drive: 'tcp', s7: 'tcp', ads: 'tcp', mc: 'net', fins: 'net', iec104: 'tcp', snmp: 'udp', bacnet: 'udp', telnet: 'tcp', modbus: 'stream', scpi: 'stream', gpib: 'stream', dnp3: 'any'};
+function toolNeeds(name, related) {
+  const fam = S.tools.tools[name].family;
+  if (FAMILY_NEEDS[fam]) return FAMILY_NEEDS[fam];
+  const n = [...new Set(related.map(r => r.needs))];
+  return n.length === 1 ? n[0] : 'any';
+}
+function toolCard(name) {
+  const t = S.tools.tools[name];
+  const card = h('div', {class: 'card'});
+  card.append(h('h3', {class: 'mono'}, name), h('p', {}, t.summary));
+  card.append(h('details', {}, h('summary', {class: 'help'}, 'Full description'), h('pre', {class: 'out'}, t.doc)));
+  const related = allRecipes().filter(r => (r.steps || []).some(s => s.tool === name));
+  if (related.length) card.append(h('div', {class: 'callout'}, 'Ready-made: ', related.map((r, i) => [i ? ', ' : '', h('a', {onclick: () => go('commands/' + r.id)}, r.title)])));
+  const hasConn = t.params.some(p => p.name === 'connection');
+  const picker = hasConn ? connPicker(toolNeeds(name, related), related[0] && related[0].open) : null;
+  if (picker) card.append(picker);
+  const inputs = [];
+  for (const p of t.params) {
+    if (p.name === 'connection') continue;
+    const f = typeToField(p);
+    const inp = fieldInput(f);
+    inputs.push([f, inp, p]);
+    card.append(h('div', {}, h('label', {}, p.name, p.required ? ' *' : '', h('span', {class: 'dim'}, '  ' + p.type)), inp, p.help ? h('div', {class: 'help'}, p.help) : null));
+  }
+  const btn = h('button', {class: 'primary'}, 'Run');
+  const status = h('span', {class: 'help', style: 'margin-left:10px'});
+  const out = h('div');
+  btn.onclick = async () => {
+    out.innerHTML = '';
+    const args = {};
+    try {
+      for (const [f, inp] of inputs) { const v = fieldValue(f, inp); if (v !== undefined && v !== null) args[f.name] = v; }
+      if (hasConn) { const c = picker.value(); if (!c) throw new Error('Open a connection first (form above).'); args.connection = c; }
+    } catch (e) { out.append(renderError(e)); return; }
+    btn.disabled = true; const stop = elapsedTimer(status);
+    try { out.append(renderResult(await call(name, args))); status.textContent = 'Done'; }
+    catch (e) { out.append(renderError(e)); status.textContent = 'Failed'; }
+    finally { stop(); btn.disabled = false; loadConns(); }
+  };
+  card.append(h('div', {style: 'margin-top:12px'}, btn, status), out);
+  return card;
+}
+
+// ------------------------------------------------------------------ Commands tab
+// every query word must start a word in the text (so "fault" does not match "default"); a few synonyms
+const SEARCH_SYNONYMS = {fault: ['trouble', 'dtc', 'error', 'dm1'], faults: ['trouble', 'dtc', 'error'], error: ['fault', 'trouble'], vfd: ['drive', 'inverter'], inverter: ['drive'], plc: ['controller', 'cpu'], cable: ['loopback', 'adapter'], truck: ['j1939', 'engine'], car: ['obd', 'vehicle'], boat: ['nmea'], ab: ['allen', 'rockwell'], siemens: ['s7', 'uss', 'ppi']};
+function escRe(w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function textMatches(hay, q) {
+  if (!q) return true;
+  hay = hay.toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(w => [w, ...(SEARCH_SYNONYMS[w] || [])].some(x => new RegExp('(^|[^a-z0-9])' + escRe(x)).test(hay)));
+}
+function cmdMatches(r, q) { return textMatches(r.title + ' ' + r.explain + ' ' + (r.steps || []).map(s => s.tool.replace(/_/g, ' ')).join(' ') + ' ' + (r.protocols || []).join(' '), q); }
+function renderCmdList() {
+  const q = $('cmdq').value.trim().toLowerCase();
+  const list = $('cmdList'); list.innerHTML = '';
+  const sel = (location.hash.split('/')[1] || '');
+  for (const cat of S.recipes.categories) {
+    const items = cat.recipes.filter(r => cmdMatches(r, q));
+    if (!items.length) continue;
+    list.append(h('details', {class: 'cat', open: true}, h('summary', {}, cat.title),
+      items.map(r => h('div', {class: 'item' + (sel === r.id ? ' on' : ''), onclick: () => go('commands/' + r.id)}, r.title))));
+  }
+  const adv = h('details', {class: 'cat', open: !!q}, h('summary', {}, 'Every tool (advanced)'));
+  for (const area of S.tools.areas) {
+    const fams = area.families.map(f => [f, Object.entries(S.tools.tools).filter(([n, t]) => t.family === f.family && textMatches(n.replace(/_/g, ' ') + ' ' + t.summary, q))]).filter(([, ts]) => ts.length);
+    if (!fams.length) continue;
+    const box = h('details', {open: !!q, style: 'margin-left:6px'}, h('summary', {class: 'dim'}, area.about));
+    for (const [f, ts] of fams) {
+      box.append(h('div', {class: 'fam'}, f.about));
+      for (const [n, t] of ts.sort()) box.append(h('div', {class: 'item mono' + (sel === 'tool:' + n ? ' on' : ''), title: t.summary, onclick: () => go('commands/tool:' + n)}, n));
+    }
+    adv.append(box);
+  }
+  list.append(adv);
+}
+function showCommand(id) {
+  const page = $('cmdPage');
+  if (!id) return;
+  page.innerHTML = '';
+  if (id.startsWith('tool:')) { const n = id.slice(5); if (S.tools.tools[n]) page.append(toolCard(n)); }
+  else { const r = recipeById(id); if (r) page.append(recipeCard(r)); else page.append(h('p', {}, 'No such command.')); }
+  renderCmdList();
+}
+
+// ------------------------------------------------------------------ Devices tab
+async function searchLib() {
+  const r = await call('library_search', {query: $('libq').value, kind: S.libKind || null});
+  const box = $('libres'); box.innerHTML = '';
+  for (const e of r.results) {
+    box.append(h('div', {class: S.libSel === e.id ? 'on' : '', onclick: () => go('devices/' + e.id)},
+      h('b', {}, e.name), e.kind !== 'device' ? h('span', {class: 'badge'}, e.kind) : null, e.verified ? null : h('span', {class: 'badge warn'}, 'unverified'),
+      h('small', {}, e.summary || '')));
+  }
+  if (!r.results.length) box.append(h('p', {class: 'dim'}, 'Nothing found. Try a vendor, a model, or a protocol name.'));
+}
+const SERIAL_IFACES = ['rs485', 'rs232', 'rs422', 'ttl', 'optical', 'mbus', 'hart'];
+const UDP_PROTOS = ['snmp', 'bacnet-ip', 'fins', 'knxnet-ip'];
+function ifaceKind(plan) {
+  if (SERIAL_IFACES.includes(plan.interface)) return 'serial';
+  if (plan.interface === 'ethernet') return UDP_PROTOS.includes(plan.protocol) ? 'udp' : 'tcp';
+  if (plan.interface === 'can' || plan.interface === 'obd2') return 'can';
+  return null;
+}
+function kvTable(obj, skip) {
+  const rows = Object.entries(obj || {}).filter(([k]) => !(skip || []).includes(k));
+  return rows.length ? h('table', {class: 'kv prose'}, rows.map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', {}, renderValue(v))))) : null;
+}
+function bullets(items) { return items && items.length ? h('ul', {}, [].concat(items).map(x => h('li', {}, typeof x === 'string' ? x : JSON.stringify(x)))) : null; }
+function commandList(cmds, preset) {
+  const box = h('div');
+  for (const c of cmds) {
+    // a register-map command opens the matching general form (e.g. Read Modbus registers) prefilled, so unit and address stay editable
+    const base = c.recipe ? recipeById(c.recipe) : allRecipes().find(x => x.steps.length === 1 && x.steps[0].tool === c.tool && x.needs === c.needs && Object.entries(x.steps[0].args || {}).every(([k, v]) => (c.arguments || {})[k] === v));
+    const r = base ? (c.recipe ? base : {...base, title: c.title, explain: 'From the register map in this library entry. ' + base.explain})
+      : {id: 'cmd', title: c.title, needs: c.needs, open: preset, explain: '', steps: [{tool: c.tool, args: c.arguments}], ask: [], danger: c.danger};
+    const row = h('div', {class: 'cmdrow'}, h('span', {}, c.title, c.danger ? h('span', {class: 'badge danger'}, 'changes the device') : null, c.fill_in ? h('span', {class: 'badge'}, 'asks for ' + c.fill_in.join(', ')) : null), h('span', {class: 'dim'}, '▸'));
+    const slot = h('div');
+    row.onclick = () => {
+      if (slot.firstChild) { slot.innerHTML = ''; row.classList.remove('open'); return; }
+      const rr = base ? {...r, open: {...(r.open || {}), ...preset}} : r;
+      slot.append(recipeCard(rr, base ? c.arguments : {}, {sub: true}));
+      row.classList.add('open');
+    };
+    box.append(row, slot);
+  }
+  return box;
+}
+function presetFromPlan(plan) {
+  const ls = plan.line_settings || {};
+  const k = ifaceKind(plan);
+  const p = {kind: k};
+  if (k === 'serial') { if (ls.baudrate) p.baudrate = ls.baudrate; if (ls.framing) p.framing = ls.framing; }
+  if (k === 'tcp' || k === 'udp') { if (typeof ls.port === 'number') p.port = ls.port; }
+  if (k === 'can') { if (ls.bitrate) p.bitrate = ls.bitrate; }
+  return p;
+}
+function renderPlan(plan, hook) {
+  const box = h('div');
+  const k = ifaceKind(plan);
+  const preset = presetFromPlan(plan);
+  // 1 hardware
+  const hw = h('div', {class: 'card'}, h('h3', {}, '1. What you need'));
+  hw.append(kvTable({'Port on the device': plan.device_port, 'Connector': plan.connector}));
+  if (plan.suggested_adapters) {
+    if (!plan.suggested_adapters.length) hw.append(h('p', {class: 'dim'}, 'No adapter for this interface in the library.'));
+    for (const a of plan.suggested_adapters) hw.append(h('div', {class: 'cmdrow', onclick: () => go('devices/' + a.id)}, h('span', {}, h('b', {}, a.name), h('small', {class: 'dim', style: 'display:block'}, a.why || ''), a.driver ? h('small', {class: 'dim', style: 'display:block'}, 'Driver: ' + a.driver) : null), h('span', {class: 'dim'}, '▸')));
+  }
+  if (plan.adapter) hw.append(h('p', {}, h('b', {}, plan.adapter.name), ': ', plan.adapter.notes));
+  box.append(hw);
+  // 2 wiring
+  if (plan.pinout || plan.wiring || plan.termination) {
+    const w = h('div', {class: 'card'}, h('h3', {}, '2. Wire it'));
+    if (plan.pinout) { w.append(kvTable(plan.pinout, ['note'])); if (plan.pinout.note) w.append(h('div', {class: 'callout'}, plan.pinout.note)); }
+    w.append(bullets(plan.wiring));
+    if (plan.termination) w.append(h('p', {}, h('b', {}, 'Termination: '), plan.termination));
+    box.append(w);
+  }
+  // 3 device settings
+  if (plan.device_settings || plan.line_settings) {
+    const d = h('div', {class: 'card'}, h('h3', {}, '3. Set up the device'));
+    if (plan.device_settings) d.append(h('p', {class: 'dim'}, 'Parameters to check or set on the device (keypad, software or DIP switches):'), kvTable(plan.device_settings));
+    if (plan.line_settings) d.append(h('p', {class: 'dim'}, 'Factory default communication settings:'), kvTable(plan.line_settings));
+    box.append(d);
+  }
+  // 4 connect
+  const c = h('div', {class: 'card'}, h('h3', {}, '4. Connect'));
+  if (k) c.append(h('p', {class: 'dim'}, 'Filled in with the defaults above; change them if the device is set differently.'), openForm([k], preset, () => {}));
+  else c.append(h('p', {class: 'dim'}, `A ${plan.interface} link needs its own interface hardware; see the notes.`));
+  box.append(c);
+  // 5 commands
+  if (plan.commands && plan.commands.length) {
+    const reg = plan.commands.filter(x => x.from === 'register map'), rest = plan.commands.filter(x => x.from !== 'register map');
+    const cm = h('div', {class: 'card'}, h('h3', {}, '5. Try it'));
+    if (reg.length) { cm.append(h('p', {class: 'dim'}, 'Values from the device\'s register map:')); if (hook.register_notes) cm.append(h('div', {class: 'callout'}, hook.register_notes)); cm.append(commandList(reg, preset)); }
+    if (rest.length) cm.append(h('p', {class: 'dim'}, `Commands for this protocol (${plan.protocol}):`), commandList(rest, preset));
+    box.append(cm);
+  }
+  if (plan.notes) box.append(h('div', {class: 'card'}, h('h3', {}, 'Notes'), bullets(plan.notes)));
+  return box;
+}
+async function showDevice(id) {
+  const page = $('libPage');
+  S.libSel = id;
+  page.innerHTML = '';
+  page.append(h('p', {class: 'dim'}, h('span', {class: 'spin'}), 'Loading…'));
+  let entry, kind;
+  try { ({kind, entry} = await call('library_get', {entry_id: id})); } catch (e) { page.innerHTML = ''; page.append(renderError(e)); return; }
+  page.innerHTML = '';
+  const title = entry.name || `${entry.vendor || ''} ${entry.model || ''}`;
+  page.append(h('h3', {style: 'font-size:18px'}, title, h('span', {class: 'badge'}, kind), entry.verified ? h('span', {class: 'badge ok'}, 'verified') : h('span', {class: 'badge warn'}, 'unverified')));
+  if (entry.summary) page.append(h('p', {}, entry.summary));
+  if (!entry.verified) page.append(h('div', {class: 'callout warn'}, 'Not confirmed on real hardware. Check pin numbers, register addresses and parameter numbers in the device manual before wiring or writing.'));
+  if (kind === 'device') {
+    let hook;
+    try { hook = await call('hookup_guide', {device: id, host: $('libHost').value}); } catch (e) { page.append(renderError(e)); return; }
+    const plans = hook.plans || [];
+    const area = h('div');
+    if (plans.length > 1) {
+      const tabs = h('div', {class: 'tabsline'});
+      plans.forEach((p, i) => tabs.append(h('button', {class: i === 0 ? 'on' : '', onclick: ev => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ev.target)); area.innerHTML = ''; area.append(renderPlan(p, hook)); }}, `${p.interface.toUpperCase()} · ${p.protocol}`)));
+      page.append(h('p', {class: 'dim'}, 'This device can be reached several ways. Pick one:'), tabs);
+    }
+    if (plans[0]) area.append(renderPlan(plans[0], hook));
+    page.append(area);
+    if (hook.first_steps && hook.first_steps.length) page.append(h('div', {class: 'card'}, h('h3', {}, 'First steps (from the library entry)'), h('ol', {}, hook.first_steps.map(s => h('li', {}, s)))));
+    if (hook.troubleshooting && hook.troubleshooting.length) page.append(h('div', {class: 'card'}, h('h3', {}, 'When it does not work'), bullets(hook.troubleshooting)));
+    if (hook.references && hook.references.length) page.append(h('div', {class: 'card'}, h('h3', {}, 'References'), bullets(hook.references)));
+  } else if (kind === 'adapter') {
+    const c = h('div', {class: 'card'});
+    c.append(kvTable({'Connects to': (entry.provides || []).join(', '), 'Works on': (entry.hosts || []).map(x => x === 'pc' ? 'PC' : 'Raspberry Pi').join(', '), 'Chip': entry.chip, 'USB ids': (entry.usb_ids || []).join(', ') || null, 'Status': entry.status}));
+    if (entry.drivers) c.append(h('h3', {style: 'margin-top:12px'}, 'Drivers'), kvTable(entry.drivers));
+    page.append(c);
+    if (entry.wiring) page.append(h('div', {class: 'card'}, h('h3', {}, 'Wiring'), bullets(entry.wiring)));
+    if (entry.notes) page.append(h('div', {class: 'card'}, h('h3', {}, 'Notes'), bullets(entry.notes)));
+    const used = (entry.provides || []).includes('can') ? 'can' : 'serial';
+    page.append(h('div', {class: 'card'}, h('h3', {}, 'Open it'), openForm([used], {kind: used}, () => {})));
+  } else {
+    const c = h('div', {class: 'card'});
+    c.append(kvTable({'Physical layer': (entry.physical || []).join(', '), 'Status here': entry.status}));
+    if (entry.defaults) c.append(h('h3', {style: 'margin-top:12px'}, 'Usual settings'), kvTable(entry.defaults));
+    page.append(c);
+    const recs = allRecipes().filter(r => (r.protocols || []).includes(id));
+    if (recs.length) page.append(h('div', {class: 'card'}, h('h3', {}, 'Ready-made commands'), commandList(recs.map(r => ({title: r.title, recipe: r.id, danger: r.danger, arguments: {}})), {})));
+    if (entry.tools && entry.tools.length) page.append(h('div', {class: 'card'}, h('h3', {}, 'Tools (advanced)'), h('div', {class: 'chips'}, entry.tools.filter(t => S.tools.tools[t]).map(t => h('button', {class: 'small mono', onclick: () => go('commands/tool:' + t)}, t)))));
+    if (entry.notes) page.append(h('div', {class: 'card'}, h('h3', {}, 'Notes'), bullets(entry.notes)));
+    if (entry.troubleshooting) page.append(h('div', {class: 'card'}, h('h3', {}, 'When it does not work'), bullets(entry.troubleshooting)));
+    const shown = ['id', 'name', 'summary', 'physical', 'status', 'defaults', 'tools', 'notes', 'troubleshooting', 'verified', 'aliases', 'references'];
+    const extra = Object.fromEntries(Object.entries(entry).filter(([k2]) => !shown.includes(k2)));
+    if (Object.keys(extra).length) page.append(h('div', {class: 'card'}, h('h3', {}, 'Details'), kvTable(extra)));
+    if (entry.references) page.append(h('div', {class: 'card'}, h('h3', {}, 'References'), bullets(entry.references)));
+  }
+  searchLib();
+}
+
+// ------------------------------------------------------------------ Terminal tab
+async function refreshPorts() {
+  S.ports = await call('list_ports');
+  renderPortList();
+}
+function renderPortList() {
+  const box = $('ports'); box.innerHTML = '';
+  for (const p of S.ports.serial) {
+    const ad = p.possible_adapters ? p.possible_adapters.map(a => a.name).join(' / ') : (p.adapter ? p.adapter.name : '');
+    box.append(h('div', {onclick: () => { renderTermOpen({kind: 'serial', serialPort: p.port}); }}, h('b', {}, p.port), h('small', {}, (p.description || '') + (p.usb_id ? ' · ' + p.usb_id : '')), ad ? h('small', {}, ad) : null));
+  }
+  for (const c of S.ports.can || []) box.append(h('div', {onclick: () => renderTermOpen({kind: 'can'})}, h('b', {}, c.label || c.channel), h('small', {}, `${c.interface} ${c.channel}${c.state ? ' · ' + c.state : ''}`)));
+  if (!S.ports.serial.length && !(S.ports.can || []).length) box.append(h('small', {class: 'dim'}, 'No ports found. Plug in an adapter and press Rescan, or open the simulator to practise.'));
+  $('status').textContent = 'connected · ' + S.ports.platform;
+}
+async function loadPorts() {
+  try { await refreshPorts(); }
+  catch (e) { $('status').textContent = /token/.test(e.message) ? 'token required: open with ?token=…' : 'error: ' + e.message; }
+}
+function renderTermOpen(preset) {
+  const box = $('termOpen'); box.innerHTML = '';
+  box.append(openForm(['serial', 'tcp', 'udp', 'can'], preset || {}, () => {}));
+}
+async function loadConns() {
+  try { S.conns = (await call('list_connections')).connections; } catch { return; }
+  const box = $('conns'); box.innerHTML = '';
+  for (const c of S.conns) {
+    box.append(h('div', {class: c.id === S.current ? 'on' : '', onclick: () => selectConn(c.id)}, h('b', {}, c.id), ' ', connDesc(c),
+      h('small', {}, `rx ${c.stats.rx_bytes} B · tx ${c.stats.tx_bytes} B${c.echo ? ' · echo' : ''}${c.last_error ? ' · ' + c.last_error : ''}`)));
+  }
+  if (!S.conns.length) box.append(h('small', {class: 'dim'}, 'None open.'));
+  if (S.current && !S.conns.some(c => c.id === S.current)) { S.current = null; $('connTitle').textContent = 'no connection'; renderTermCmds(); }
+  if (!S.current && S.conns.length) selectConn(S.conns[0].id);
+  const cur = S.conns.find(c => c.id === S.current);
+  if (cur) $('connTitle').textContent = connLabel(cur);
+  refreshPickers();
+}
+function selectConn(id) {
+  const changed = S.current !== id;
+  S.current = id;
+  const c = S.conns.find(x => x.id === id);
+  if (changed) { S.lastSeq = 0; $('log').innerHTML = ''; }
+  S.framed = !!(c && c.framed && c.transport.kind === 'can');
+  $('canId').classList.toggle('hidden', !S.framed);
+  $('connTitle').textContent = c ? connLabel(c) : id;
+  document.querySelectorAll('#conns > div').forEach(d => d.classList.toggle('on', d.querySelector('b') && d.querySelector('b').textContent === id));
+  if (changed) renderTermCmds();
+}
+function renderTermCmds() {
+  const box = $('termCmds'); box.innerHTML = '';
+  const c = S.conns.find(x => x.id === S.current);
+  if (!c || !S.recipes) { box.append(h('p', {class: 'dim'}, 'Open or select a connection to see the commands that work on it.')); return; }
+  const kind = c.transport.kind;
+  const recs = allRecipes().filter(r => r.quick && kindsFor(r.needs).includes(kind));
+  box.append(h('p', {class: 'help'}, `Ready-made commands for ${KIND_NAMES[kind] || kind} connections:`));
+  box.append(commandList(recs.map(r => ({title: r.title, recipe: r.id, danger: r.danger, arguments: {}})), {}));
+  box.append(h('p', {}, h('a', {onclick: () => { $('cmdq').value = ''; S.cmdKind = kind; go('commands'); }}, `All commands that work on ${KIND_NAMES[kind] || kind} connections →`)));
+}
+function fmtTime(t) { const d = new Date(t * 1000); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'); }
+async function poll() {
+  if (!S.current || $('view-terminal').classList.contains('hidden')) return;
+  try {
+    const r = await call('traffic_log', {connection: S.current, since_seq: S.lastSeq, limit: 500});
+    const v = $('viewFmt').value, showTx = $('showTx').checked;
+    const log = $('log');
+    const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+    for (const e of r.events) {
+      S.lastSeq = e.seq;
+      if (e.dir === 'tx' && !showTx) continue;
+      let text = '';
+      if (e.dir === 'rx' || e.dir === 'tx') {
+        const binary = (e.ascii.match(/\\x[0-9a-f]{2}/g) || []).length * 4 > e.ascii.length / 2;
+        const vv = v === 'auto' ? (binary ? 'hex' : 'ascii') : v;
+        text = vv === 'hex' ? e.hex : vv === 'ascii' ? e.ascii : (e.ascii + '\n' + e.hex);
+        if (e.meta && e.meta.can_id !== undefined) text = 'id 0x' + e.meta.can_id.toString(16).toUpperCase() + '  ' + e.hex;
+      } else text = (e.meta && e.meta.text) || '';
+      log.append(h('div', {class: 'ev ' + e.dir}, h('span', {class: 't'}, fmtTime(e.t)), h('span', {}, e.dir === 'rx' ? '◀' : e.dir === 'tx' ? '▶' : e.dir === 'error' ? '!' : '·'), h('span', {class: 'd'}, text)));
+    }
+    if (atBottom) log.scrollTop = log.scrollHeight;
+  } catch { /* closed */ }
+}
+async function doSend() {
+  if (!S.current) return alert('Open a connection first.');
+  const fmt = $('sendFmt').value; const data = $('sendData').value;
+  try {
+    if (S.framed) await call('can_send', {connection: S.current, can_id: parseInt($('canId').value.replace(/^0x/i, ''), 16), data});
+    else await call('send', {connection: S.current, data: fmt === 'ascii' ? data + $('eol').value.replace(/\r/g, '\\r').replace(/\n/g, '\\n') : data, format: fmt});
+    $('sendData').select();
+  } catch (e) { alert(e.message); }
+}
+$('sendBtn').onclick = doSend;
+$('sendData').onkeydown = e => { if (e.key === 'Enter') doSend(); };
+$('closeConn').onclick = async () => { if (S.current) { try { await call('close_connection', {connection: S.current}); } catch {} S.current = null; $('log').innerHTML = ''; loadConns(); } };
+$('clearView').onclick = () => { $('log').innerHTML = ''; };
+$('refreshPorts').onclick = async () => { await loadPorts(); renderTermOpen(); };
+$('termLibGo').onclick = () => { $('libq').value = $('termLibQ').value; go('devices'); searchLib(); };
+$('termLibQ').onkeydown = e => { if (e.key === 'Enter') $('termLibGo').onclick(); };
+
+// ------------------------------------------------------------------ Settings tab
 async function appApi(method, body) {
-  const r = await fetch('api/app/settings', {method, headers:{'Content-Type':'application/json', ...(TOKEN ? {Authorization:'Bearer ' + TOKEN} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const r = await fetch('api/app/settings', {method, headers: {'Content-Type': 'application/json', ...AUTH}, body: body ? JSON.stringify(body) : undefined});
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
 function copyBlock(title, text) {
-  return `<label>${esc(title)}</label><div class="copy"><pre class="out">${esc(text)}</pre><button data-copy="${esc(text).replace(/"/g, '&quot;')}">Copy</button></div>`;
+  const b = h('button', {}, 'Copy');
+  b.onclick = async () => { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); };
+  return h('div', {}, h('label', {}, title), h('div', {class: 'copy'}, h('pre', {class: 'out'}, text), b));
 }
 async function loadSettings() {
   try {
@@ -193,214 +944,88 @@ async function loadSettings() {
     $('setAuto').checked = s.start_with_windows; $('setBrowser').checked = s.open_browser_on_start;
     $('autostartRow').classList.toggle('hidden', !info.autostart_supported);
     if (!navigator.platform.startsWith('Win')) $('autostartLabel').firstChild.textContent = 'Start at login';
-    const ts = s.toolsets || [];
-    const mode = ts.length === 0 ? 'catalog' : (ts.includes('all') ? 'all' : 'some');
-    document.querySelectorAll('input[name=ts]').forEach(r => r.checked = r.value === mode);
-    $('tsGroups').innerHTML = info.toolsets_available.map(g => `<label class="check"><input type="checkbox" class="tsg" value="${g}" ${ts.includes(g) ? 'checked' : ''}><span>${g}</span></label>`).join('');
-    let html = `<p>MCP endpoint${info.mcp_endpoints.length > 1 ? 's' : ''}: ${info.mcp_endpoints.map(esc).join(', ')}</p>`;
-    if (info.error) html += `<p class="warn">${esc(info.error)}</p>`;
-    html += copyBlock('Claude Code on this computer', info.clients.claude_code_local);
-    if (info.clients.claude_code_other_pc) html += copyBlock('Claude Code on another computer', info.clients.claude_code_other_pc);
-    html += copyBlock('Claude Desktop (claude_desktop_config.json, needs Node.js)', info.clients.claude_desktop);
-    if (info.clients.claude_desktop_stdio) html += copyBlock('Claude Desktop without Node.js (starts its own copy over stdio; do not open the same port from both)', info.clients.claude_desktop_stdio);
-    html += '<p style="color:var(--dim);font-size:12px">Any other MCP client: streamable HTTP at the endpoint above' + (s.allow_network ? ', header Authorization: Bearer &lt;token&gt;.' : '.') + '</p>';
-    $('clientInfo').innerHTML = html;
-    $('clientInfo').querySelectorAll('button[data-copy]').forEach(b => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); });
+    const ai = info.ai_listing, box = $('aiListing'); box.innerHTML = '';
+    if (ai) {
+      box.append(h('p', {}, `The AI is shown ${ai.tools} entry tools (${(ai.bytes / 1024).toFixed(1)} KB of definitions). It reaches the other ${ai.all_tools - ai.tools} tools through a table of contents:`),
+        h('ul', {}, h('li', {}, h('span', {class: 'mono'}, 'find_tools("read engine fault codes")'), ' returns the few tools that match, one line each.'),
+          h('li', {}, h('span', {class: 'mono'}, 'tool_index()'), ' lists 13 areas; ', h('span', {class: 'mono'}, 'tool_index("vehicles")'), ' lists that area\'s tools, one line each.'),
+          h('li', {}, h('span', {class: 'mono'}, 'describe_tools([names])'), ' loads the parameters of only those tools; ', h('span', {class: 'mono'}, 'run_tool'), ' calls one.')),
+        h('p', {class: 'help'}, 'A tool\'s full definition enters the AI\'s context only when the AI needs that tool. hookup_guide also hands the AI ready-made commands for the device being worked on.'));
+    }
+    const clients = $('clientInfo'); clients.innerHTML = '';
+    clients.append(h('p', {}, `MCP endpoint${info.mcp_endpoints.length > 1 ? 's' : ''}: ${info.mcp_endpoints.join(', ')}`));
+    if (info.error) clients.append(h('div', {class: 'callout warn'}, info.error));
+    clients.append(copyBlock('Claude Code on this computer', info.clients.claude_code_local));
+    if (info.clients.claude_code_other_pc) clients.append(copyBlock('Claude Code on another computer', info.clients.claude_code_other_pc));
+    clients.append(copyBlock('Claude Desktop (claude_desktop_config.json, needs Node.js)', info.clients.claude_desktop));
+    if (info.clients.claude_desktop_stdio) clients.append(copyBlock('Claude Desktop without Node.js (starts its own copy over stdio; do not open the same port from both)', info.clients.claude_desktop_stdio));
+    clients.append(h('p', {class: 'help'}, 'Any other MCP client: streamable HTTP at the endpoint above' + (s.allow_network ? ', header Authorization: Bearer <token>.' : '.')));
   } catch (e) { $('setMsg').textContent = e.message; }
 }
 $('setNet').onchange = () => $('tokenRow').classList.toggle('hidden', !$('setNet').checked);
 async function saveSettings(extra = {}) {
-  const mode = document.querySelector('input[name=ts]:checked')?.value || 'catalog';
-  const groups = [...document.querySelectorAll('.tsg:checked')].map(c => c.value);
-  const body = {port: +$('setPort').value, allow_network: $('setNet').checked, start_with_windows: $('setAuto').checked, open_browser_on_start: $('setBrowser').checked,
-                toolsets: mode === 'catalog' ? [] : (mode === 'all' ? ['all'] : groups), ...extra};
+  const body = {port: +$('setPort').value, allow_network: $('setNet').checked, start_with_windows: $('setAuto').checked, open_browser_on_start: $('setBrowser').checked, ...extra};
   try {
     const r = await appApi('POST', body);
     if (r.restarting) {
       $('setMsg').textContent = 'Saved. Restarting the server…';
       const u = new URL(r.reload_url); const tok = u.searchParams.get('token');
       if (tok) localStorage.setItem('wirepilot_token', tok); else localStorage.removeItem('wirepilot_token');
-      u.searchParams.set('view', 'settings');
+      u.hash = 'settings';
       setTimeout(() => location.href = u.toString(), 2500);
     } else { $('setMsg').textContent = 'Saved.'; loadSettings(); }
   } catch (e) { $('setMsg').textContent = 'Not saved: ' + e.message; }
 }
 $('saveSettings').onclick = () => saveSettings();
 $('newToken').onclick = () => { if (confirm('Make a new token? AI clients using the old one must be set up again.')) saveSettings({new_token: true}); };
-fetch('api/app/settings', {headers: TOKEN ? {Authorization:'Bearer ' + TOKEN} : {}}).then(r => {
-  if (!r.ok) return;
-  $('settingsTab').classList.remove('hidden');
-  if (qs.get('view') === 'settings') $('settingsTab').click();
-}).catch(() => {});
 
-$('kind').onchange = () => {
-  const k = $('kind').value;
-  $('f-serial').classList.toggle('hidden', k !== 'serial');
-  $('f-tcp').classList.toggle('hidden', k !== 'tcp' && k !== 'udp');
-  $('f-can').classList.toggle('hidden', k !== 'can');
-  $('f-sim').classList.toggle('hidden', k !== 'sim');
-};
-
-async function loadPorts() {
-  try {
-    const p = await call('list_ports');
-    $('ports').innerHTML = '';
-    for (const s of p.serial) {
-      const d = document.createElement('div');
-      const ad = s.possible_adapters ? s.possible_adapters.map(a => a.name).join(' / ') : (s.adapter ? s.adapter.name : '');
-      d.innerHTML = `<b>${esc(s.port)}</b><small>${esc(s.description || '')}${s.usb_id ? ' · ' + s.usb_id : ''}</small>${ad ? `<small>${esc(ad)}</small>` : ''}`;
-      d.onclick = () => { $('kind').value = 'serial'; $('kind').onchange(); $('s-port').value = s.port; };
-      $('ports').appendChild(d);
+// ------------------------------------------------------------------ navigation
+function go(path) { if (location.hash.slice(1) === path) route(); else location.hash = path; }
+function route() {
+  const [tab, ...rest] = (location.hash.slice(1) || 'terminal').split('/');
+  const id = decodeURIComponent(rest.join('/'));
+  const t = ['terminal', 'devices', 'commands', 'settings'].includes(tab) ? tab : 'terminal';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  for (const v of ['terminal', 'devices', 'commands', 'settings']) $('view-' + v).classList.toggle('hidden', v !== t);
+  if (t === 'devices' && id) showDevice(id);
+  if (t === 'commands') {
+    const note = $('cmdKindNote');
+    note.classList.add('hidden');
+    if (S.cmdKind && !id) {
+      const kind = S.cmdKind; S.cmdKind = null;
+      const recs = allRecipes().filter(r => kindsFor(r.needs).includes(kind));
+      const page = $('cmdPage'); page.innerHTML = '';
+      page.append(h('div', {class: 'card'}, h('h3', {}, `Commands for ${KIND_NAMES[kind] || kind} connections`), commandList(recs.map(r => ({title: r.title, recipe: r.id, danger: r.danger, arguments: {}})), {})));
     }
-    for (const c of (p.can || [])) {
-      const d = document.createElement('div');
-      d.innerHTML = `<b>${esc(c.channel)}</b><small>SocketCAN · ${esc(c.state)}</small>`;
-      d.onclick = () => { $('kind').value = 'can'; $('kind').onchange(); $('c-ch').value = c.channel; };
-      $('ports').appendChild(d);
-    }
-    if (!p.serial.length && !(p.can || []).length) $('ports').innerHTML = '<small style="color:var(--dim)">No ports found. Plug in an adapter and press ↻, or open the simulator.</small>';
-    $('status').textContent = 'connected · ' + p.platform;
-  } catch (e) { $('status').textContent = e.message.includes('token') ? 'token required: open with ?token=…' : 'error: ' + e.message; }
-}
-
-async function loadConns() {
-  const r = await call('list_connections');
-  $('conns').innerHTML = '';
-  for (const c of r.connections) {
-    const d = document.createElement('div');
-    const t = c.transport;
-    const desc = t.port || (t.host ? `${t.host}:${t.port}` : `${t.interface}:${t.channel}`);
-    d.className = c.id === current ? 'on' : '';
-    d.innerHTML = `<b>${esc(c.id)}</b> ${esc(desc)}<small>${t.baudrate ? t.baudrate + ' ' + (t.framing || '') : (t.bitrate ? t.bitrate + ' bit/s' : '')} · rx ${c.stats.rx_bytes} B · tx ${c.stats.tx_bytes} B${c.echo ? ' · echo' : ''}${c.last_error ? ' · ' + esc(c.last_error) : ''}</small>`;
-    d.onclick = () => select(c.id, c);
-    $('conns').appendChild(d);
+    if (id) showCommand(id); else renderCmdList();
   }
-  if (!current && r.connections.length) select(r.connections[0].id, r.connections[0]);
-  if (current && !r.connections.find(c => c.id === current)) { current = null; $('connTitle').textContent = 'no connection'; }
+  if (t === 'settings') loadSettings();
 }
-
-function select(id, c) {
-  current = id; lastSeq = 0; $('log').innerHTML = '';
-  framed = c && c.framed && c.transport.kind === 'can';
-  $('canId').classList.toggle('hidden', !framed);
-  const t = c ? c.transport : {};
-  $('connTitle').textContent = id + ' · ' + (t.port || (t.host ? t.host + ':' + t.port : (t.interface ? t.interface + ':' + t.channel : '')));
-  loadConns();
-}
-
-function fmtTime(t) { const d = new Date(t * 1000); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'); }
-
-async function poll() {
-  if (!current) return;
-  try {
-    const r = await call('traffic_log', {connection: current, since_seq: lastSeq, limit: 500});
-    const v = $('viewFmt').value, showTx = $('showTx').checked;
-    const atBottom = $('log').scrollTop + $('log').clientHeight >= $('log').scrollHeight - 20;
-    for (const e of r.events) {
-      lastSeq = e.seq;
-      if (e.dir === 'tx' && !showTx) continue;
-      let text = '';
-      if (e.dir === 'rx' || e.dir === 'tx') {
-        const binary = (e.ascii.match(/\\x[0-9a-f]{2}/g) || []).length * 4 > e.ascii.length / 2;
-        const vv = v === 'auto' ? (binary ? 'hex' : 'ascii') : v;
-        text = vv === 'hex' ? e.hex : vv === 'ascii' ? e.ascii : (e.ascii + '\n' + e.hex);
-        if (e.meta && e.meta.can_id !== undefined) text = 'id 0x' + e.meta.can_id.toString(16).toUpperCase() + '  ' + e.hex;
-      } else text = (e.meta && e.meta.text) || '';
-      const div = document.createElement('div');
-      div.className = 'ev ' + e.dir;
-      div.innerHTML = `<span class="t">${fmtTime(e.t)}</span><span>${e.dir === 'rx' ? '◀' : e.dir === 'tx' ? '▶' : e.dir === 'error' ? '!' : '·'}</span><span class="d">${esc(text)}</span>`;
-      $('log').appendChild(div);
-    }
-    if (atBottom) $('log').scrollTop = $('log').scrollHeight;
-  } catch (e) { /* connection closed */ }
-}
-
-$('openBtn').onclick = async () => {
-  const k = $('kind').value;
-  let r;
-  if (k === 'serial') r = await run('open_serial', {port: $('s-port').value, baudrate: +$('s-baud').value, framing: $('s-framing').value});
-  else if (k === 'tcp') r = await run('open_tcp', {host: $('t-host').value, port: +$('t-port').value});
-  else if (k === 'udp') r = await run('open_udp', {host: $('t-host').value, port: +$('t-port').value});
-  else if (k === 'can') r = await run('open_can', {interface: $('c-if').value, channel: $('c-ch').value, bitrate: +$('c-br').value});
-  else r = await run('open_sim', {device: $('sim-dev').value, baudrate: +$('sim-baud').value, framing: $('sim-framing').value});
-  if (r && r.connection) select(r.connection, r);
-};
-$('closeConn').onclick = async () => { if (current) { await run('close_connection', {connection: current}); current = null; $('log').innerHTML = ''; loadConns(); } };
-$('clearView').onclick = () => { $('log').innerHTML = ''; };
-
-async function doSend() {
-  if (!current) return show('Open a connection first.');
-  const fmt = $('sendFmt').value; let data = $('sendData').value;
-  try {
-    if (framed) await call('can_send', {connection: current, can_id: parseInt($('canId').value, 16), data});
-    else await call('send', {connection: current, data: fmt === 'ascii' ? data + $('eol').value.replace(/\r/g, '\\r').replace(/\n/g, '\\n') : data, format: fmt});
-    $('sendData').select();
-  } catch (e) { show('Error: ' + e.message); }
-}
-$('sendBtn').onclick = doSend;
-$('sendData').onkeydown = e => { if (e.key === 'Enter') doSend(); };
-
-document.querySelectorAll('#quick button').forEach(b => b.onclick = async () => {
-  if (!current) return show('Open a connection first.');
-  const q = b.dataset.q; const args = {connection: current};
-  if (q === 'save_capture') args.filename = 'capture-' + new Date().toISOString().replace(/[:.]/g, '-');
-  if (q === 'modbus_read') {
-    const s = prompt('unit, address, count, fc (e.g. 1,0,10,3)', '1,0,10,3'); if (!s) return;
-    const [u, a, n, f] = s.split(',').map(x => +x.trim()); Object.assign(args, {unit: u, address: a, count: n || 1, fc: f || 3});
-  }
-  if (q === 'modbus_scan_units') { const s = prompt('first,last unit', '1,32'); if (!s) return; const [f, l] = s.split(',').map(Number); Object.assign(args, {first: f, last: l}); }
-  show('Running ' + q + '…');
-  await run(q, args); loadConns();
-});
-
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) go(a.dataset.go); });
+window.addEventListener('hashchange', route);
 let libTimer = null;
 $('libq').oninput = () => { clearTimeout(libTimer); libTimer = setTimeout(searchLib, 250); };
-async function searchLib() {
-  const r = await call('library_search', {query: $('libq').value});
-  $('libres').innerHTML = '';
-  for (const e of r.results) {
-    const d = document.createElement('div');
-    d.innerHTML = `<b>${esc(e.name)}</b><small>${e.kind}${e.verified ? '' : ' · unverified'} · ${esc(e.summary || '')}</small>`;
-    d.onclick = () => e.kind === 'device' ? run('hookup_guide', {device: e.id, host: $('libHost').value}) : run('library_get', {entry_id: e.id});
-    $('libres').appendChild(d);
-  }
-}
+$('libHost').onchange = () => { if (S.libSel) showDevice(S.libSel); };
+$('libKinds').querySelectorAll('button').forEach(b => b.onclick = () => { S.libKind = b.dataset.k; $('libKinds').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); searchLib(); });
+$('cmdq').oninput = () => renderCmdList();
 
-let toolsLoaded = false;
-async function loadTools() {
-  if (toolsLoaded) return; toolsLoaded = true;
-  const r = await fetch('api/tools', {headers: TOKEN ? {Authorization: 'Bearer ' + TOKEN} : {}}).then(x => x.json());
-  const groups = r.groups || {all: Object.keys(r.tools)};
-  for (const [group, names] of Object.entries(groups)) {
-   const h = document.createElement('h2'); h.textContent = group + ' (' + names.length + ')'; $('toolList').appendChild(h);
-   for (const name of names) {
-    const t = r.tools[name];
-    const det = document.createElement('details'); det.className = 'tool';
-    let html = `<summary>${name}</summary><p>${esc(t.doc)}</p>`;
-    for (const p of t.params) html += `<label>${p.name}${p.required ? ' *' : ''} <span style="opacity:.6">${esc(p.type)}</span></label><input data-p="${p.name}" data-type="${esc(p.type)}" value="${p.default === null || p.default === undefined ? (p.name === 'connection' && current ? current : '') : esc(String(p.default))}">`;
-    html += `<p><button class="primary">Run</button></p>`;
-    det.innerHTML = html;
-    det.querySelector('button').onclick = () => {
-      const args = {};
-      det.querySelectorAll('input').forEach(i => {
-        if (i.value === '') return;
-        const ty = i.dataset.type; let v = i.value;
-        if (/list|dict/.test(ty)) { try { v = JSON.parse(v); } catch { v = v.split(',').map(x => isNaN(+x) ? x.trim() : +x); } }
-        else if (/int|float/.test(ty) && !isNaN(+v)) v = +v;
-        else if (/bool/.test(ty)) v = v === 'true' || v === '1';
-        args[i.dataset.p] = v;
-      });
-      run(name, args, 'out2');
-    };
-    $('toolList').appendChild(det);
-   }
-  }
+async function init() {
+  try {
+    [S.tools, S.recipes] = await Promise.all([getJSON('api/tools'), getJSON('api/recipes')]);
+  } catch (e) { $('status').textContent = /token/.test(e.message) ? 'token required: open with ?token=…' : 'error: ' + e.message; return; }
+  await loadPorts();
+  renderTermOpen();
+  await loadConns();
+  renderTermCmds();
+  searchLib();
+  fetch('api/app/settings', {headers: AUTH}).then(r => { if (r.ok) $('settingsTab').classList.remove('hidden'); }).catch(() => {});
+  if (qs.get('view') === 'settings' && !location.hash) location.hash = 'settings';
+  route();
+  setInterval(poll, 250);
+  setInterval(loadConns, 3000);
 }
-
-$('refreshPorts').onclick = loadPorts;
-loadPorts(); loadConns(); searchLib();
-timer = setInterval(poll, 250);
-setInterval(loadConns, 3000);
+init();
 </script>
 </body>
 </html>

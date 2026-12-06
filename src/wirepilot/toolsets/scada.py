@@ -277,6 +277,9 @@ def register(tool: Callable[..., Any], conn: Callable[[str], Any], manager: Any)
         c, s = _slot(connection)
         if c.transport.kind != "tcp":
             raise ToolFailure("IEC 104 runs over TCP: open_tcp(host, 2404)")
+        old = s.get("iec104")
+        if old is not None and old.started and old.conn is c and old.common_address == common_address:
+            return _iec104_out(old, {"started": True, "already_started": True, "common_address": common_address})
         cl = s["iec104"] = iec104.Iec104Client(c, common_address, originator, k, w, timeout)
         cl.start()
         return _iec104_out(cl, {"started": True, "common_address": common_address})

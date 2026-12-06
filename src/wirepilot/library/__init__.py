@@ -135,9 +135,15 @@ class Library:
             p = self.protocols.get(proto or "") if proto else None
             if p:
                 plan["protocol_info"] = {"summary": p.get("summary"), "tools": p.get("tools")}
+            from ..recipes import device_commands
+
+            plan["commands"] = device_commands(dev, iface) or None
             plans.append({k: v for k, v in plan.items() if v is not None})
         return {
+            "id": dev["id"],
             "device": dev.get("name") or f"{dev.get('vendor')} {dev.get('model')}",
+            "summary": dev.get("summary"),
+            "category": dev.get("category"),
             "verified": dev.get("verified", False),
             "verification_note": None if dev.get("verified") else "This entry has not been confirmed on real hardware. Check pin numbers and parameter numbers against the manual before wiring.",
             "host": host,
@@ -145,6 +151,8 @@ class Library:
             "first_steps": dev.get("first_steps", []),
             "troubleshooting": dev.get("troubleshooting", []),
             "references": dev.get("references", []),
+            "register_notes": dev["registers"].get("note") if isinstance(dev.get("registers"), dict) else None,
+            "commands_note": "Each plan's `commands` are tool calls ready for run_tool once a connection is open (add its id as `connection` when the tool takes one); `fill_in` lists values to ask the user for.",
         }
 
 

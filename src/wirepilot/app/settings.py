@@ -9,7 +9,7 @@ import json
 import os
 import secrets
 import sys
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from .. import APP_SLUG
@@ -30,7 +30,6 @@ class AppSettings:
     port: int = 8765
     allow_network: bool = False  # bind 0.0.0.0 (token always required) instead of 127.0.0.1
     token: str = ""
-    toolsets: list[str] = field(default_factory=list)  # [] = core tools + catalog; ["all"] = everything
     start_with_windows: bool = False  # mirrors the OS autostart entry; default off
     open_browser_on_start: bool = True
 
@@ -61,10 +60,6 @@ class AppSettings:
                 value = int(value)
                 if not 1024 <= value <= 65535:
                     raise ValueError("port must be 1024-65535")
-            elif f.name == "toolsets":
-                if isinstance(value, str):
-                    value = [v.strip() for v in value.split(",") if v.strip()]
-                value = [str(v) for v in value]
             elif f.name == "token":
                 value = str(value).strip()
                 if value and len(value) < 12:

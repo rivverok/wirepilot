@@ -33,11 +33,10 @@ def _print(obj: Any) -> None:
 
 
 def _toolsets(spec: str | None) -> list[str] | None:
-    """None = catalog mode (core tools + list_toolsets/describe_tools/run_tool); 'all' = everything listed."""
-    if not spec or spec.strip().lower() in ("catalog", "core"):
+    """None = entry tools only (the rest through find_tools / tool_index / run_tool); otherwise extra
+    toolset groups, areas or families to list directly."""
+    if not spec or spec.strip().lower() in ("catalog", "core", "entry"):
         return None
-    if spec.strip().lower() == "all":
-        return ["all"]
     return [s.strip() for s in spec.split(",") if s.strip()]
 
 
@@ -120,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--token", default=os.environ.get("WIREPILOT_TOKEN"), help="shared secret required on /mcp and /api (env WIREPILOT_TOKEN)")
     s.add_argument("--no-web", action="store_true")
-    s.add_argument("--toolsets", default=os.environ.get("WIREPILOT_TOOLSETS"), help="protocol tool groups listed directly to MCP clients: comma-separated names, 'all', or omit for core tools + catalog (list_toolsets/describe_tools/run_tool). Env WIREPILOT_TOOLSETS")
+    s.add_argument("--toolsets", default=os.environ.get("WIREPILOT_TOOLSETS"), help="extra tools listed directly to MCP clients: comma-separated toolset groups, areas or families (e.g. vehicles, modbus). Default: entry tools only; the rest are found with find_tools / tool_index and called with run_tool. Env WIREPILOT_TOOLSETS")
 
     ap = sub.add_parser("app", help="desktop app: tray icon running the MCP server and web terminal, with a Settings page")
     ap.add_argument("--minimized", action="store_true", help="do not open the browser")

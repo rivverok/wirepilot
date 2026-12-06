@@ -16,12 +16,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import APP_NAME, APP_SLUG, __version__
-from ..toolsets import available as available_toolsets
 from . import autostart
 from .settings import AppSettings, save_settings
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
-RESTART_KEYS = {"port", "allow_network", "token", "toolsets"}
+RESTART_KEYS = {"port", "allow_network", "token"}
 
 
 def port_free(port: int, host: str = "127.0.0.1") -> bool:
@@ -53,6 +52,8 @@ class ServerRunner:
         self._server: Any = None
         self._thread: threading.Thread | None = None
         self._manager: Any = None
+        self._mcp: Any = None
+        self._listing: dict | None = None
         self._lock = threading.Lock()
 
     # ---- addresses shown to the user -------------------------------------------------
@@ -90,8 +91,18 @@ class ServerRunner:
             "web": self.local_url("/"),
             "clients": clients,
             "autostart_supported": autostart.supported(),
-            "toolsets_available": available_toolsets(),
+            "ai_listing": self.ai_listing(),
         }
+
+    def ai_listing(self) -> dict | None:
+        """What MCP clients are shown: entry tools and their size, against the full toolbox."""
+        if self._mcp is None:
+            return None
+        if self._listing is None:
+            from ..server import listing_size
+
+            self._listing = listing_size(self._mcp)
+        return self._listing
 
     # ---- server lifecycle -----------------------------------------------------------
     def start(self) -> bool:
@@ -111,8 +122,7 @@ class ServerRunner:
             else:
                 self.error = ""
             self.port = port
-            toolsets = None if not s.toolsets else s.toolsets
-            app, self._manager = build_http_app(s.host, s.effective_token, True, toolsets, extra_routes=self._add_routes)
+            app, self._manager = build_http_app(s.host, s.effective_token, True, extra_routes=self._add_routes)
             config = uvicorn.Config(app, host=s.host, port=port, log_level="warning", log_config=None)
             self._server = uvicorn.Server(config)
             self._thread = threading.Thread(target=self._server.run, name="http-server", daemon=True)
@@ -165,6 +175,9 @@ class ServerRunner:
     def _add_routes(self, server: Any) -> None:
         from starlette.requests import Request
         from starlette.responses import JSONResponse
+
+        self._mcp = server
+        self._listing = None
 
         def local_only(request: Request) -> JSONResponse | None:
             host = request.client.host if request.client else ""

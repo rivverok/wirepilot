@@ -27,14 +27,24 @@ interfaces:
     wiring: ["..."]
     termination: "..."
     notes: ["..."]
-registers:                         # whatever map is useful; zero-based addresses
-  logic_status: {address: 8448, access: read (FC03)}
+registers:                         # zero-based addresses, or 4xxxx/3xxxx numbers as `register`
+  logic_status: {address: 8448, access: read (FC03)}   # optional: fc, dtype (float32, int32...), units
 first_steps: ["...", "..."]        # the exact sequence that worked
 troubleshooting: ["symptom: cause and fix"]
 references: ["manual title and section"]
 ```
 
 `hookup_guide` builds its answer from `interfaces`: for each one it adds the best adapters whose `provides` list contains the interface `type` and whose `hosts` include `pc` or `pi`.
+
+It also adds `commands`, which the Devices tab shows as buttons and the AI can pass to `run_tool`:
+
+| Source | Becomes |
+|---|---|
+| Each readable entry in `registers` with `address` or `register` (Modbus interfaces) | "Read <name>" with `modbus_read`: unit from `defaults`, function code from `fc`, the 3xxxx/4xxxx range, or the note mentioning FC04/input registers; count 2 for 32-bit `dtype` |
+| Each entry with `oid` (SNMP interfaces) | "Read <name>" with `snmp_get` |
+| Recipes in `src/wirepilot/recipes.yaml` whose `protocols` contain the interface's `protocol` | that command with the interface `defaults` filled in where a field has the same name (`unit`, `node`, `station`, `rack`, `slot`...) |
+
+To offer a new kind of command, add a recipe to `recipes.yaml` (format in `recipes.py`); `tests/test_recipes.py` checks it against the tool signatures.
 
 ## Adapter file
 

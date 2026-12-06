@@ -1,0 +1,1278 @@
+# Pre-made commands for the web UI (Commands tab, terminal side panel, device pages) and for
+# hookup_guide, which offers the ones matching a device's protocol as ready-to-run commands.
+# Format: see recipes.py. tests/test_recipes.py checks every tool, argument and protocol named here.
+
+categories:
+
+- id: start
+  title: Start here - find what is connected
+  recipes:
+  - id: list-ports
+    title: List serial ports and USB adapters
+    tool: list_ports
+    needs: none
+    explain: >-
+      Shows every serial port on this computer (COM ports on Windows, /dev/tty* on Linux) and, from the
+      USB id, which adapter it probably is. On a Raspberry Pi it also lists CAN interfaces, I2C buses and
+      SPI devices. Plug the adapter in, run this, and the port that appeared is the one to open.
+  - id: tcp-probe
+    title: What runs on this IP address?
+    tool: tcp_probe
+    needs: none
+    explain: >-
+      Tries the ports industrial devices use (Modbus TCP 502, EtherNet/IP 44818, Siemens S7 102, OPC UA 4840,
+      DNP3 20000, Omron FINS 9600, SCPI 5025, serial servers, web, telnet, SSH) and identifies Modbus and
+      EtherNet/IP devices. Use it when you know a device's IP address but not what it speaks.
+    ask:
+    - {name: host, label: IP address, type: text, required: true, placeholder: 192.168.1.10}
+  - id: plc-identify
+    title: Identify the PLC at an IP address
+    tool: plc_identify
+    needs: none
+    explain: >-
+      Tries every Ethernet PLC protocol (Siemens S7, Omron FINS, Mitsubishi MC, Beckhoff ADS, EtherNet/IP)
+      and reports which ones answer, with the model and firmware the PLC reports.
+    ask:
+    - {name: host, label: PLC IP address, type: text, required: true, placeholder: 192.168.0.1}
+  - id: enip-discover
+    title: Find Allen-Bradley and other EtherNet/IP devices on the network
+    tool: enip_discover
+    needs: none
+    explain: >-
+      Broadcasts an EtherNet/IP "who is there" and lists every device that answers: PLCs, PowerFlex drives,
+      Point I/O, Omron and others, with IP address, product name, revision and serial number. Your computer
+      must be on the same network segment as the devices.
+    ask:
+    - {name: broadcast, label: Broadcast address, type: text, default: 255.255.255.255, help: "255.255.255.255 reaches the local segment. For one subnet use its broadcast, e.g. 192.168.1.255."}
+  - id: bacnet-who-is
+    title: Find BACnet building controllers on the network
+    tool: bacnet_who_is
+    needs: none
+    protocols: [bacnet-ip]
+    explain: >-
+      Sends a BACnet Who-Is and lists every controller that answers with its device instance number, which
+      the other BACnet commands need. Port 47808 must not be used by other BACnet software on this computer.
+  - id: knx-search
+    title: Find KNX IP interfaces and routers
+    tool: knx_search
+    needs: none
+    protocols: [knxnet-ip]
+    explain: Asks KNX IP interfaces and routers on the network to announce themselves.
+  - id: i2c-scan
+    title: Scan the I2C bus (Raspberry Pi)
+    tool: i2c_scan
+    needs: none
+    explain: Lists every I2C address that answers on the Raspberry Pi bus (pins 3 and 5) and names likely chips.
+    ask:
+    - {name: bus, label: I2C bus number, type: int, default: 1, help: "1 on every Pi model since the Pi 2."}
+
+- id: serial
+  title: Serial line - settings, cable test, raw text
+  recipes:
+  - id: loopback
+    title: Test the adapter and cable (loopback)
+    tool: loopback_test
+    needs: serial
+    explain: >-
+      Sends test patterns and checks they come back unchanged. For RS-232 or TTL put a jumper between TX and
+      RX (DB9 pins 2 and 3). Many 2-wire RS-485 adapters hear their own transmission, so this also works with
+      nothing connected. Failure means the adapter, driver or jumper is the problem, not the device.
+    ask:
+    - {name: count, label: Number of patterns, type: int, default: 5}
+  - id: autobaud-listen
+    title: Find the baud rate of a device that talks on its own
+    tool: autobaud
+    needs: serial
+    quick: true
+    explain: >-
+      For devices that send data without being asked (GPS, scales, barcode readers, meters, a bus another
+      master is polling). Listens at each common baud rate and framing and keeps the one where the data makes
+      sense. The connection is left at the best setting.
+    ask:
+    - {name: listen_s, label: Seconds to listen at each setting, type: float, default: 1.0}
+  - id: autobaud-probe
+    title: Find the baud rate by sending a probe
+    tool: autobaud
+    needs: serial
+    explain: >-
+      For devices that only answer when asked. Sends the probe at each baud rate and framing and keeps the
+      setting with a sensible reply. For Modbus devices use "Find an unknown Modbus device" instead.
+    ask:
+    - {name: probe, label: Text to send, type: text, default: "\\r", help: "\\r is Enter. Instruments: *IDN?\\n. Write bytes as \\xHH."}
+  - id: send-text
+    title: Send text and show the reply
+    tool: transact
+    needs: stream
+    quick: true
+    explain: >-
+      Sends what you type and waits for the answer. Most text devices want a line ending: add \r (carriage
+      return) and/or \n (line feed) at the end, as the manual says.
+    ask:
+    - {name: data, label: Text, type: text, required: true, default: "\\r\\n", help: "Escapes: \\r \\n \\t \\xHH."}
+    - {name: timeout, label: Wait up to (s), type: float, default: 1.0}
+  - id: send-hex
+    title: Send bytes (hex) and show the reply
+    tool: transact
+    needs: stream
+    args: {format: hex}
+    explain: Sends raw bytes written as hex pairs and waits for the reply. Checksums are not added for you.
+    ask:
+    - {name: data, label: Bytes (hex), type: text, required: true, placeholder: 01 03 00 00 00 01 84 0A}
+    - {name: timeout, label: Wait up to (s), type: float, default: 1.0}
+  - id: listen
+    title: Listen for a few seconds
+    tool: read
+    needs: stream
+    quick: true
+    args: {idle: null}
+    explain: Collects whatever the device sends during the time given, without sending anything.
+    ask:
+    - {name: timeout, label: Seconds, type: float, default: 5}
+  - id: analyze-traffic
+    title: Analyse the traffic so far
+    tool: analyze_traffic
+    needs: any
+    quick: true
+    explain: >-
+      Looks at everything sent and received on this connection: recognises protocols (Modbus, NMEA, USS,
+      text), measures response times, spots echo, and suggests what is wrong (baud rate, parity, wiring).
+  - id: control-lines
+    title: Read the handshake lines (CTS, DSR, CD, RI)
+    tool: control_lines
+    needs: serial
+    explain: Shows the state of the RS-232 input lines. Useful to check a cable and devices that signal on CTS/DSR.
+  - id: save-capture
+    title: Save this connection's traffic to a file
+    tool: save_capture
+    needs: any
+    quick: true
+    explain: Saves the traffic log as a .jsonl file in the server's captures folder, to share or analyse later.
+    ask:
+    - {name: filename, label: File name, type: text, default: capture, help: "Letters, digits, - and _ only."}
+
+- id: modbus
+  title: Modbus
+  recipes:
+  - id: modbus-line-scan
+    title: Find an unknown Modbus device (baud, parity, address)
+    tool: modbus_line_scan
+    needs: serial
+    protocols: [modbus-rtu]
+    quick: true
+    explain: >-
+      Polls every common combination of baud rate, parity and unit address until a Modbus RTU device answers,
+      then sets the connection to what worked. Takes up to a minute. If nothing answers, swap the two RS-485
+      wires (A/B naming differs between vendors) and run it again.
+    ask:
+    - {name: units, label: Unit addresses to try, type: ints, help: "Leave empty for 1, 2, 3, 10, 100, 247. Add the device's address if you know it."}
+  - id: modbus-scan-units
+    title: List every Modbus address on the line
+    tool: modbus_scan_units
+    needs: serial
+    protocols: [modbus-rtu]
+    explain: Asks each unit address in turn, at the current baud rate and parity, and lists those that answer.
+    ask:
+    - {name: first, label: First address, type: int, default: 1}
+    - {name: last, label: Last address, type: int, default: 247, help: "1-247 takes about 50 s."}
+  - id: modbus-read
+    title: Read Modbus registers
+    tool: modbus_read
+    needs: serial
+    protocols: [modbus-rtu]
+    quick: true
+    args: {mode: rtu}
+    explain: >-
+      Reads values from a Modbus RTU device. Manuals list registers as 40001-style numbers (holding) or
+      30001-style (input): the address here is that number minus 40001 or 30001. Some manuals already give
+      zero-based addresses: if the values look shifted by one, try address minus 1.
+    ask: &modbus_read_ask
+    - {name: unit, label: Unit address (slave id), type: int, default: 1, help: "1-247, set on the device. Often 1; PowerFlex uses 100."}
+    - name: fc
+      label: Register type
+      type: select
+      default: 3
+      options:
+      - [3, "Holding registers (manual: 4xxxx)"]
+      - [4, "Input registers (manual: 3xxxx)"]
+      - [1, "Coils (manual: 0xxxx)"]
+      - [2, "Discrete inputs (manual: 1xxxx)"]
+    - {name: address, label: Address (zero-based), type: int, default: 0, help: "Manual 40001 = 0, 40108 = 107. Hex like 0x2100 is accepted."}
+    - {name: count, label: How many registers, type: int, default: 1, help: "32-bit values take 2 registers."}
+    - name: dtype
+      label: Show values as
+      type: select
+      default: uint16
+      options:
+      - [uint16, "Unsigned 16-bit (0-65535)"]
+      - [int16, "Signed 16-bit"]
+      - [uint32, "Unsigned 32-bit (2 registers)"]
+      - [int32, "Signed 32-bit (2 registers)"]
+      - [float32, "Float (2 registers)"]
+      - [hex, Hex]
+      - [ascii, Text]
+    - name: word_order
+      label: Word order for 32-bit values
+      type: select
+      default: big
+      options:
+      - [big, "High word first (most devices)"]
+      - [little, "Low word first"]
+  - id: modbus-device-id
+    title: Ask a Modbus device who it is
+    tool: modbus_device_id
+    needs: serial
+    protocols: [modbus-rtu]
+    args: {mode: rtu}
+    explain: Asks for vendor, product code and revision (function 43/14, then 17). Many simple devices do not support it.
+    ask:
+    - {name: unit, label: Unit address, type: int, default: 1}
+  - id: modbus-write-register
+    title: Write one Modbus register
+    tool: modbus_write
+    needs: serial
+    protocols: [modbus-rtu]
+    args: {fc: 6, mode: rtu}
+    danger: Writing a register changes the device. On a drive or machine this can start, stop or move it.
+    explain: Writes one holding register (function 6).
+    ask:
+    - {name: unit, label: Unit address, type: int, default: 1}
+    - {name: address, label: Address (zero-based), type: int, required: true, help: "Manual 40001 = 0."}
+    - {name: values, label: Value, type: ints, required: true, help: "One number, 0-65535."}
+  - id: modbus-write-coil
+    title: Switch one Modbus coil on or off
+    tool: modbus_write
+    needs: serial
+    protocols: [modbus-rtu]
+    args: {fc: 5, mode: rtu}
+    danger: Switching a coil can switch a real output.
+    explain: Writes one coil (function 5).
+    ask:
+    - {name: unit, label: Unit address, type: int, default: 1}
+    - {name: address, label: Coil address (zero-based), type: int, required: true, help: "Manual 00001 = 0."}
+    - name: values
+      label: State
+      type: select
+      default: [1]
+      options:
+      - [[1], "ON"]
+      - [[0], "OFF"]
+  - id: modbus-tcp-read
+    title: Read Modbus TCP registers
+    tool: modbus_read
+    needs: tcp
+    open: {port: 502}
+    protocols: [modbus-tcp]
+    quick: true
+    args: {mode: tcp}
+    explain: >-
+      Same as the serial read, over Ethernet (TCP port 502). The unit address is usually 1 or 255 for the
+      device itself; a Modbus gateway uses it to pick the serial device behind it.
+    ask: *modbus_read_ask
+  - id: modbus-tcp-device-id
+    title: Ask a Modbus TCP device who it is
+    tool: modbus_device_id
+    needs: tcp
+    open: {port: 502}
+    protocols: [modbus-tcp]
+    args: {mode: tcp}
+    explain: Asks for vendor, product code and revision.
+    ask:
+    - {name: unit, label: Unit address, type: int, default: 1}
+  - id: modbus-tcp-write-register
+    title: Write one Modbus TCP register
+    tool: modbus_write
+    needs: tcp
+    open: {port: 502}
+    protocols: [modbus-tcp]
+    args: {fc: 6, mode: tcp}
+    danger: Writing a register changes the device. On a drive or machine this can start, stop or move it.
+    explain: Writes one holding register (function 6) over Ethernet.
+    ask:
+    - {name: unit, label: Unit address, type: int, default: 1}
+    - {name: address, label: Address (zero-based), type: int, required: true}
+    - {name: values, label: Value, type: ints, required: true}
+  - id: modbus-ascii-read
+    title: Read Modbus ASCII registers
+    tool: modbus_read
+    needs: serial
+    protocols: [modbus-ascii]
+    args: {mode: ascii}
+    explain: For older devices using Modbus ASCII (frames start with ':'), usually 7E1 or 7N2.
+    ask: *modbus_read_ask
+
+- id: can
+  title: CAN bus and CANopen
+  recipes:
+  - id: can-analyze
+    title: What is on this CAN bus?
+    tool: analyze_can
+    needs: can
+    quick: true
+    explain: >-
+      Listens for the time given and summarises every CAN id seen: how often it is sent, which bytes change,
+      and what it probably is (CANopen, J1939, OBD-II, NMEA 2000, DeviceNet). Start here on an unknown bus.
+      Nothing at all usually means the wrong bitrate.
+    ask:
+    - {name: listen_s, label: Listen for (s), type: float, default: 10}
+  - id: can-read
+    title: Show the next CAN frames
+    tool: can_read
+    needs: can
+    quick: true
+    explain: Shows the frames received next, decoded as CANopen or J1939 if you choose.
+    ask:
+    - {name: timeout, label: Wait up to (s), type: float, default: 2}
+    - {name: max_frames, label: At most, type: int, default: 50}
+    - name: decode
+      label: Decode as
+      type: select
+      default: canopen
+      options: [[canopen, "CANopen (11-bit ids)"], [j1939, "J1939 (29-bit ids)"], [none, "Raw"]]
+  - id: can-send
+    title: Send one CAN frame
+    tool: can_send
+    needs: can
+    danger: A frame on a live bus can make a machine or vehicle act on it.
+    explain: Sends one frame. Ids above 0x7FF are sent as 29-bit (extended) frames.
+    ask:
+    - {name: can_id, label: CAN id, type: int, required: true, placeholder: 0x123, help: "Hex like 0x7DF or decimal."}
+    - {name: data, label: Data bytes (hex), type: text, default: "", placeholder: 02 01 00}
+    - {name: extended, label: Force 29-bit id, type: bool, default: false}
+  - id: canopen-scan
+    title: Find CANopen nodes
+    tool: canopen_scan
+    needs: can
+    protocols: [canopen]
+    quick: true
+    explain: Asks every node id for its device type (object 0x1000) and lists those that answer.
+    ask:
+    - {name: first, label: First node id, type: int, default: 1}
+    - {name: last, label: Last node id, type: int, default: 127}
+  - id: canopen-identify
+    title: Identify a CANopen node
+    tool: canopen_identify
+    needs: can
+    protocols: [canopen]
+    explain: Reads the node's device type, name, hardware/software versions and identity (vendor, product, serial).
+    ask:
+    - {name: node, label: Node id, type: int, default: 1}
+  - id: canopen-sdo-read
+    title: Read a CANopen object (SDO)
+    tool: canopen_sdo_read
+    needs: can
+    protocols: [canopen]
+    explain: Reads one entry of the node's object dictionary. The index and subindex come from the device manual or EDS file.
+    ask:
+    - {name: node, label: Node id, type: int, default: 1}
+    - {name: index, label: Index, type: int, default: 0x1008, help: "Hex accepted. 0x1008 device name, 0x1009 hardware version, 0x100A software version, 0x1018 identity."}
+    - {name: subindex, label: Subindex, type: int, default: 0}
+    - name: dtype
+      label: Show as
+      type: select
+      default: str
+      options: [[str, Text], [u8, "Unsigned 8-bit"], [u16, "Unsigned 16-bit"], [u32, "Unsigned 32-bit"], [hex, Hex]]
+  - id: canopen-nmt
+    title: Change CANopen node state (NMT)
+    tool: canopen_nmt
+    needs: can
+    protocols: [canopen]
+    danger: Starting a node makes it operational (drives may run, outputs switch). Resetting it interrupts what it is doing.
+    explain: Sends a network management command to one node or all nodes.
+    ask:
+    - name: command
+      label: Command
+      type: select
+      default: pre-operational
+      options: [[start, "Start (operational)"], [stop, Stop], [pre-operational, Pre-operational], [reset, Reset node], [reset-communication, Reset communication]]
+    - {name: node, label: Node id, type: int, default: 0, help: "0 = all nodes."}
+  - id: canopen-lss-fastscan
+    title: Find an unconfigured CANopen node (LSS fastscan)
+    tool: canopen_lss_fastscan
+    needs: can
+    protocols: [canopen-lss]
+    explain: Finds the vendor, product, revision and serial number of a node that has no node id yet (CiA 305 LSS).
+  - id: devicenet-scan
+    title: Find DeviceNet nodes
+    tool: devicenet_scan
+    needs: can
+    open: {bitrate: 125000}
+    protocols: [devicenet]
+    explain: Checks every MAC id (0-63) and reads the identity of each node that answers. DeviceNet runs at 125, 250 or 500 kbit/s.
+    ask:
+    - {name: first, label: First MAC id, type: int, default: 0}
+    - {name: last, label: Last MAC id, type: int, default: 63}
+
+- id: vehicles
+  title: Cars, trucks, engines, boats
+  recipes:
+  - id: obd-detect
+    title: Find the car's ECUs (OBD-II)
+    tool: obd_detect
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    quick: true
+    explain: >-
+      Asks for OBD-II engine/transmission controllers on CAN (cars from about 2008 in the US/EU). Turn the
+      ignition on. Most cars use 500 kbit/s; some use 250 kbit/s.
+  - id: obd-live
+    title: Read live data (rpm, speed, temperatures)
+    tool: obd_read
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    explain: Reads and decodes live values with units. Unsupported values are listed as unanswered.
+    ask:
+    - {name: pids, label: PIDs, type: ints, help: "Leave empty for the usual set. 12 rpm, 13 speed, 5 coolant temp, 4 load, 17 throttle, 47 fuel level."}
+  - id: obd-dtcs
+    title: Read trouble codes (check-engine light)
+    tool: obd_read_dtcs
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    quick: true
+    explain: Reads diagnostic trouble codes such as P0301 from every ECU that answers.
+    ask:
+    - name: kind
+      label: Which codes
+      type: select
+      default: stored
+      options: [[stored, "Stored (lamp on)"], [pending, "Pending (this drive cycle)"], [permanent, "Permanent"]]
+  - id: obd-vin
+    title: Read the VIN and calibration ids
+    tool: obd_vehicle_info
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    explain: Reads the vehicle identification number, calibration ids and ECU names (service 09).
+  - id: obd-supported
+    title: Which live values does this car support?
+    tool: obd_supported_pids
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    explain: Lists the live-data PIDs each ECU supports, with names.
+  - id: obd-clear
+    title: Clear trouble codes
+    tool: obd_clear_dtcs
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [obd2]
+    danger: Erases stored codes, freeze-frame data and readiness monitors (the car may fail an emissions test until it has been driven). Engine off, ignition on.
+    confirm_arg: confirm
+    explain: Clears codes and turns the check-engine light off (OBD service 04).
+  - id: uds-read-ids
+    title: Read ECU identification (UDS)
+    tool: uds_read_did
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [uds]
+    explain: Reads VIN, serial number, part numbers and software versions with UDS (ISO 14229). Default request id 0x7E0 (engine).
+    ask:
+    - {name: tx_id, label: Request id, type: int, default: 0x7E0, help: "0x7E0 engine, 0x7E1 transmission; the reply comes on id + 8."}
+  - id: uds-dtcs
+    title: Read trouble codes (UDS)
+    tool: uds_read_dtcs
+    needs: can
+    open: {bitrate: 500000}
+    protocols: [uds]
+    explain: Reads DTCs with their status bits through UDS service 0x19.
+    ask:
+    - {name: tx_id, label: Request id, type: int, default: 0x7E0}
+  - id: j1939-listen
+    title: Listen to a truck or engine (J1939)
+    tool: j1939_listen
+    needs: can
+    open: {bitrate: 250000}
+    protocols: [j1939]
+    quick: true
+    explain: >-
+      Listens without sending and decodes engine speed, temperatures, pressures, fuel use and more, per
+      controller. Trucks, buses, gensets and tractors mostly use 250 kbit/s (newer trucks sometimes 500).
+    ask:
+    - {name: seconds, label: Listen for (s), type: float, default: 5}
+  - id: j1939-dm1
+    title: Read engine fault codes (J1939 DM1)
+    tool: j1939_read_dm1
+    needs: can
+    open: {bitrate: 250000}
+    protocols: [j1939]
+    quick: true
+    explain: Active fault codes (SPN/FMI with names) and warning lamp states from every controller.
+    ask:
+    - {name: seconds, label: Collect for (s), type: float, default: 2}
+  - id: j1939-claims
+    title: List every controller on a J1939 bus
+    tool: j1939_address_claims
+    needs: can
+    open: {bitrate: 250000}
+    protocols: [j1939]
+    explain: Asks all controllers to announce their address and identity (manufacturer, function).
+  - id: j1939-request
+    title: Ask an engine for VIN, software id or hours (J1939)
+    tool: j1939_request
+    needs: can
+    open: {bitrate: 250000}
+    protocols: [j1939]
+    explain: Requests one parameter group and decodes the answers. Not every controller supports every request.
+    ask:
+    - name: pgn
+      label: What to ask for
+      type: select
+      default: 65260
+      options: [[65260, VIN], [65259, Component id (make, model, serial)], [65242, Software id], [65253, Engine hours], [65226, Active fault codes (DM1)]]
+    - {name: destination, label: Ask, type: select, default: 255, options: [[255, All controllers], [0, "Engine #1 (address 0)"], [3, "Transmission (address 3)"]]}
+  - id: elm-init
+    title: Set up an ELM327 OBD adapter
+    tool: elm327_init
+    needs: serial
+    open: {baudrate: 38400}
+    protocols: [obd2]
+    explain: >-
+      For cheap ELM327 USB or Bluetooth OBD dongles (they appear as a serial port). Resets it and selects the
+      car protocol. Most are 38400 baud; some 115200 or 9600. Run this before the other ELM327 commands.
+    ask:
+    - name: protocol
+      label: Car protocol
+      type: select
+      default: "0"
+      options: [["0", "Automatic"], ["6", "CAN 11-bit 500k (most cars since 2008)"], ["7", "CAN 29-bit 500k"], ["8", "CAN 11-bit 250k"], ["3", "ISO 9141-2 (older European/Asian)"], ["5", "KWP2000 fast"], ["1", "J1850 PWM (older Ford)"], ["2", "J1850 VPW (older GM)"]]
+  - id: elm-dtcs
+    title: Read trouble codes through an ELM327
+    tool: elm327_read_dtcs
+    needs: serial
+    open: {baudrate: 38400}
+    protocols: [obd2]
+    explain: Stored, pending and permanent trouble codes, decoded to P/C/B/U codes.
+  - id: elm-obd
+    title: Send an OBD request through an ELM327
+    tool: elm327_obd
+    needs: serial
+    open: {baudrate: 38400}
+    protocols: [obd2]
+    explain: Sends one OBD-II request and decodes the answer from each ECU.
+    ask:
+    - name: request
+      label: Request
+      type: select
+      default: "010C"
+      options: [["010C", "Engine rpm"], ["010D", "Vehicle speed"], ["0105", "Coolant temperature"], ["0100", "Supported PIDs"], ["0902", "VIN"]]
+  - id: n2k-listen
+    title: Listen to a boat network (NMEA 2000)
+    tool: n2k_listen
+    needs: can
+    open: {bitrate: 250000}
+    protocols: [nmea2000]
+    explain: Lists devices by source address and decodes position, depth, wind, engine and other messages. NMEA 2000 runs at 250 kbit/s.
+    ask:
+    - {name: seconds, label: Listen for (s), type: float, default: 5}
+  - id: j1708-listen
+    title: Listen to an older truck data link (J1708)
+    tool: j1708_listen
+    needs: serial
+    open: {baudrate: 9600, framing: 8N1}
+    protocols: [j1708]
+    explain: Decodes J1587 messages on the J1708 pair (9600 baud) of pre-2007 trucks.
+    ask:
+    - {name: seconds, label: Listen for (s), type: float, default: 2}
+  - id: lin-sniff
+    title: Listen to a LIN bus
+    tool: lin_sniff
+    needs: serial
+    open: {baudrate: 19200}
+    protocols: [lin]
+    explain: Decodes the frames another LIN master is sending (id, data, checksum). Common speeds 19200, 10400, 9600.
+    ask:
+    - {name: seconds, label: Listen for (s), type: float, default: 2}
+
+- id: rockwell
+  title: Allen-Bradley / Rockwell
+  recipes:
+  - id: cip-identity
+    title: Identify an Allen-Bradley device
+    tool: cip_identity
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip, cip]
+    quick: true
+    explain: Reads vendor, product name, type, revision and serial number over EtherNet/IP (TCP port 44818).
+  - id: logix-tags
+    title: List the tags in a ControlLogix / CompactLogix / Micro800
+    tool: logix_tag_list
+    device_categories: [plc, gateway, generic]
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip, cip]
+    explain: Lists controller and program tags with their data types. Use the names with "Read a tag".
+    ask:
+    - {name: route, label: Route to the CPU, type: text, help: "Empty = backplane slot 0 (1,0). CPU in slot 2: 1,2. Micro800: leave empty and it is handled."}
+  - id: logix-read
+    title: Read a tag (ControlLogix / CompactLogix / Micro800)
+    tool: logix_read
+    device_categories: [plc, gateway, generic]
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip, cip]
+    quick: true
+    explain: Reads a tag by name and decodes it by its data type.
+    ask:
+    - {name: tag, label: Tag name, type: text, required: true, placeholder: Counter, help: "Examples: Counter, Recipe[3].Temp, Program:MainProgram.Speed."}
+    - {name: count, label: Array elements, type: int, default: 1}
+    - {name: route, label: Route to the CPU, type: text, help: "Empty = slot 0. CPU in slot 2: 1,2."}
+  - id: logix-write
+    title: Write a tag (ControlLogix / CompactLogix / Micro800)
+    tool: logix_write
+    device_categories: [plc, gateway, generic]
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip, cip]
+    danger: Writing a tag changes a running program. Machines can start, stop or move.
+    explain: Writes a number, true/false or text to a tag.
+    ask:
+    - {name: tag, label: Tag name, type: text, required: true}
+    - {name: value, label: Value, type: json, required: true, help: "A number, true/false, or text in quotes."}
+    - {name: route, label: Route to the CPU, type: text}
+  - id: cip-backplane
+    title: Which module is in which ControlLogix slot?
+    tool: cip_scan_backplane
+    device_categories: [plc, gateway, generic]
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip, cip]
+    explain: Reads the identity of each slot of the chassis behind the Ethernet module you connected to.
+    ask:
+    - {name: slots, label: Number of slots, type: int, default: 17}
+  - id: drive-param-read
+    title: Read a PowerFlex drive parameter over Ethernet
+    tool: drive_param_read
+    device_categories: [ac-drive]
+    needs: tcp
+    open: {port: 44818}
+    protocols: [ethernet-ip]
+    explain: Reads a drive parameter with name, units and scaled value. Parameter 1 is output frequency on most PowerFlex drives.
+    ask:
+    - {name: parameter, label: Parameter number, type: int, default: 1}
+    - name: object
+      label: Method
+      type: select
+      default: parameter
+      options: [[parameter, "Parameter object (try first)"], [dpi, "DPI object (if the first is refused)"]]
+  - id: pccc-ident
+    title: Identify a MicroLogix / SLC 500 / PLC-5
+    tool: pccc_diagnostic_status
+    needs: any
+    open: {port: 44818}
+    protocols: [pccc]
+    explain: Asks the processor for its type and firmware. Works over Ethernet (port 44818) or a DF1 serial connection.
+  - id: pccc-read
+    title: Read MicroLogix / SLC / PLC-5 data (N7:0, F8:0, B3:0...)
+    tool: pccc_read
+    needs: any
+    open: {port: 44818}
+    protocols: [pccc, df1]
+    quick: true
+    explain: Reads data-table addresses as shown in RSLogix 500.
+    ask:
+    - {name: address, label: Address, type: text, required: true, placeholder: N7:0, help: "N7:0 integer, F8:0 float, B3:0/5 bit, T4:0.ACC timer accumulator, C5:0.PRE counter preset."}
+    - {name: count, label: Elements, type: int, default: 1}
+  - id: df1-echo
+    title: Test a DF1 serial link (MicroLogix / SLC)
+    steps:
+    - tool: df1_configure
+    - tool: df1_echo
+    needs: serial
+    open: {baudrate: 19200, framing: 8N1}
+    protocols: [df1]
+    explain: >-
+      Sets up the DF1 link and sends an echo that the processor must return. MicroLogix/SLC channel 0 defaults:
+      19200 8N1, full duplex, CRC, node 1. PC to processor needs a null-modem cable (1761-CBL-PM02 for MicroLogix).
+    ask: &df1_ask
+    - {name: dst, label: Processor node address, type: int, default: 1}
+    - {name: checksum, label: Error check, type: select, default: crc, options: [[crc, "CRC (default)"], [bcc, BCC]]}
+  - id: df1-read
+    title: Read MicroLogix / SLC data over DF1 serial
+    steps:
+    - tool: df1_configure
+    - tool: pccc_read
+    needs: serial
+    open: {baudrate: 19200, framing: 8N1}
+    protocols: [df1]
+    explain: Sets up the DF1 link, then reads a data-table address.
+    ask:
+    - {name: dst, label: Processor node address, type: int, default: 1}
+    - {name: checksum, label: Error check, type: select, default: crc, options: [[crc, "CRC (default)"], [bcc, BCC]]}
+    - {name: address, label: Address, type: text, required: true, placeholder: N7:0}
+    - {name: count, label: Elements, type: int, default: 1}
+
+- id: plcs
+  title: Siemens, Omron, Mitsubishi, Beckhoff PLCs and OPC UA
+  recipes:
+  - id: s7-identify
+    title: Find and identify a Siemens S7 PLC
+    tool: s7_identify
+    needs: none
+    protocols: [s7comm]
+    explain: Tries the usual rack/slot combinations and reports the CPU order number, firmware and state. Nothing stays connected.
+    ask:
+    - {name: host, label: PLC IP address, type: text, required: true}
+  - id: s7-read
+    title: Read Siemens S7 memory (DB, M, I, Q)
+    steps:
+    - tool: s7_connect
+    - tool: s7_read
+    needs: tcp
+    open: {port: 102}
+    protocols: [s7comm]
+    quick: true
+    explain: >-
+      Reads PLC memory by address. S7-1200/1500: enable PUT/GET in the CPU properties and use non-optimised
+      data blocks, otherwise reads are refused.
+    ask:
+    - {name: rack, label: Rack, type: int, default: 0}
+    - {name: slot, label: Slot, type: int, default: 1, help: "S7-1200/1500: 1 (or 0). S7-300: 2."}
+    - {name: address, label: Address, type: text, required: true, placeholder: DB1.DBW0, help: "DB1.DBX0.3 bit, DB1.DBW2 word, DB1.DBD4 dword/real, MW10, IB0, QW4."}
+    - {name: count, label: Elements, type: int, default: 1}
+    - name: dtype
+      label: Show as
+      type: select
+      default: ""
+      options: [["", "Default for the address size"], [int, "INT"], [dint, "DINT"], [real, "REAL (needs a D address)"], [word, WORD], [byte, BYTE], [string, STRING], [hex, Hex]]
+  - id: s7-state
+    title: Siemens S7 CPU type and RUN/STOP state
+    steps:
+    - tool: s7_connect
+    - tool: s7_cpu_info
+    - tool: s7_cpu_state
+    needs: tcp
+    open: {port: 102}
+    protocols: [s7comm]
+    explain: Connects and reads the CPU order number, firmware and operating mode.
+    ask:
+    - {name: rack, label: Rack, type: int, default: 0}
+    - {name: slot, label: Slot, type: int, default: 1}
+  - id: fins-identify
+    title: Find and identify an Omron PLC (FINS)
+    tool: fins_identify
+    needs: none
+    protocols: [fins]
+    explain: Asks the PLC at this address for its model and version over FINS/UDP port 9600.
+    ask:
+    - {name: host, label: PLC IP address, type: text, required: true}
+  - id: fins-read
+    title: Read Omron PLC memory (D, CIO, W, H)
+    tool: fins_read
+    needs: net
+    open: {port: 9600, kind: udp}
+    protocols: [fins]
+    quick: true
+    explain: Reads memory words or bits over FINS. Open a UDP (or TCP) connection to port 9600 first.
+    ask:
+    - {name: address, label: Address, type: text, required: true, placeholder: D100, help: "D100 data memory, CIO0, W10, H5, A100, CIO0.05 (a bit)."}
+    - {name: count, label: Words, type: int, default: 1}
+    - name: dtype
+      label: Show as
+      type: select
+      default: uint16
+      options: [[uint16, Unsigned 16-bit], [int16, Signed 16-bit], [int32, Signed 32-bit], [float32, Float], [bcd, BCD], [hex, Hex], [ascii, Text]]
+  - id: mc-identify
+    title: Find and identify a Mitsubishi PLC (MC protocol)
+    tool: mc_identify
+    needs: none
+    protocols: [mc-protocol]
+    explain: Looks for an MC/SLMP port at this address (commonly 5000-5010) and reads the CPU model.
+    ask:
+    - {name: host, label: PLC IP address, type: text, required: true}
+  - id: mc-read
+    title: Read Mitsubishi PLC devices (D, M, X, Y)
+    steps:
+    - tool: mc_setup
+    - tool: mc_read
+    needs: tcp
+    open: {port: 5000}
+    protocols: [mc-protocol]
+    explain: The MC port number is set in the PLC's Ethernet settings; there is no fixed one.
+    ask:
+    - name: series
+      label: PLC series
+      type: select
+      default: q
+      options: [[q, "Q / L series"], [iqr, iQ-R], [fx5, "iQ-F (FX5U)"], [fx3, "FX3U-ENET"]]
+    - {name: device, label: Device, type: text, required: true, placeholder: D100, help: "D100, W1A0, R0 words; M10, X1F, Y20 bits."}
+    - {name: count, label: Count, type: int, default: 1}
+  - id: ads-identify
+    title: Find and identify a Beckhoff TwinCAT system
+    tool: ads_identify
+    needs: none
+    protocols: [ads]
+    explain: Reads the TwinCAT version and device name over ADS (TCP 48898). The PLC needs a route for this computer.
+    ask:
+    - {name: host, label: IP address, type: text, required: true}
+  - id: ads-read
+    title: Read a TwinCAT variable by name
+    steps:
+    - tool: ads_setup
+    - tool: ads_read_symbol
+    needs: tcp
+    open: {port: 48898}
+    protocols: [ads]
+    explain: >-
+      Reads a PLC variable by its full name. Before this works, add a static route for this computer in
+      TwinCAT (SYSTEM > Routes).
+    ask:
+    - {name: target_netid, label: PLC AMS NetId, type: text, help: "Empty = PLC IP + .1.1. The real one is shown in the TwinCAT tray icon."}
+    - {name: name, label: Variable, type: text, required: true, placeholder: MAIN.nCounter}
+  - id: hostlink-status
+    title: Omron PLC status over serial (Host Link)
+    tool: hostlink_status
+    needs: serial
+    open: {baudrate: 9600, framing: 7E2}
+    protocols: [omron-hostlink]
+    explain: Reads the operating mode and status. Omron's default serial settings are 9600 7E2, unit 0.
+    ask:
+    - {name: unit, label: Unit number, type: int, default: 0}
+  - id: hostlink-read
+    title: Read Omron PLC memory over serial (Host Link)
+    tool: hostlink_read
+    needs: serial
+    open: {baudrate: 9600, framing: 7E2}
+    protocols: [omron-hostlink]
+    explain: Reads words from DM, CIO, HR and other areas.
+    ask:
+    - name: area
+      label: Area
+      type: select
+      default: DM
+      options: [[DM, Data memory (DM/D)], [CIO, CIO / IR], [HR, Holding (HR)], [AR, Auxiliary (AR)], [LR, Link (LR)], [TC, Timer/counter values]]
+    - {name: address, label: First word, type: int, default: 0}
+    - {name: count, label: Words, type: int, default: 1}
+    - {name: unit, label: Unit number, type: int, default: 0}
+  - id: fx-enq
+    title: Check the link to a Mitsubishi FX PLC
+    tool: fx_enq
+    needs: serial
+    open: {baudrate: 9600, framing: 7E1}
+    protocols: [mitsubishi-fx-port]
+    explain: Sends ENQ to the programming port and expects ACK. FX programming ports use 9600 7E1 (RS-422; needs an FX programming cable).
+  - id: fx-read
+    title: Read Mitsubishi FX devices (programming port)
+    tool: fx_read
+    needs: serial
+    open: {baudrate: 9600, framing: 7E1}
+    protocols: [mitsubishi-fx-port]
+    explain: Reads D, T, C, M, X, Y or S devices. X and Y numbers are octal.
+    ask:
+    - {name: device, label: Device, type: text, required: true, placeholder: D0}
+    - {name: count, label: Count, type: int, default: 1}
+  - id: fx-link-read
+    title: Read Mitsubishi FX devices (RS-485 computer link)
+    tool: fx_link_read
+    needs: serial
+    protocols: [mitsubishi-computer-link]
+    explain: For FX PLCs with an FX-485 board set to the computer link (dedicated) protocol.
+    ask:
+    - {name: device, label: Device, type: text, required: true, placeholder: D0}
+    - {name: count, label: Count, type: int, default: 1}
+    - {name: station, label: Station number, type: int, default: 0}
+  - id: ppi-scan
+    title: Find Siemens S7-200 stations (PPI)
+    tool: ppi_scan
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [siemens-ppi]
+    explain: Sends a status request to each PPI address. S7-200 defaults are 9600 8E1, PLC address 2.
+  - id: ppi-read
+    title: Read Siemens S7-200 memory (PPI)
+    tool: ppi_read
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [siemens-ppi]
+    explain: Reads bytes from V, M, I, Q or SM memory.
+    ask:
+    - {name: area, label: Area, type: select, default: V, options: [[V, V memory], [M, M (markers)], [I, Inputs], [Q, Outputs], [SM, Special memory]]}
+    - {name: offset, label: Byte address, type: int, default: 0, help: "VB100 = 100."}
+    - {name: length, label: Bytes, type: int, default: 2}
+    - {name: plc, label: PLC address, type: int, default: 2}
+  - id: opcua-endpoints
+    title: What does this OPC UA server offer?
+    tool: opcua_endpoints
+    needs: none
+    protocols: [opc-ua]
+    explain: Lists the server's endpoints with security modes and login types.
+    ask:
+    - {name: url, label: Server URL, type: text, required: true, default: "opc.tcp://192.168.0.10:4840", help: "Kepware 49320, Ignition 62541, Siemens S7-1500 4840."}
+  - id: opcua-browse
+    title: Browse an OPC UA server
+    tool: opcua_browse
+    needs: none
+    protocols: [opc-ua]
+    explain: Lists the children of a node with their current values (anonymous login). Start at i=85 (Objects).
+    ask:
+    - {name: session, label: Server URL, type: text, required: true, default: "opc.tcp://192.168.0.10:4840"}
+    - {name: node_id, label: Node, type: text, default: i=85, help: "i=85 is the Objects folder. Vendor tags are often under ns=2;s=..."}
+  - id: opcua-read
+    title: Read an OPC UA value
+    steps:
+    - tool: opcua_connect
+    - tool: opcua_read
+      bind: {session: session}
+    - tool: opcua_disconnect
+      bind: {session: session}
+    needs: none
+    protocols: [opc-ua]
+    explain: Connects anonymously, reads one node's value, type and timestamp, and disconnects.
+    ask:
+    - {name: url, label: Server URL, type: text, required: true, default: "opc.tcp://192.168.0.10:4840"}
+    - {name: node_id, label: Node id, type: text, required: true, placeholder: "ns=2;s=Channel1.Device1.Tag1"}
+
+- id: drives
+  title: Drives (Siemens USS, Danfoss, Mitsubishi)
+  recipes:
+  - id: uss-read
+    title: Read a Siemens drive parameter (USS)
+    tool: uss_transact
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [siemens-uss]
+    explain: >-
+      For MICROMASTER, SINAMICS V20/G110/G120 on RS-485 with USS. Also sends the "ready, not running" control
+      word 047E, which does not start the drive.
+    ask:
+    - {name: address, label: Drive address, type: int, default: 0, help: "Set in P2011."}
+    - {name: read_parameter, label: Parameter number, type: int, default: 21, help: "r0021 = output frequency, r0027 = current."}
+    - {name: index, label: Index, type: int, default: 0}
+  - id: danfoss-read
+    title: Read a Danfoss drive parameter
+    tool: danfoss_read_parameter
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [danfoss-fc]
+    explain: For Danfoss VLT/FC drives with parameter 8-30 Protocol = FC. Defaults 9600 8E1, address 1.
+    ask:
+    - {name: parameter, label: Parameter, type: text, required: true, default: "16-13", help: "As printed in the manual: 16-13 frequency, 16-14 current, 16-10 power."}
+    - {name: address, label: Drive address, type: int, default: 1}
+  - id: danfoss-status
+    title: Read a Danfoss drive's status word
+    tool: danfoss_control
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [danfoss-fc]
+    args: {command: status}
+    explain: Decodes the status word (ready, running, fault, warning...). Does not send commands.
+    ask:
+    - {name: address, label: Drive address, type: int, default: 1}
+  - id: mitsu-inv-status
+    title: Read a Mitsubishi inverter's status
+    tool: mitsu_inv_status
+    needs: serial
+    open: {baudrate: 19200, framing: 8E2}
+    protocols: [mitsubishi-inverter]
+    explain: Running, direction, fault, frequency, current and voltage from FR-E700/E800, FR-D700, FR-A800 on RS-485.
+    ask:
+    - {name: station, label: Station number, type: int, default: 0}
+
+- id: building
+  title: Building automation, UPS and network gear
+  recipes:
+  - id: snmp-identify
+    title: Identify a network device or UPS card (SNMP)
+    tool: snmp_identify
+    needs: udp
+    open: {port: 161}
+    protocols: [snmp]
+    quick: true
+    explain: Reads description, vendor, uptime, name and location. Open a UDP connection to port 161 first.
+    ask:
+    - {name: community, label: Community, type: text, default: public, help: "Like a password; public is the usual read-only default."}
+  - id: snmp-walk
+    title: List values from an SNMP device
+    tool: snmp_walk
+    needs: udp
+    open: {port: 161}
+    protocols: [snmp]
+    explain: Reads every value below a starting point.
+    ask:
+    - name: oid
+      label: Start at
+      type: select
+      default: "1.3.6.1.2.1.1"
+      options: [["1.3.6.1.2.1.1", "System information"], ["1.3.6.1.2.1.2.2", "Network interfaces (status, errors)"], ["1.3.6.1.2.1.33", "Standard UPS values"], ["1.3.6.1.4.1.318.1.1.1", "APC UPS values"]]
+    - {name: community, label: Community, type: text, default: public}
+    - {name: max_rows, label: At most, type: int, default: 200}
+  - id: snmp-get
+    title: Read specific SNMP values
+    tool: snmp_get
+    needs: udp
+    open: {port: 161}
+    protocols: [snmp]
+    explain: Reads the OIDs you give (numbers or names such as sysName.0).
+    ask:
+    - {name: oids, label: OIDs, type: texts, required: true, default: [sysName.0, sysUpTime.0], help: "Comma separated."}
+    - {name: community, label: Community, type: text, default: public}
+  - id: bacnet-device-info
+    title: Identify a BACnet controller
+    tool: bacnet_device_info
+    needs: udp
+    open: {port: 47808}
+    protocols: [bacnet-ip]
+    explain: Reads name, vendor, model and firmware of a BACnet device. Find the device instance with "Find BACnet controllers".
+    ask:
+    - {name: device_instance, label: Device instance, type: int, required: true}
+  - id: bacnet-objects
+    title: List a BACnet controller's points
+    tool: bacnet_object_list
+    needs: udp
+    open: {port: 47808}
+    protocols: [bacnet-ip]
+    explain: Lists the inputs, outputs and values in the controller with names and present values.
+    ask:
+    - {name: device_instance, label: Device instance, type: int, required: true}
+    - {name: max_objects, label: At most, type: int, default: 200}
+  - id: bacnet-read
+    title: Read one BACnet value
+    tool: bacnet_read_property
+    needs: udp
+    open: {port: 47808}
+    protocols: [bacnet-ip]
+    explain: Reads one property of one object, e.g. the present value of analog input 1.
+    ask:
+    - name: object_type
+      label: Object type
+      type: select
+      default: AI
+      options: [[AI, Analog input], [AO, Analog output], [AV, Analog value], [BI, Binary input], [BO, Binary output], [BV, Binary value], [MSV, Multi-state value]]
+    - {name: instance, label: Object number, type: int, default: 1}
+    - {name: property, label: Property, type: text, default: present-value, help: "present-value, object-name, units, status-flags, description."}
+  - id: mstp-listen
+    title: Listen to a BACnet MS/TP trunk
+    tool: mstp_listen
+    needs: serial
+    open: {baudrate: 38400, framing: 8N1}
+    protocols: [bacnet-mstp]
+    explain: Listens without sending and reports which controllers pass the token, which answer, errors and hints. Usually 38400 or 76800 baud.
+    ask:
+    - {name: seconds, label: Listen for (s), type: float, default: 5}
+  - id: knx-describe
+    title: Describe a KNX IP interface
+    tool: knx_describe
+    needs: none
+    protocols: [knxnet-ip]
+    explain: Reads device information and supported services from one KNX IP interface or router.
+    ask:
+    - {name: host, label: IP address, type: text, required: true}
+
+- id: scada
+  title: Utility telecontrol (DNP3, IEC 60870-5)
+  recipes:
+  - id: dnp3-link
+    title: Is a DNP3 outstation answering?
+    steps:
+    - tool: dnp3_configure
+    - tool: dnp3_link_status
+    needs: any
+    open: {port: 20000}
+    protocols: [dnp3]
+    explain: Sends a harmless link-status request. An answer proves the address, wiring and settings are right.
+    ask: &dnp3_ask
+    - {name: master, label: Our (master) address, type: int, default: 1}
+    - {name: outstation, label: Outstation address, type: int, default: 10, help: "Set in the device; find it with 'Find DNP3 outstation addresses'."}
+  - id: dnp3-scan
+    title: Find DNP3 outstation addresses
+    tool: dnp3_scan
+    needs: any
+    open: {port: 20000}
+    protocols: [dnp3]
+    explain: Sends a link-status request to each address and lists those that answer.
+    ask:
+    - {name: first, label: First address, type: int, default: 0}
+    - {name: last, label: Last address, type: int, default: 100}
+  - id: dnp3-poll
+    title: Read all data from a DNP3 outstation
+    steps:
+    - tool: dnp3_configure
+    - tool: dnp3_integrity_poll
+    needs: any
+    open: {port: 20000}
+    protocols: [dnp3]
+    explain: "Integrity poll (events, then all static data): binary and analog inputs, counters, outputs, with quality flags. Read-only."
+    ask: *dnp3_ask
+  - id: iec104-gi
+    title: Read all data from an IEC 104 station
+    steps:
+    - tool: iec104_start
+    - tool: iec104_interrogation
+    needs: tcp
+    open: {port: 2404}
+    protocols: [iec60870-5-104]
+    explain: Starts data transfer and sends a general interrogation; the station sends every point. Many RTUs accept only configured client IPs.
+    ask:
+    - {name: common_address, label: Station (common) address, type: int, default: 1}
+  - id: iec101-gi
+    title: Read all data from an IEC 101 station (serial)
+    steps:
+    - tool: iec101_configure
+    - tool: iec101_link_init
+    - tool: iec101_interrogation
+    needs: serial
+    open: {baudrate: 9600, framing: 8E1}
+    protocols: [iec60870-5-101]
+    explain: Sets the addresses, starts the link and sends a general interrogation. Link settings must match the station exactly.
+    ask:
+    - {name: link_address, label: Link address, type: int, default: 1}
+    - {name: common_address, label: Common address, type: int, default: 1}
+
+- id: instruments
+  title: Instruments, transmitters, meters, sensors
+  recipes:
+  - id: scpi-idn
+    title: Ask an instrument who it is (*IDN?)
+    tool: scpi_query
+    needs: stream
+    open: {port: 5025}
+    protocols: [scpi]
+    quick: true
+    args: {command: "*IDN?"}
+    explain: Works with most meters, scopes, power supplies and generators over USB-serial, RS-232 or LAN (port 5025).
+  - id: scpi-query
+    title: Send a SCPI command
+    tool: scpi_query
+    needs: stream
+    open: {port: 5025}
+    protocols: [scpi]
+    explain: Commands ending in ? wait for the answer.
+    ask:
+    - {name: command, label: Command, type: text, required: true, default: "MEAS:VOLT:DC?", help: "MEAS:VOLT:DC?, MEAS:CURR?, SYST:ERR?, *RST"}
+  - id: scpi-errors
+    title: Read an instrument's error queue
+    tool: scpi_query
+    needs: stream
+    open: {port: 5025}
+    protocols: [scpi]
+    args: {command: "SYST:ERR?"}
+    explain: Shows the oldest error; 0 means no error.
+  - id: gpib-scan
+    title: Find GPIB instruments (Prologix / AR488)
+    tool: gpib_scan
+    needs: stream
+    protocols: [gpib]
+    explain: Asks every GPIB address for *IDN? through a Prologix GPIB-USB/Ethernet or AR488 controller. Takes about 20 s.
+  - id: gpib-query
+    title: Send a command to a GPIB instrument
+    tool: gpib_query
+    needs: stream
+    protocols: [gpib]
+    explain: Sends a command to one address through the controller and reads the answer for queries.
+    ask:
+    - {name: address, label: GPIB address, type: int, required: true, default: 22}
+    - {name: command, label: Command, type: text, required: true, default: "*IDN?"}
+  - id: hart-scan
+    title: Find HART transmitters
+    tool: hart_scan
+    needs: serial
+    open: {baudrate: 1200, framing: 8O1}
+    protocols: [hart]
+    explain: Asks HART addresses 0-15 through a HART modem. A single transmitter on a loop is normally address 0. The loop needs 250 ohm resistance.
+  - id: hart-variables
+    title: Read a HART transmitter's values
+    tool: hart_read_variables
+    needs: serial
+    open: {baudrate: 1200, framing: 8O1}
+    protocols: [hart]
+    explain: Loop current and the primary, secondary, tertiary and fourth variables with units.
+    ask:
+    - {name: address, label: Polling address, type: int, default: 0}
+  - id: mbus-scan
+    title: Find M-Bus meters
+    tool: mbus_scan
+    needs: serial
+    open: {baudrate: 2400, framing: 8E1}
+    protocols: [mbus]
+    explain: Asks M-Bus primary addresses and lists the meters that answer. Needs an M-Bus master (level converter).
+    ask:
+    - {name: first, label: First address, type: int, default: 0}
+    - {name: last, label: Last address, type: int, default: 250}
+  - id: mbus-read
+    title: Read an M-Bus meter
+    tool: mbus_read
+    needs: serial
+    open: {baudrate: 2400, framing: 8E1}
+    protocols: [mbus]
+    explain: Reads and decodes every value the meter reports (energy, volume, flow, temperatures, dates).
+    ask:
+    - {name: address, label: Primary address, type: int, default: 254, help: "254 = whichever meter is connected (only one meter on the bus)."}
+  - id: iec62056-readout
+    title: Read an electricity/heat/gas meter (optical probe)
+    tool: iec62056_readout
+    needs: serial
+    open: {baudrate: 300, framing: 7E1}
+    protocols: [iec62056-21]
+    explain: Reads the meter through an IEC 62056-21 optical probe stuck on its optical port. Returns values by OBIS code (1.8.0 = energy imported).
+  - id: sdi12-scan
+    title: Find SDI-12 sensors
+    tool: sdi12_scan
+    needs: serial
+    protocols: [sdi12]
+    explain: Asks addresses 0-9 through an SDI-12 adapter and lists the sensors that answer.
+  - id: sdi12-measure
+    title: Take an SDI-12 measurement
+    tool: sdi12_measure
+    needs: serial
+    protocols: [sdi12]
+    explain: Starts a measurement on one sensor and collects the values (waits as long as the sensor asks).
+    ask:
+    - {name: address, label: Sensor address, type: text, default: "0"}
+
+- id: offline
+  title: Decode bytes you already have (no connection)
+  recipes:
+  - id: analyze-data
+    title: What protocol is this data?
+    tool: analyze_data
+    needs: none
+    explain: Paste bytes from a log or capture; recognises Modbus, NMEA, USS, text and others and explains the frames.
+    ask:
+    - {name: data, label: Data, type: text, required: true, placeholder: 01 03 02 00 0B F8 43}
+    - {name: format, label: Written as, type: select, default: hex, options: [[hex, Hex], [ascii, Text]]}
+  - id: checksum-identify
+    title: Which checksum does this frame use?
+    tool: checksum_identify
+    needs: none
+    explain: For vendor protocols. Give a complete frame including the check bytes at the end.
+    ask:
+    - {name: frame, label: Frame (hex), type: text, required: true}
+  - id: checksum-compute
+    title: Calculate a checksum or CRC
+    tool: checksum_compute
+    needs: none
+    explain: Computes every known CRC and checksum of the data (or one you name).
+    ask:
+    - {name: data, label: Data (hex), type: text, required: true}
+    - {name: algorithm, label: Algorithm, type: text, help: "Empty = all. crc16_modbus, crc16_ccitt_false, crc32, sum8, xor8, lrc..."}
+  - id: decode-registers
+    title: Convert register values (float, 32-bit, text)
+    tool: decode_registers
+    needs: none
+    explain: Turns raw 16-bit register values into floats, 32-bit numbers or text.
+    ask:
+    - {name: registers, label: Register values, type: ints, required: true, placeholder: "16968, 0", help: "Comma separated, as read."}
+    - name: dtype
+      label: Convert to
+      type: select
+      default: float32
+      options: [[float32, Float], [int32, Signed 32-bit], [uint32, Unsigned 32-bit], [int16, Signed 16-bit], [float64, Double], [ascii, Text], [hex, Hex]]
+    - {name: word_order, label: Word order, type: select, default: big, options: [[big, High word first], [little, Low word first]]}
+  - id: can-describe
+    title: What is this CAN frame?
+    tool: can_describe_frame
+    needs: none
+    explain: Guesses which protocol a CAN frame belongs to (OBD-II, UDS, J1939, CANopen, NMEA 2000, DeviceNet) and decodes it.
+    ask:
+    - {name: can_id, label: CAN id, type: int, required: true, placeholder: 0x18FEEE00}
+    - {name: data, label: Data (hex), type: text, default: ""}
+  - id: obd-decode
+    title: Decode an OBD-II value
+    tool: obd_decode
+    needs: none
+    explain: Converts the data bytes of one live-data PID to a value with units.
+    ask:
+    - {name: pid, label: PID, type: int, required: true, default: 12, help: "12 rpm, 13 speed, 5 coolant."}
+    - {name: data, label: Data bytes (hex), type: text, required: true, placeholder: 1A F8}

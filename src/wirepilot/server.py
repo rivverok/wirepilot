@@ -3,7 +3,8 @@
 HTTP layout:
   /mcp              MCP streamable HTTP endpoint (Bearer token when a token is set)
   /                 web terminal (static page)
-  /api/tools        tool list with descriptions and parameters
+  /api/tools        tool index (areas, families) and every tool's description and parameters
+  /api/recipes      pre-made commands (recipes.yaml)
   /api/tool/<name>  POST JSON arguments, returns the tool result
 """
 
@@ -13,6 +14,7 @@ import functools
 import hmac
 import inspect
 import json
+import re
 import socket
 import sys
 from pathlib import Path
@@ -27,31 +29,30 @@ from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from . import __version__
 from .connection import ConnectionManager
+from .catalog import AREAS, ENTRY_TOOLS, family_of, one_line
 from .tools import ToolFailure, build_toolbox
 
-INSTRUCTIONS = """\
-WirePilot gives you the physical links of the machine it runs on (a PC or a Raspberry Pi):
-serial ports (RS-232/485/422/TTL through USB adapters), CAN, I2C/SPI (Pi), TCP/UDP, plus protocol
-stacks (Modbus RTU/ASCII/TCP, CANopen, SCPI, Siemens USS), analysis and troubleshooting routines,
-and a library of devices, adapters and hookup guides.
+INSTRUCTIONS = """WirePilot drives the physical links of the machine it runs on (a PC or a Raspberry Pi): serial ports
+(RS-232/485/422/TTL through USB adapters), CAN, TCP/UDP and I2C/SPI, with protocol stacks for Modbus, CANopen,
+J1939, OBD-II/UDS, Allen-Bradley, Siemens, Omron, Mitsubishi, Beckhoff, DNP3, IEC 60870-5, BACnet, SNMP, HART,
+M-Bus, SCPI/GPIB and more, diagnostics, and a library of devices, adapters and hookup guides.
+
+Only the entry tools are listed. The other tools are found through a table of contents and called with run_tool:
+- find_tools("what you want to do") returns the best matches, one line each.
+- tool_index() returns areas; tool_index("<area or family>") returns its tools, one line each.
+- describe_tools([names]) returns the parameters of only those tools; run_tool(name, arguments) calls one.
+Do not describe whole areas: look up the few tools you need.
 
 Typical session:
-1. hookup_guide(device) if the user names a device: tells them which adapter and wiring to use.
-2. list_ports() to find the adapter (it is identified by USB id).
-3. open_serial / open_can / open_tcp -> connection id.
-4. Unknown settings: modbus_line_scan (Modbus devices), autobaud (devices that talk or answer a probe).
-5. Talk: modbus_read/write, canopen_*, scpi_query, transact/send/read for anything else.
-6. When something is wrong: analyze_traffic, traffic_log, loopback_test, checksum_identify.
+1. hookup_guide(device) when the user names a device: adapter, wiring, device settings, line settings, and
+   `commands` (tool + arguments ready to run with run_tool once a connection is open).
+2. list_ports(), then open_serial / open_tcp / open_udp / open_can; the result is a connection id.
+3. Unknown line settings: find_tools("find baud rate") (autobaud, modbus_line_scan).
+4. Talk with the protocol's tools, or transact for anything else. Problems: find_tools("analyze traffic").
 
-Protocol tools: the core tools are listed directly. Protocol stacks (Rockwell CIP/Logix/PCCC/DF1, Siemens S7, Omron FINS and
-Host Link, Mitsubishi MC/FX, Beckhoff ADS, DNP3, IEC 60870-5, BACnet, SNMP, HART, M-Bus, GPIB, OBD-II/UDS/J1939, DeviceNet,
-OPC UA and more) are reached with list_toolsets -> describe_tools(toolset) -> run_tool(name, arguments), unless the
-server was started with --toolsets, in which case they are listed directly. A library protocol entry's `tools` field
-names the tools that apply.
-
-Rules: writes to drives and machinery can move things. Ask the user before modbus_write, canopen_sdo_write,
-canopen_nmt start, or sending run commands. Library entries marked verified=false have not been checked on
-hardware; tell the user to confirm pinouts against the manual. Close connections you opened when done.
+Rules: writes to drives and machinery can move things. Ask the user before any write, control, NMT start,
+clear-codes or run command. Library entries marked verified=false have not been checked on hardware; tell the
+user to confirm pinouts against the manual. Close connections you opened when done.
 """
 
 
@@ -66,22 +67,36 @@ def _mcp_wrap(fn: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 
+def exposed_tools(toolbox: Any, toolsets: list[str] | None = None) -> set[str]:
+    """Names listed to MCP clients: the entry tools, plus the tools of any toolset group, area or
+    family named in `toolsets` (CLI --toolsets). Everything stays callable through run_tool."""
+    exposed = set(ENTRY_TOOLS)
+    if not toolsets:
+        return exposed
+    areas = {a: fams for a, _about, fams in AREAS}
+    for name in toolsets:
+        n = name.strip().lower()
+        if n == "all":
+            raise ValueError("listing every tool is not offered: it puts about 200 KB of tool definitions into every AI session. Name groups, areas or families instead, or rely on find_tools / tool_index.")
+        if n in toolbox.groups and n != "core":
+            exposed |= set(toolbox.groups[n])
+        elif n in areas:
+            exposed |= {t for t in toolbox if family_of(t) in areas[n]}
+        elif any(family_of(t) == n for t in toolbox):
+            exposed |= {t for t in toolbox if family_of(t) == n}
+        else:
+            raise ValueError(f"unknown toolset {name!r}: give a group ({', '.join(g for g in toolbox.groups if g != 'core')}), an area ({', '.join(areas)}) or a family (tool_index shows them)")
+    return exposed
+
+
 def build_server(manager: ConnectionManager | None = None, toolsets: list[str] | None = None) -> tuple[MCPServer, dict[str, Callable[..., Any]], ConnectionManager]:
-    """toolsets: None = core tools plus the catalog (list_toolsets / describe_tools / run_tool reach
-    every protocol tool); ["all"] = every tool listed directly; [names] = core plus those groups directly.
-    All tools stay callable through run_tool either way."""
+    """MCP lists the entry tools only (catalog.ENTRY_TOOLS); find_tools / tool_index / describe_tools /
+    run_tool reach every other tool. toolsets: extra groups, areas or families to list directly."""
     manager = manager or ConnectionManager()
     toolbox = build_toolbox(manager)
-    if toolsets is None:
-        exposed = set(toolbox.groups["core"])
-    elif toolsets == ["all"]:
-        exposed = set(toolbox)
-    else:
-        unknown = set(toolsets) - set(toolbox.groups)
-        if unknown:
-            raise ValueError(f"unknown toolsets {sorted(unknown)}; available: {sorted(g for g in toolbox.groups if g != 'core')}")
-        exposed = set(toolbox.groups["core"]).union(*(toolbox.groups[g] for g in toolsets))
+    exposed = exposed_tools(toolbox, toolsets)
     server = MCPServer(name="wirepilot", version=__version__, instructions=INSTRUCTIONS, log_level="WARNING")
+    server.wirepilot_toolbox = toolbox
     for name, fn in toolbox.items():
         if name in exposed:
             server.add_tool(_mcp_wrap(fn), name=name)
@@ -104,12 +119,38 @@ def build_server(manager: ConnectionManager | None = None, toolsets: list[str] |
     return server, toolbox, manager
 
 
+def _param_help(doc: str, name: str, names: list[str]) -> str:
+    """The part of a docstring that explains one parameter ("fc: 3 holding registers, ..."), if any."""
+    others = "|".join(re.escape(n) for n in names if n != name)
+    stop = rf"(?=\s(?:{others})\s*[:=]\s)|(?=\.\s+(?:{others})\b)" if others else r"(?!x)x"
+    m = re.search(rf"(?:^|[\s(;,]){re.escape(name)}(?:/\w+)?\s*[:=]\s+(.+?)(?:{stop}|\.\s+[A-Z]|$)", " ".join(doc.split()))
+    return m.group(1).strip().rstrip(".,;") if m else ""
+
+
+def listing_size(server: MCPServer) -> dict[str, int]:
+    """How many tools MCP clients are shown and how many bytes of definitions that is."""
+    import asyncio
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(1) as ex:
+        listed = ex.submit(asyncio.run, server.list_tools()).result()
+    return {"tools": len(listed), "bytes": len(json.dumps([t.model_dump(exclude_none=True) for t in listed])), "all_tools": len(getattr(server, "wirepilot_toolbox", {}))}
+
+
 def _tool_schema(fn: Callable[..., Any]) -> dict[str, Any]:
     sig = inspect.signature(fn)
+    doc = inspect.getdoc(fn) or ""
+    names = list(sig.parameters)
     params = []
     for p in sig.parameters.values():
-        params.append({"name": p.name, "type": str(p.annotation).replace("typing.", ""), "default": None if p.default is inspect.Parameter.empty else p.default, "required": p.default is inspect.Parameter.empty})
-    return {"doc": inspect.getdoc(fn) or "", "params": params}
+        params.append({
+            "name": p.name,
+            "type": str(p.annotation).replace("typing.", ""),
+            "default": None if p.default is inspect.Parameter.empty else p.default,
+            "required": p.default is inspect.Parameter.empty,
+            "help": _param_help(doc, p.name, names),
+        })
+    return {"doc": doc, "summary": one_line(doc), "family": family_of(fn.__name__), "params": params}
 
 
 def add_web_routes(server: MCPServer, toolbox: dict[str, Callable[..., Any]]) -> None:
@@ -121,8 +162,20 @@ def add_web_routes(server: MCPServer, toolbox: dict[str, Callable[..., Any]]) ->
 
     @server.custom_route("/api/tools", methods=["GET"])
     async def tools_list(request: Request) -> Response:
-        groups = getattr(toolbox, "groups", {"core": list(toolbox)})
-        return JSONResponse({"version": __version__, "groups": groups, "tools": {n: _tool_schema(f) for n, f in toolbox.items()}})
+        from .catalog import FAMILIES
+
+        return JSONResponse({
+            "version": __version__,
+            "areas": [{"area": a, "about": about, "families": [{"family": f, "about": FAMILIES.get(f, "")} for f in fams]} for a, about, fams in AREAS],
+            "entry": ENTRY_TOOLS,
+            "tools": {n: _tool_schema(f) for n, f in toolbox.items()},
+        })
+
+    @server.custom_route("/api/recipes", methods=["GET"])
+    async def recipes_list(request: Request) -> Response:
+        from .recipes import load_recipes
+
+        return JSONResponse(load_recipes())
 
     @server.custom_route("/api/tool/{name}", methods=["POST"])
     async def tool_call(request: Request) -> Response:

@@ -45,8 +45,8 @@
   <text x="716" y="107" class="s">/  and  /api/tool/&lt;name&gt;</text>
 
   <rect x="360" y="146" width="660" height="60" class="core"/>
-  <text x="376" y="172" class="t">Toolbox: 269 tools (51 core + 6 protocol toolsets), shared by MCP, web, CLI</text>
-  <text x="376" y="193" class="s">MCP lists core + catalog (list_toolsets, describe_tools, run_tool) unless --toolsets</text>
+  <text x="376" y="172" class="t">Toolbox: 270 tools (52 core + 6 protocol toolsets), shared by MCP, web, CLI</text>
+  <text x="376" y="193" class="s">MCP lists 14 entry tools; the rest via find_tools / tool_index / describe_tools / run_tool</text>
 
   <rect x="360" y="228" width="210" height="120" class="box"/>
   <text x="376" y="254" class="t">Protocol stacks</text>

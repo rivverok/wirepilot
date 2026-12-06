@@ -1,6 +1,6 @@
 """WirePilot: communications terminal, protocol stacks, diagnostics and an MCP server for serial, CAN, I2C and Ethernet devices."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 APP_NAME = "WirePilot"  # shown in the tray, window titles and installer
 APP_SLUG = "wirepilot"  # settings folder, autostart entry, MCP server name

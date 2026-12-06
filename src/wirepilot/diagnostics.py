@@ -50,23 +50,46 @@ def list_ports() -> dict[str, Any]:
         if sys.platform.startswith("linux") and p.device in ("/dev/ttyAMA0", "/dev/ttyS0", "/dev/serial0"):
             entry["adapter"] = {"id": "pi-uart", "name": "Raspberry Pi on-board UART (3.3 V TTL, GPIO14 TX / GPIO15 RX)"}
         ports.append({k: v for k, v in entry.items() if v not in (None, "", "n/a")})
-    out: dict[str, Any] = {"serial": ports, "platform": sys.platform}
+    out: dict[str, Any] = {"serial": ports, "platform": sys.platform, "can": can_adapters(ports)}
     if sys.platform.startswith("linux"):
-        cans = []
+        out["i2c"] = sorted(glob.glob("/dev/i2c-*"))
+        out["spi"] = sorted(glob.glob("/dev/spidev*"))
+    else:
+        out["can_note"] = "CAN adapters are not serial ports on Windows: open them with open_can (interface pcan, gs_usb, kvaser, vector, ixxat or slcan). Adapters found by their drivers are listed under can."
+    return out
+
+
+def can_adapters(serial_ports: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """CAN interfaces that can be opened here: SocketCAN on Linux; on Windows the adapters whose
+    vendor drivers report them (PEAK, candleLight/gs_usb, Kvaser, Vector, IXXAT); and serial ports
+    whose USB id belongs to a CAN adapter (slcan firmware)."""
+    found: list[dict[str, Any]] = []
+    if sys.platform.startswith("linux"):
         for path in glob.glob("/sys/class/net/*"):
             try:
                 if open(os.path.join(path, "type")).read().strip() == "280":
                     name = os.path.basename(path)
                     state = open(os.path.join(path, "operstate")).read().strip()
-                    cans.append({"interface": "socketcan", "channel": name, "state": state, "hint": None if state == "up" else f"sudo ip link set {name} up type can bitrate 500000"})
+                    found.append({"interface": "socketcan", "channel": name, "state": state, "label": f"{name} (SocketCAN)", "hint": None if state in ("up", "unknown") else f"sudo ip link set {name} up type can bitrate 500000"})
             except OSError:
                 pass
-        out["can"] = cans
-        out["i2c"] = sorted(glob.glob("/dev/i2c-*"))
-        out["spi"] = sorted(glob.glob("/dev/spidev*"))
     else:
-        out["can_note"] = "On Windows, CAN adapters are not serial ports: open them with kind=can and interface pcan / gs_usb / kvaser / slcan."
-    return out
+        import logging
+
+        logging.getLogger("can").setLevel(logging.CRITICAL)  # python-can logs a warning per missing vendor DLL
+        names = {"pcan": "PEAK PCAN-USB", "gs_usb": "candleLight / CANable (gs_usb)", "kvaser": "Kvaser", "vector": "Vector", "ixxat": "IXXAT"}
+        try:
+            import can
+
+            for cfg in can.detect_available_configs(list(names)):
+                ch = cfg.get("channel")
+                found.append({"interface": cfg["interface"], "channel": str(ch), "label": f"{names.get(cfg['interface'], cfg['interface'])} {ch}"})
+        except Exception:  # missing drivers or libusb: nothing to report
+            pass
+    for p in serial_ports or []:
+        if any("can" in (a.get("provides") or []) for a in p.get("possible_adapters", [])):
+            found.append({"interface": "slcan", "channel": f"{p['port']}@115200", "label": f"{p['possible_adapters'][0]['name']} on {p['port']} (slcan)"})
+    return found
 
 
 # --------------------------------------------------------------------------- autobaud

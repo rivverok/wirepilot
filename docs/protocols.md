@@ -25,19 +25,20 @@ The map is generated from the library (`python scripts/gen_protocol_map.py`), so
 | CAN, automotive, OPC UA | ISO-TP, OBD-II, UDS, J1939 (transport, DM1, address claim), NMEA 2000, DeviceNet (explicit messaging, identity, scan), CANopen PDO maps and LSS, ELM327, OPC UA client (optional `asyncua`) | `can_auto` |
 | Core (from the first version) | Modbus RTU/ASCII/TCP, CANopen SDO/NMT, SCPI, Siemens USS framing, NMEA 0183 recognition | core |
 
-269 tools in total: 51 core tools and 218 in the six protocol toolsets.
+270 tools in total: 52 core tools and 218 in the six protocol toolsets.
 
 ## How an AI reaches them
 
-Listing 269 tools would put about 230 KB of tool definitions into the AI's context before any work starts. By default the MCP server lists the 51 core tools, which include three catalog tools:
+The MCP server lists 14 entry tools. Everything else is found through a table of contents (see [mcp-clients.md](mcp-clients.md)):
 
 | Tool | Use |
 |---|---|
-| `list_toolsets` | groups with a summary and their tool names |
-| `describe_tools(toolset)` | full description and JSON parameter schema |
+| `find_tools(query)` | the tools matching what you want to do, one line each |
+| `tool_index(area or family)` | areas, or one area's / family's tools, one line each |
+| `describe_tools([names])` | full description and JSON parameter schema of only those tools |
 | `run_tool(name, arguments)` | call any tool |
 
-To list a group's tools directly, start the server with `--toolsets rockwell,plc_ethernet` (or `--toolsets all`). The web UI always shows every tool, grouped, in its "All tools" tab. The `tools` field of each library protocol entry names the tools that apply, so `hookup_guide` and `library_get` lead straight to them.
+Areas and families are defined in `src/wirepilot/catalog.py`; a new tool's family is its name prefix, and a test fails if that family has no summary or area. The web page has every tool under Commands, "Every tool (advanced)", and over 100 ready-made commands (`src/wirepilot/recipes.yaml`) on top. The `tools` field of each library protocol entry names the tools that apply, and `hookup_guide` returns ready-made commands for the device's protocol.
 
 ## Plan for the rest
 

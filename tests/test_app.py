@@ -26,10 +26,10 @@ def test_settings_defaults_and_validation(tmp_path):
         s.update({"port": 80})
     with pytest.raises(ValueError):
         s.update({"token": "short"})
-    changed = s.update({"allow_network": True, "toolsets": "rockwell, scada"})
-    assert set(changed) == {"allow_network", "toolsets"}
+    changed = s.update({"allow_network": True, "toolsets": ["all"]})  # old setting: ignored
+    assert set(changed) == {"allow_network"}
     assert s.host == "0.0.0.0" and len(s.token) >= 24 and s.effective_token == s.token
-    assert s.toolsets == ["rockwell", "scada"]
+    assert not hasattr(s, "toolsets")
     path = tmp_path / "settings.json"
     save_settings(s, path)
     assert json.loads(path.read_text(encoding="utf-8"))["allow_network"] is True
@@ -53,23 +53,24 @@ def runner():
 def test_app_settings_routes_and_restart(runner):
     base = f"http://127.0.0.1:{runner.port}"
     j = httpx.get(base + "/api/app/settings").json()
-    assert j["settings"]["toolsets"] == [] and j["info"]["running"]
+    assert j["info"]["running"] and "toolsets" not in j["settings"]
     assert "claude mcp add --transport http" in j["info"]["clients"]["claude_code_local"]
-    assert "rockwell" in j["info"]["toolsets_available"]
+    ai = j["info"]["ai_listing"]
+    assert ai["tools"] < 20 and ai["bytes"] < 12000 and ai["all_tools"] > 250
 
-    r = httpx.post(base + "/api/app/settings", json={"toolsets": ["rockwell"], "open_browser_on_start": False})
+    r = httpx.post(base + "/api/app/settings", json={"token": "a-new-token-value-123", "open_browser_on_start": False})
     assert r.status_code == 200 and r.json()["restarting"] is True
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         time.sleep(0.3)
         try:
-            if httpx.get(base + "/api/app/settings", timeout=1).json()["settings"]["toolsets"] == ["rockwell"]:
+            if httpx.get(base + "/api/app/settings", timeout=1).json()["settings"]["token"] == "a-new-token-value-123":
                 break
         except httpx.HTTPError:
             pass
     else:
         pytest.fail("server did not come back after restart")
-    assert runner.settings.toolsets == ["rockwell"]
+    assert runner.settings.open_browser_on_start is False
     assert httpx.post(base + "/api/app/settings", json={"port": 12}).status_code == 400
 
 
