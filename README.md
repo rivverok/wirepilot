@@ -12,7 +12,7 @@ It runs on a Windows PC or on a Raspberry Pi. On a Pi it sits next to the machin
 |---|---|
 | MCP server | Gives an AI client every tool: over stdio (same PC) or streamable HTTP at `/mcp` with a token (Pi on the network). Lists 14 entry tools (7 KB); the AI finds the rest through a table of contents (`find_tools`, `tool_index`). |
 | Web UI + JSON API | Browser page at `/`: terminal with live traffic, a Devices tab (wiring, settings, connect, ready-made commands per device), a Commands tab (over 100 ready-made commands by task, plus every tool with per-parameter help). Every tool is also at `/api/tool/<name>`. |
-| Toolbox | 270 tools, one implementation shared by MCP, the web UI and the CLI: 52 core tools plus six protocol toolsets. Ready-made commands in `recipes.yaml` sit on top of them. |
+| Toolbox | 270 tools, one implementation shared by MCP, the web UI and the CLI: 52 core tools plus six protocol toolsets. Ready-made commands in `recipes.yaml` sit on top of them, with searchable lists of standard objects, parameters and messages per protocol in `presets.yaml`. |
 | Protocol stacks | Over 40 protocols on serial, CAN, TCP and UDP: Rockwell CIP/EtherNet/IP, Logix tags, PCCC and DF1; Siemens S7; Omron FINS and Host Link; Mitsubishi MC/SLMP and FX; Beckhoff ADS; Modbus; DNP3; IEC 60870-5; BACnet; SNMP; HART; M-Bus; GPIB; OBD-II/UDS/J1939; DeviceNet; CANopen; NMEA 2000; OPC UA. See [docs/protocols.md](docs/protocols.md). |
 | Diagnostics | Port listing with adapter identification by USB id, autobaud, Modbus line scan (baud x framing x unit), unit and node scans, loopback test, industrial TCP port probe, EtherNet/IP discovery. |
 | Analysis | Recognises Modbus RTU/ASCII, NMEA, USS and text in captured traffic; measures response times; detects RS-485 echo; explains likely line faults (baud, parity, polarity); identifies unknown checksums. |
@@ -38,9 +38,10 @@ Downloads are on the [releases page](https://github.com/rivverok/wirepilot/relea
 
 | Desktop app | Does |
 |---|---|
-| Tray icon | Open terminal, Settings and AI connection, allow other computers, start with Windows, quit |
+| Tray icon | Open terminal, Settings and AI connection, allow other computers, start with Windows, check for updates, quit |
 | Settings page | Port; allow other computers to connect (a token is then required); what the AI is shown and how big it is; start with Windows (off by default); copy-paste setup lines for Claude Code and Claude Desktop |
 | Start with Windows | Off unless you turn it on, in the installer or in the app. Starts in the tray without opening the browser |
+| Updates | On by default: checks the GitHub releases every 3 hours, installs a new version silently and restarts; waits while a connection is open. Tray: Check for updates. Settings: switch, Check now, Update now. The Raspberry Pi service does not update itself yet |
 | Settings file | `%APPDATA%\wirepilot\settings.json`, log in `app.log` next to it |
 
 The Settings page only answers to requests from the same computer, even when other computers may use MCP.

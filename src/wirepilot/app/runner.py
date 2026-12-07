@@ -18,6 +18,7 @@ from typing import Any, Callable
 from .. import APP_NAME, APP_SLUG, __version__
 from . import autostart
 from .settings import AppSettings, save_settings
+from .updater import Updater
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 RESTART_KEYS = {"port", "allow_network", "token"}
@@ -55,6 +56,18 @@ class ServerRunner:
         self._mcp: Any = None
         self._listing: dict | None = None
         self._lock = threading.Lock()
+        # set by the tray: how to quit the app (for an update) and show a notification
+        self.quit_app: Callable[[], None] = lambda: None
+        self.notify: Callable[[str], None] = lambda msg: log(msg)
+        self.updater = Updater(enabled=lambda: self.settings.auto_update, busy=self.busy,
+                               quit_app=lambda: self.quit_app(), notify=lambda m: self.notify(m), on_change=lambda: self.on_change())
+
+    def busy(self) -> bool:
+        """True while a connection is open (an automatic update waits for that)."""
+        try:
+            return bool(self._manager is not None and self._manager.list())
+        except Exception:
+            return False
 
     # ---- addresses shown to the user -------------------------------------------------
     def local_url(self, path: str = "/") -> str:
@@ -91,6 +104,7 @@ class ServerRunner:
             "web": self.local_url("/"),
             "clients": clients,
             "autostart_supported": autostart.supported(),
+            "update": self.updater.status(),
             "ai_listing": self.ai_listing(),
         }
 
@@ -212,6 +226,34 @@ class ServerRunner:
             tok = self.settings.effective_token
             result["reload_url"] = f"http://127.0.0.1:{new_port}/" + (f"?token={tok}" if tok else "")
             return JSONResponse(result)
+
+        @server.custom_route("/api/app/update", methods=["GET"])
+        async def get_update(request: Request) -> JSONResponse:
+            refused = local_only(request)
+            if refused:
+                return refused
+            return JSONResponse(self.updater.status())
+
+        @server.custom_route("/api/app/update", methods=["POST"])
+        async def post_update(request: Request) -> JSONResponse:
+            """{"action": "check"} asks GitHub for the latest release; {"action": "install"} downloads it, installs it and restarts."""
+            refused = local_only(request)
+            if refused:
+                return refused
+            import anyio
+
+            try:
+                action = (await request.json()).get("action")
+            except (ValueError, AttributeError):
+                action = None
+            if action == "check":
+                return JSONResponse(await anyio.to_thread.run_sync(self.updater.check))
+            if action == "install":
+                try:
+                    return JSONResponse(await anyio.to_thread.run_sync(self.updater.install))
+                except RuntimeError as e:
+                    return JSONResponse({"error": str(e)}, status_code=400)
+            return JSONResponse({"error": 'action must be "check" or "install"'}, status_code=400)
 
 
 def log(msg: str) -> None:

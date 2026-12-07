@@ -60,17 +60,24 @@ def main(argv: list[str] | None = None) -> int:
     if not args.minimized and (settings.open_browser_on_start or runner.error):
         threading.Timer(0.5, webbrowser.open, (runner.local_url("/"),)).start()
 
+    runner.updater.start()
+
     if args.no_tray:
         print(f"{APP_NAME} running: {runner.local_url('/')}  (Ctrl+C to stop)")
+        done = threading.Event()
+        runner.quit_app = done.set
         try:
-            threading.Event().wait()
+            while not done.wait(1):
+                pass
         except KeyboardInterrupt:
             pass
+        runner.updater.stop()
         runner.stop()
         return 0
 
     from .tray import run_tray
 
     run_tray(runner)
+    runner.updater.stop()
     runner.stop()
     return 0

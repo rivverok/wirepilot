@@ -142,6 +142,9 @@ def decode_value(raw: bytes, dtype: str) -> Any:
         return raw.decode("latin-1").rstrip("\x00")
     if dtype in ("u8", "u16", "u32"):
         return int.from_bytes(raw, "little")
+    if dtype in ("i8", "i16", "i32"):
+        size = int(dtype[1:]) // 8
+        return int.from_bytes(raw[:size], "little", signed=True)
     return raw.hex(" ")
 
 

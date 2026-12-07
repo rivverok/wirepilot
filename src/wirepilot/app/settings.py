@@ -32,6 +32,7 @@ class AppSettings:
     token: str = ""
     start_with_windows: bool = False  # mirrors the OS autostart entry; default off
     open_browser_on_start: bool = True
+    auto_update: bool = True  # download and install new releases (waits while a connection is open)
 
     @property
     def host(self) -> str:

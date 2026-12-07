@@ -38,7 +38,7 @@ The MCP server lists 14 entry tools. Everything else is found through a table of
 | `describe_tools([names])` | full description and JSON parameter schema of only those tools |
 | `run_tool(name, arguments)` | call any tool |
 
-Areas and families are defined in `src/wirepilot/catalog.py`; a new tool's family is its name prefix, and a test fails if that family has no summary or area. The web page has every tool under Commands, "Every tool (advanced)", and over 100 ready-made commands (`src/wirepilot/recipes.yaml`) on top. The `tools` field of each library protocol entry names the tools that apply, and `hookup_guide` returns ready-made commands for the device's protocol.
+Areas and families are defined in `src/wirepilot/catalog.py`; a new tool's family is its name prefix, and a test fails if that family has no summary or area. The web page has every tool under Commands, "Every tool (advanced)", and over 120 ready-made commands (`src/wirepilot/recipes.yaml`) on top, whose fields offer searchable lists of the standard objects, parameters and messages of each protocol (`src/wirepilot/presets.yaml`). The `tools` field of each library protocol entry names the tools that apply, and `hookup_guide` returns ready-made commands for the device's protocol.
 
 ## Plan for the rest
 

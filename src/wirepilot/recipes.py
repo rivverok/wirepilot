@@ -9,8 +9,11 @@ recipes.yaml holds categories of recipes. A recipe is one tool call, or a few in
   open                      defaults for opening that connection: port, baudrate, framing, bitrate, kind
   protocols                 library protocol ids it applies to (device pages, hookup_guide)
   args                      fixed arguments
-  ask                       fields: {name, label, type, default?, required?, help?, placeholder?, options?}
+  ask                       fields: {name, label, type, default?, required?, help?, placeholder?, options?,
+                            choices?, choices_tag?}
                             type: int (hex accepted), float, text, bool, select, ints, texts, json
+                            choices: a pick list from presets.yaml (standard objects, parameters, messages),
+                            shown as a searchable drop-down that still accepts a typed value
   danger, confirm_arg       confirmation text; argument set to true once the user confirmed
   quick                     offered in the terminal for a connection of the right kind
   device_categories         only offered on device pages of these library categories (plc, ac-drive, ...)
@@ -72,8 +75,14 @@ def _load() -> dict[str, Any]:
 
 
 def load_recipes() -> dict[str, Any]:
-    """Everything the web UI needs: categories with their recipes, and the connection kinds per `needs`."""
-    return {"needs": NEEDS, "categories": copy.deepcopy(_load().get("categories", []))}
+    """Everything the web UI needs: categories with their recipes, the connection kinds per `needs`,
+    and the pick lists the recipe fields use."""
+    from . import presets
+
+    cats = copy.deepcopy(_load().get("categories", []))
+    used = {a["choices"] for c in cats for r in c["recipes"] for a in r["ask"] if a.get("choices")}
+    lists = {k: v for k, v in presets.all_lists().items() if k in used}
+    return {"needs": NEEDS, "categories": cats, "lists": lists}
 
 
 def all_recipes() -> list[dict[str, Any]]:
@@ -115,6 +124,8 @@ def validate(tools: dict[str, Callable[..., Any]], protocol_ids: set[str] | None
                 errors.append(f"{rid}: select {a.get('name')} has no options")
             if not a.get("label"):
                 errors.append(f"{rid}: field {a.get('name')} has no label")
+            if a.get("choices_tag") and not a.get("choices"):
+                errors.append(f"{rid}: field {a.get('name')} has choices_tag but no choices")
         for i, step in enumerate(r.get("steps", [])):
             fn = tools.get(step.get("tool", ""))
             if fn is None:
@@ -145,6 +156,9 @@ def validate(tools: dict[str, Callable[..., Any]], protocol_ids: set[str] | None
             for p in r.get("protocols", []):
                 if p not in protocol_ids:
                     errors.append(f"{rid}: unknown protocol {p!r}")
+    from . import presets
+
+    errors += presets.validate(all_recipes())
     return errors
 
 

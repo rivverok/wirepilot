@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import threading
 import webbrowser
 
 from .. import APP_NAME, __version__
@@ -53,6 +54,31 @@ def run_tray(runner: ServerRunner) -> None:
     def quit_app(icon, item) -> None:
         icon.stop()
 
+    def update_label(_item=None) -> str:
+        u = runner.updater
+        if u.state in ("available", "waiting") and u.latest:
+            return f"Update to {u.latest} now"
+        if u.state in ("checking", "downloading", "installing"):
+            return u.message or "Checking for updates…"
+        return "Check for updates"
+
+    def check_updates(icon, item) -> None:
+        u = runner.updater
+
+        def work() -> None:
+            if u.state in ("available", "waiting"):
+                try:
+                    u.install()
+                except RuntimeError as e:
+                    icon.notify(str(e), APP_NAME)
+                return
+            st = u.check()
+            icon.notify(st["message"] or "Checked for updates.", APP_NAME)
+            if st["state"] == "available" and st["can_install"] and st["auto_update"] and not runner.busy():
+                u.install()
+
+        threading.Thread(target=work, daemon=True).start()
+
     login_label = "Start with Windows" if sys.platform == "win32" else "Start at login"
     menu = pystray.Menu(
         pystray.MenuItem(f"{APP_NAME} {__version__}", None, enabled=False),
@@ -64,9 +90,12 @@ def run_tray(runner: ServerRunner) -> None:
         pystray.MenuItem("Allow other computers (MCP over the network)", toggle_network, checked=lambda item: runner.settings.allow_network),
         pystray.MenuItem(login_label, toggle_autostart, checked=lambda item: autostart.is_enabled(), visible=autostart.supported()),
         pystray.Menu.SEPARATOR,
+        pystray.MenuItem(update_label, check_updates),
         pystray.MenuItem("Quit", quit_app),
     )
     icon = pystray.Icon("app", make_icon(64), APP_NAME, menu)
+    runner.quit_app = icon.stop
+    runner.notify = lambda msg: icon.notify(msg, APP_NAME)
     runner.on_change = lambda: (icon.update_menu(), setattr(icon, "title", f"{APP_NAME}: {status_text()}"))
     icon.title = f"{APP_NAME}: {status_text()}"
     icon.run()

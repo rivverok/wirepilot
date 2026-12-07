@@ -32,7 +32,7 @@ try:
 except ImportError:
     pass
 
-datas = collect_data_files(PKG, includes=["library/**/*.yaml", "web/*.html", "recipes.yaml"])
+datas = collect_data_files(PKG, includes=["library/**/*.yaml", "web/*.html", "recipes.yaml", "presets.yaml"])
 try:
     datas += collect_data_files("asyncua")
 except Exception:

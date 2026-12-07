@@ -507,7 +507,7 @@ def build_toolbox(manager: ConnectionManager, toolsets: list[str] | None = None)
 
     @tool
     def canopen_sdo_read(connection: str, node: int, index: int, subindex: int = 0, dtype: str = "hex") -> dict:
-        """SDO upload of one object. index e.g. 0x1008 (pass as integer 4104). dtype: u8, u16, u32, str, hex."""
+        """SDO upload of one object. index e.g. 0x1008 (pass as integer 4104). dtype: u8, u16, u32, i8, i16, i32 (signed), str, hex."""
         raw = canopen.sdo_upload(conn(connection), node, index, subindex)
         return {"node": node, "index": f"0x{index:04X}", "subindex": subindex, "raw": raw.hex(" "), "value": canopen.decode_value(raw, dtype)}
 

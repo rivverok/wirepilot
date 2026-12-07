@@ -73,6 +73,23 @@
   .cat .item:hover { background:#1a2533; }
   .cat .item.on { background:#132235; color:#fff; }
   .fam { margin:6px 0 2px 4px; font-size:12px; color:var(--dim); }
+  .cat .item.sub { padding:2px 8px 2px 22px; font-size:12px; color:var(--dim); }
+  .cat .item.sub .mono { color:var(--tx); margin-right:6px; }
+  .combo { position:relative; }
+  .combo-row { display:flex; gap:4px; }
+  .combo-row input { flex:1; }
+  .combo-row button { flex:0 0 auto; padding:2px 9px; }
+  .combo-panel { position:absolute; left:0; right:0; top:100%; z-index:30; background:#0b1016; border:1px solid var(--acc); border-radius:4px; max-height:360px; overflow:auto; margin-top:2px; box-shadow:0 8px 22px rgba(0,0,0,.55); }
+  .combo-panel .grp { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); padding:7px 8px 3px; position:sticky; top:0; background:#0b1016; border-bottom:1px solid var(--line); }
+  .combo-panel .opt { padding:5px 8px; cursor:pointer; display:grid; grid-template-columns:var(--vw, 10ch) 1fr; gap:1px 12px; border-bottom:1px solid #141c26; }
+  .combo-panel .opt.hi { background:#132235; }
+  .combo-panel .opt .v { font-family:ui-monospace, Consolas, monospace; font-size:12.5px; color:var(--tx); white-space:nowrap; }
+  .combo-panel .opt .d { grid-column:2; color:var(--dim); font-size:12px; }
+  .combo-panel .foot { padding:6px 8px; font-size:11px; color:var(--dim); }
+  .combo-panel .none { padding:8px; color:var(--dim); font-size:12px; }
+  .chosen { font-size:12px; margin-top:3px; color:var(--text); }
+  .chosen b { font-weight:600; }
+  .chosen span { color:var(--dim); }
   .open-form { border:1px dashed #33435a; border-radius:6px; padding:10px; margin:8px 0; }
   .open-form .row { flex-wrap:wrap; }
   .open-form .row > * { min-width:150px; }
@@ -168,6 +185,7 @@
   <section id="cmdPage" style="border-right:none">
     <div class="card"><h3>Commands</h3>
       <p>Ready-made commands grouped by task. Each one explains what it does, asks only for what it needs, and opens the right kind of connection for you if you have none.</p>
+      <p>Fields with a <b>▾</b> button have a searchable list of the standard objects, parameters and messages for that protocol (CANopen objects, OBD-II PIDs, SCPI commands, SNMP values, drive parameters...). Picking an entry fills in the related fields too. The search box on the left also finds list entries: try "heartbeat", "serial number" or "link speed".</p>
       <p>Not sure where to start? <a data-go="commands/list-ports">List serial ports and adapters</a>, <a data-go="commands/can-analyze">see what is on a CAN bus</a>, <a data-go="commands/modbus-line-scan">find an unknown Modbus device</a> or <a data-go="commands/tcp-probe">check what runs on an IP address</a>.</p>
       <p class="dim">"Every tool (advanced)" at the bottom of the list has all tools with every parameter.</p>
     </div>
@@ -187,6 +205,9 @@
     <label class="check"><input type="checkbox" id="setBrowser"><span>Open the terminal in the browser when the app starts</span></label>
     <div class="row" style="margin-top:12px;align-items:center"><button class="primary" id="saveSettings" style="flex:0 0 auto">Save</button><span id="setMsg" class="help"></span></div>
     <p class="help">Changing the port, network access or token restarts the server and closes open connections.</p>
+    <h2>Updates</h2>
+    <label class="check"><input type="checkbox" id="setUpdate"><span>Install updates automatically<small>Checks for a new release every 3 hours, installs it and restarts the app. Waits while a connection is open. Saved right away.</small></span></label>
+    <div id="updBox" class="card sub"><p id="updText"></p><div class="row" style="align-items:center"><button id="updCheck" style="flex:0 0 auto">Check now</button><button id="updInstall" class="primary hidden" style="flex:0 0 auto">Update now</button><span></span></div></div>
   </section>
   <section style="border-right:none">
     <h2>Connect an AI</h2>
@@ -510,6 +531,148 @@ function fieldValue(f, input) {
   return input.value;
 }
 
+// ------------------------------------------------------------------ pick lists (presets.yaml)
+function choiceText(list, v) { return list.hex && Number.isInteger(v) ? '0x' + v.toString(16).toUpperCase().padStart(list.hex, '0') : String(v); }
+function choiceList(f) {
+  const list = f.choices && S.recipes.lists ? S.recipes.lists[f.choices] : null;
+  if (!list) return null;
+  const ents = list.entries.map((e, i) => ({...e, i})).filter(e => !f.choices_tag || (e.tags || []).includes(f.choices_tag));
+  return {list, ents};
+}
+function entryHay(list, e) {
+  const t = choiceText(list, e.value);
+  return [e.show || '', t, t.replace(/^0x/, ''), String(e.value), e.label, e.detail || '', e.group || ''].join(' ');
+}
+function sameValue(f, list, e, token) {
+  if (token === '') return false;
+  if (f.type === 'int' || f.type === 'ints') { try { return parseInt0(token) === e.value; } catch { return false; } }
+  return token.toLowerCase() === String(e.value).toLowerCase();
+}
+// A text input with a searchable list under it. The input keeps working for values not in the list.
+function comboField(f, input, onPick, setMatches) {
+  const {list, ents} = choiceList(f);
+  const multi = f.type === 'ints' || f.type === 'texts';
+  const panel = h('div', {class: 'combo-panel hidden'});
+  const toggle = h('button', {type: 'button', title: 'Show the list (' + ents.length + ' entries)'}, '▾');
+  const note = h('div', {class: 'chosen'});
+  let shown = [], hi = -1, picked = null;
+  input.autocomplete = 'off';
+  if (!input.placeholder) input.placeholder = 'Type to search the list, or enter a value';
+  const tokens = () => multi ? input.value.split(',').map(x => x.trim()).filter(Boolean) : [input.value.trim()];
+  const lastToken = () => multi ? (input.value.split(',').pop() || '').trim() : input.value.trim();
+  // several entries can share a value (0x1018 sub 1-4): prefer the one whose `set` matches the other fields now
+  const fitsNow = e => !setMatches || setMatches(e);
+  const findEntry = tok => {
+    const cands = ents.filter(e => sameValue(f, list, e, tok));
+    if (picked && cands.includes(picked) && fitsNow(picked)) return picked;
+    return cands.find(fitsNow) || cands[0];
+  };
+  if (list.hex) input.value = tokens().map(t => /^\d+$/.test(t) ? choiceText(list, Number(t)) : t).join(', ');
+  function refreshNote() {
+    note.innerHTML = '';
+    const found = tokens().map(findEntry).filter(Boolean);
+    if (!found.length) return;
+    if (multi) { note.append(h('span', {}, found.map(e => e.label).join(' · '))); return; }
+    const e = found[0];
+    note.append(h('b', {}, e.label), e.detail ? h('span', {}, ' · ' + e.detail) : null);
+  }
+  function close() { panel.classList.add('hidden'); hi = -1; }
+  function setHi(i) {
+    const rows = panel.querySelectorAll('.opt');
+    if (!rows.length) return;
+    hi = Math.max(0, Math.min(rows.length - 1, i));
+    rows.forEach((r, k) => r.classList.toggle('hi', k === hi));
+    rows[hi].scrollIntoView({block: 'nearest'});
+  }
+  function render(all) {
+    const q = all ? '' : lastToken();
+    const exact = !all && ents.some(e => sameValue(f, list, e, q));
+    const matches = ents.filter(e => all || exact || !q || textMatches(entryHay(list, e), q.toLowerCase()));
+    shown = matches.slice(0, 300);
+    panel.innerHTML = '';
+    panel.style.setProperty('--vw', Math.min(24, Math.max(6, ...shown.map(e => (e.show || choiceText(list, e.value)).length))) + 1 + 'ch');
+    let group = null;
+    for (const e of shown) {
+      if ((e.group || '') !== group) { group = e.group || ''; if (group) panel.append(h('div', {class: 'grp'}, group)); }
+      const row = h('div', {class: 'opt'}, h('span', {class: 'v'}, e.show || choiceText(list, e.value)), h('span', {}, e.label), e.detail ? h('div', {class: 'd'}, e.detail) : null);
+      row.onmousedown = ev => { ev.preventDefault(); pick(e); };
+      panel.append(row);
+    }
+    if (!shown.length) panel.append(h('div', {class: 'none'}, 'Nothing in the list matches. The value you typed is used as it is.'));
+    panel.append(h('div', {class: 'foot'}, (matches.length > shown.length ? `First ${shown.length} of ${matches.length}; type to narrow. ` : `${matches.length} of ${ents.length} entries. `) + (list.source || list.title || '')));
+    panel.classList.remove('hidden');
+    hi = -1;
+    const cur = all ? findEntry(lastToken()) : null;
+    if (cur) { const k = shown.indexOf(shown.find(x => x.i === cur.i)); if (k >= 0) setHi(k); }
+  }
+  function pick(e) {
+    const text = choiceText(list, e.value);
+    if (multi) {
+      const have = input.value.split(',').map(x => x.trim()).filter(Boolean);
+      if (have.length && !findEntry(have[have.length - 1]) && !/^(0x[0-9a-f]+|\d+)$/i.test(have[have.length - 1])) have.pop();  // drop the search words
+      if (!have.some(t => findEntry(t) && findEntry(t).value === e.value)) have.push(text);
+      input.value = have.join(', ');
+    } else input.value = text;
+    picked = e;
+    if (onPick) onPick(e);
+    refreshNote();
+    close();
+  }
+  input.addEventListener('input', () => { picked = null; render(false); refreshNote(); });
+  input.addEventListener('focus', () => render(true));
+  input.addEventListener('blur', () => setTimeout(close, 120));
+  input.addEventListener('keydown', ev => {
+    const open = !panel.classList.contains('hidden');
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); if (!open) render(true); setHi(hi + 1); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); setHi(hi - 1); }
+    else if (ev.key === 'Enter' && open && hi >= 0) { ev.preventDefault(); pick(shown[hi]); }
+    else if (ev.key === 'Escape' && open) { ev.preventDefault(); close(); }
+  });
+  toggle.onclick = () => { if (panel.classList.contains('hidden')) { input.focus(); render(true); } else close(); };
+  input._refresh = refreshNote;
+  refreshNote();
+  return {
+    el: h('div', {class: 'combo'}, h('div', {class: 'combo-row'}, input, toggle), panel, note),
+    pick, entry: i => ents.find(e => e.i === i),
+    search: q => { input.value = q; picked = null; refreshNote(); input.focus(); render(false); },
+  };
+}
+function setField(f, inp, v) {
+  if (f.type === 'select') {
+    const key = JSON.stringify(v);
+    if (![...inp.options].some(o => o.value === key)) inp.prepend(h('option', {value: key}, String(v)));
+    inp.value = key;
+  } else if (f.type === 'bool') inp.checked = !!v;
+  else {
+    const list = f.choices && S.recipes.lists ? S.recipes.lists[f.choices] : null;
+    inp.value = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : (list ? choiceText(list, v) : String(v));
+    if (inp._refresh) inp._refresh();
+  }
+}
+// fields of one form: label, input (with its pick list), help; returns [[field, input]] and the combo boxes by name
+function buildFields(card, fields, prefill, labelOf) {
+  const inputs = [], combos = {};
+  const applySet = e => { for (const [k, v] of Object.entries(e.set || {})) { const pair = inputs.find(([g]) => g.name === k); if (pair) setField(pair[0], pair[1], v); } };
+  const setMatches = e => Object.entries(e.set || {}).every(([k, v]) => {
+    const pair = inputs.find(([g]) => g.name === k);
+    if (!pair) return true;
+    try { const cur = fieldValue({...pair[0], required: false}, pair[1]); return JSON.stringify(cur === undefined ? '' : cur) === JSON.stringify(v); } catch { return false; }
+  });
+  for (const f of fields) {
+    const inp = fieldInput(f, prefill[f.name]);
+    inputs.push([f, inp]);
+    let ctl = inp;
+    if (choiceList(f)) { combos[f.name] = comboField(f, inp, applySet, setMatches); ctl = combos[f.name].el; }
+    card.append(f.type === 'bool' ? h('label', {class: 'check'}, inp, h('span', {}, f.label, f.help ? h('small', {}, f.help) : null))
+      : h('div', {}, h('label', {}, labelOf ? labelOf(f) : [f.label, f.required ? ' *' : '']), ctl, f.help ? h('div', {class: 'help'}, f.help) : null));
+  }
+  // editing another field (e.g. the subindex) can change which list entry the note names
+  const refreshAll = () => inputs.forEach(([, i]) => i._refresh && i._refresh());
+  for (const [, i] of inputs) { i.addEventListener('change', refreshAll); i.addEventListener('input', () => { if (!i._refresh) refreshAll(); }); }
+  refreshAll();
+  return {inputs, combos};
+}
+
 // ------------------------------------------------------------------ recipe card
 function recipeCard(r, prefill, opts) {
   prefill = prefill || {}; opts = opts || {};
@@ -519,13 +682,9 @@ function recipeCard(r, prefill, opts) {
   if (r.danger) card.append(h('div', {class: 'callout warn'}, r.danger));
   const picker = r.needs && r.needs !== 'none' ? connPicker(r.needs, r.open) : null;
   if (picker) card.append(picker);
-  const inputs = [];
-  for (const f of r.ask || []) {
-    const inp = fieldInput(f, prefill[f.name]);
-    inputs.push([f, inp]);
-    card.append(f.type === 'bool' ? h('label', {class: 'check'}, inp, h('span', {}, f.label, f.help ? h('small', {}, f.help) : null))
-      : h('div', {}, h('label', {}, f.label, f.required ? ' *' : ''), inp, f.help ? h('div', {class: 'help'}, f.help) : null));
-  }
+  const {inputs, combos} = buildFields(card, r.ask || [], prefill);
+  if (opts.pick && combos[opts.pick.field]) { const e = combos[opts.pick.field].entry(opts.pick.index); if (e) combos[opts.pick.field].pick(e); }
+  if (opts.search && combos[opts.search.field]) setTimeout(() => combos[opts.search.field].search(opts.search.q), 0);
   const fixed = Object.fromEntries(Object.entries(prefill).filter(([k]) => !(r.ask || []).some(f => f.name === k)));
   const btn = h('button', {class: 'primary'}, 'Run');
   const status = h('span', {class: 'help', style: 'margin-left:10px'});
@@ -607,14 +766,14 @@ function toolCard(name) {
   const hasConn = t.params.some(p => p.name === 'connection');
   const picker = hasConn ? connPicker(toolNeeds(name, related), related[0] && related[0].open) : null;
   if (picker) card.append(picker);
-  const inputs = [];
-  for (const p of t.params) {
-    if (p.name === 'connection') continue;
+  const fields = t.params.filter(p => p.name !== 'connection').map(p => {
     const f = typeToField(p);
-    const inp = fieldInput(f);
-    inputs.push([f, inp, p]);
-    card.append(h('div', {}, h('label', {}, p.name, p.required ? ' *' : '', h('span', {class: 'dim'}, '  ' + p.type)), inp, p.help ? h('div', {class: 'help'}, p.help) : null));
-  }
+    const src = allRecipes().flatMap(r => (r.steps || []).some(s => s.tool === name) ? r.ask || [] : []).find(a => a.name === p.name && a.choices);
+    if (src && ['int', 'text', 'ints', 'texts'].includes(f.type)) { f.choices = src.choices; f.choices_tag = src.choices_tag; }
+    f.ptype = p.type;
+    return f;
+  });
+  const {inputs} = buildFields(card, fields, {}, f => [f.name, f.required ? ' *' : '', h('span', {class: 'dim'}, '  ' + f.ptype)]);
   const btn = h('button', {class: 'primary'}, 'Run');
   const status = h('span', {class: 'help', style: 'margin-left:10px'});
   const out = h('div');
@@ -644,15 +803,30 @@ function textMatches(hay, q) {
   return q.split(/\s+/).filter(Boolean).every(w => [w, ...(SEARCH_SYNONYMS[w] || [])].some(x => new RegExp('(^|[^a-z0-9])' + escRe(x)).test(hay)));
 }
 function cmdMatches(r, q) { return textMatches(r.title + ' ' + r.explain + ' ' + (r.steps || []).map(s => s.tool.replace(/_/g, ' ')).join(' ') + ' ' + (r.protocols || []).join(' '), q); }
+// list entries of a recipe's fields that match the search: [[field, entry, list]]
+function presetHits(r, q) {
+  if (q.length < 3) return [];
+  const out = [];
+  for (const f of r.ask || []) {
+    const c = choiceList(f);
+    if (c) for (const e of c.ents) if (textMatches(e.label + ' ' + (e.detail || '') + ' ' + (e.show || choiceText(c.list, e.value)), q)) out.push([f, e, c.list]);
+  }
+  return out;
+}
+const MAX_HITS = 6;
 function renderCmdList() {
   const q = $('cmdq').value.trim().toLowerCase();
   const list = $('cmdList'); list.innerHTML = '';
-  const sel = (location.hash.split('/')[1] || '');
+  const sel = (location.hash.split('/')[1] || '').split('?')[0];
   for (const cat of S.recipes.categories) {
-    const items = cat.recipes.filter(r => cmdMatches(r, q));
+    const items = cat.recipes.map(r => [r, cmdMatches(r, q), presetHits(r, q)]).filter(([, m, hits]) => m || hits.length);
     if (!items.length) continue;
     list.append(h('details', {class: 'cat', open: true}, h('summary', {}, cat.title),
-      items.map(r => h('div', {class: 'item' + (sel === r.id ? ' on' : ''), onclick: () => go('commands/' + r.id)}, r.title))));
+      items.map(([r, , hits]) => [
+        h('div', {class: 'item' + (sel === r.id ? ' on' : ''), onclick: () => go('commands/' + r.id)}, r.title),
+        hits.slice(0, MAX_HITS).map(([f, e, l]) => h('div', {class: 'item sub', title: e.detail || '', onclick: () => go(`commands/${r.id}?f=${f.name}&i=${e.i}`)}, h('span', {class: 'mono'}, e.show || choiceText(l, e.value)), e.label)),
+        hits.length > MAX_HITS ? h('div', {class: 'item sub', onclick: () => go(`commands/${r.id}?f=${hits[0][0].name}&q=${encodeURIComponent(q)}`)}, `+ ${hits.length - MAX_HITS} more in the list`) : null,
+      ])));
   }
   const adv = h('details', {class: 'cat', open: !!q}, h('summary', {}, 'Every tool (advanced)'));
   for (const area of S.tools.areas) {
@@ -667,12 +841,18 @@ function renderCmdList() {
   }
   list.append(adv);
 }
-function showCommand(id) {
+function showCommand(id, params) {
   const page = $('cmdPage');
   if (!id) return;
+  params = params || new URLSearchParams();
   page.innerHTML = '';
   if (id.startsWith('tool:')) { const n = id.slice(5); if (S.tools.tools[n]) page.append(toolCard(n)); }
-  else { const r = recipeById(id); if (r) page.append(recipeCard(r)); else page.append(h('p', {}, 'No such command.')); }
+  else {
+    const r = recipeById(id);
+    const f = params.get('f');
+    const opts = {pick: f && params.has('i') ? {field: f, index: Number(params.get('i'))} : null, search: f && params.has('q') ? {field: f, q: params.get('q')} : null};
+    if (r) page.append(recipeCard(r, {}, opts)); else page.append(h('p', {}, 'No such command.'));
+  }
   renderCmdList();
 }
 
@@ -931,6 +1111,31 @@ async function appApi(method, body) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
+async function updApi(method, body) {
+  const r = await fetch('api/app/update', {method, headers: {'Content-Type': 'application/json', ...AUTH}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+let updPoll = null;
+function showUpdate(u) {
+  const when = u.checked_at ? ' Last checked ' + new Date(u.checked_at * 1000).toLocaleString() + '.' : ' Not checked yet.';
+  $('updText').textContent = `Version ${u.current}. ` + (u.message || (u.latest ? `Latest release: ${u.latest}.` : '')) + when;
+  if (u.release_url && u.latest && u.latest !== u.current) $('updText').append(' ', h('a', {href: u.release_url, target: '_blank'}, 'Release notes'));
+  $('updInstall').classList.toggle('hidden', !(u.can_install && ['available', 'waiting'].includes(u.state)));
+  if (u.latest) $('updInstall').textContent = `Update to ${u.latest} now`;
+  $('setUpdate').checked = u.auto_update;
+  const busy = ['checking', 'downloading', 'installing'].includes(u.state);
+  $('updCheck').disabled = $('updInstall').disabled = busy;
+  if (u.state === 'installing' && !updPoll) {
+    // the app quits, the installer runs, the new version starts: reload when the server answers again
+    updPoll = setInterval(async () => { try { const r = await fetch('healthz'); if (r.ok) { const j = await r.json(); if (j.version && j.version !== u.current) location.reload(); } } catch {} }, 3000);
+  }
+}
+async function loadUpdate() { try { showUpdate(await updApi('GET')); } catch (e) { $('updText').textContent = 'Updates: ' + e.message; } }
+$('updCheck').onclick = async () => { $('updCheck').disabled = true; $('updText').textContent = 'Checking GitHub for a new release…'; try { showUpdate(await updApi('POST', {action: 'check'})); } catch (e) { $('updText').textContent = e.message; $('updCheck').disabled = false; } };
+$('updInstall').onclick = async () => { $('updInstall').disabled = true; $('updText').textContent = 'Downloading the update…'; try { showUpdate(await updApi('POST', {action: 'install'})); } catch (e) { $('updText').textContent = e.message; $('updInstall').disabled = false; } };
+$('setUpdate').onchange = async () => { try { await appApi('POST', {auto_update: $('setUpdate').checked}); loadUpdate(); } catch (e) { $('updText').textContent = 'Not saved: ' + e.message; } };
 function copyBlock(title, text) {
   const b = h('button', {}, 'Copy');
   b.onclick = async () => { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); };
@@ -943,6 +1148,7 @@ async function loadSettings() {
     $('tokenRow').classList.toggle('hidden', !s.allow_network);
     $('setAuto').checked = s.start_with_windows; $('setBrowser').checked = s.open_browser_on_start;
     $('autostartRow').classList.toggle('hidden', !info.autostart_supported);
+    if (info.update) showUpdate(info.update);
     if (!navigator.platform.startsWith('Win')) $('autostartLabel').firstChild.textContent = 'Start at login';
     const ai = info.ai_listing, box = $('aiListing'); box.innerHTML = '';
     if (ai) {
@@ -982,8 +1188,10 @@ $('newToken').onclick = () => { if (confirm('Make a new token? AI clients using 
 // ------------------------------------------------------------------ navigation
 function go(path) { if (location.hash.slice(1) === path) route(); else location.hash = path; }
 function route() {
-  const [tab, ...rest] = (location.hash.slice(1) || 'terminal').split('/');
+  const [path, query] = (location.hash.slice(1) || 'terminal').split('?');
+  const [tab, ...rest] = path.split('/');
   const id = decodeURIComponent(rest.join('/'));
+  const params = new URLSearchParams(query || '');
   const t = ['terminal', 'devices', 'commands', 'settings'].includes(tab) ? tab : 'terminal';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   for (const v of ['terminal', 'devices', 'commands', 'settings']) $('view-' + v).classList.toggle('hidden', v !== t);
@@ -997,7 +1205,8 @@ function route() {
       const page = $('cmdPage'); page.innerHTML = '';
       page.append(h('div', {class: 'card'}, h('h3', {}, `Commands for ${KIND_NAMES[kind] || kind} connections`), commandList(recs.map(r => ({title: r.title, recipe: r.id, danger: r.danger, arguments: {}})), {})));
     }
-    if (id) showCommand(id); else renderCmdList();
+    if (!id && params.has('q')) $('cmdq').value = params.get('q');
+    if (id) showCommand(id, params); else renderCmdList();
   }
   if (t === 'settings') loadSettings();
 }

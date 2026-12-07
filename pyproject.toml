@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wirepilot"
-version = "0.2.1"
+version = "0.2.2"
 description = "Communications terminal, protocol stacks and diagnostics for serial, CAN, I2C and Ethernet devices, with a built-in MCP server so an AI can drive the link."
 readme = "README.md"
 license = "MIT"
@@ -41,7 +41,7 @@ wirepilot-app = "wirepilot.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-wirepilot = ["library/**/*.yaml", "web/*.html", "recipes.yaml"]
+wirepilot = ["library/**/*.yaml", "web/*.html", "recipes.yaml", "presets.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

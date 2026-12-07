@@ -31,7 +31,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ChangesEnvironment=yes
-CloseApplications=yes
+CloseApplications=force
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
@@ -53,12 +53,32 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\{#AppName}.exe"; Description: "Start {#AppName} now"; Flags: nowait postinstall skipifsilent
+; The app's own updater runs this installer with /VERYSILENT /RELAUNCH: start the new version afterwards.
+Filename: "{app}\{#AppName}.exe"; Parameters: "--minimized"; Flags: nowait; Check: ShouldRelaunch
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/c taskkill /im ""{#AppName}.exe"" /f"; Flags: runhidden; RunOnceId: "StopApp"
 
 [Code]
 const EnvKey = 'Environment';
+
+// The tray app has no window, so Restart Manager cannot close it (setup then aborts with exit code 5,
+// e.g. during an automatic update). Stop it before files are checked and copied.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var Code: Integer;
+begin
+  Exec(ExpandConstant('{cmd}'), '/c taskkill /im "{#AppName}.exe" /f', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if Code = 0 then Sleep(1500);
+  Result := '';
+end;
+
+function ShouldRelaunch: Boolean;
+var i: Integer;
+begin
+  Result := False;
+  for i := 1 to ParamCount do
+    if CompareText(ParamStr(i), '/RELAUNCH') = 0 then Result := True;
+end;
 
 procedure AddToPath(Dir: string);
 var Paths: string;

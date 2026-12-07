@@ -1,0 +1,851 @@
+# Pick lists for recipe fields: standard objects, parameters and messages that a compliant device
+# supports. Format: see presets.py. tests/test_recipes.py checks that every list is used, every
+# value fits the field it is offered in, and every `set` names a field of a recipe using the list.
+#
+# Sources are named per list. Lists marked "manual family" hold numbers that one vendor keeps the
+# same across a product family; a particular model can differ, so check its manual when a read is refused.
+
+lists:
+
+  # ------------------------------------------------------------------------------------ CANopen
+  canopen-objects:
+    title: CANopen object dictionary entries
+    source: CiA 301 (every device), CiA 402 (drives), CiA 401 (I/O modules), CiA 406 (encoders). Optional objects may be missing on a given device.
+    hex: 4
+    groups:
+    - name: Every device (CiA 301)
+      entries:
+      - {value: 0x1000, label: Device type, set: {subindex: 0, dtype: u32, size: 4}, detail: "Low 16 bits = device profile: 401 I/O, 402 drive, 404 measuring, 406 encoder, 418/419 battery. High 16 bits = profile details."}
+      - {value: 0x1001, label: Error register, set: {subindex: 0, dtype: u8, size: 1}, detail: "0 = no error. Bit 0 generic, 1 current, 2 voltage, 3 temperature, 4 communication, 5 device profile, 7 manufacturer."}
+      - {value: 0x1002, label: Manufacturer status register, set: {subindex: 0, dtype: hex, size: 4}, detail: Optional; meaning defined by the manufacturer.}
+      - {value: 0x1003, show: "0x1003 sub 0", label: "Error history: number of errors", set: {subindex: 0, dtype: u8, size: 1}, detail: "Pre-defined error field. Writing 0 clears the history."}
+      - {value: 0x1003, show: "0x1003 sub 1", label: "Error history: most recent error", set: {subindex: 1, dtype: hex, size: 4}, detail: "Low 16 bits = EMCY error code (e.g. 0x2310 output overcurrent, 0x3210 DC link overvoltage, 0x4210 overtemperature, 0x8130 heartbeat/guarding lost), high 16 bits = manufacturer info."}
+      - {value: 0x1003, show: "0x1003 sub 2", label: "Error history: second most recent", set: {subindex: 2, dtype: hex, size: 4}}
+      - {value: 0x1005, label: COB-ID SYNC, set: {subindex: 0, dtype: hex, size: 4}, detail: "Usually 0x80. Bit 30 set = this node produces SYNC."}
+      - {value: 0x1006, label: Communication cycle period, set: {subindex: 0, dtype: u32, size: 4}, detail: SYNC interval in microseconds (0 = not used).}
+      - {value: 0x1007, label: Synchronous window length, set: {subindex: 0, dtype: u32, size: 4}, detail: Microseconds after SYNC in which synchronous PDOs must be sent.}
+      - {value: 0x1008, label: Manufacturer device name, set: {subindex: 0, dtype: str}, detail: Text.}
+      - {value: 0x1009, label: Manufacturer hardware version, set: {subindex: 0, dtype: str}, detail: Text.}
+      - {value: 0x100A, label: Manufacturer software version, set: {subindex: 0, dtype: str}, detail: Text.}
+      - {value: 0x100C, label: Guard time, set: {subindex: 0, dtype: u16, size: 2}, tags: [w], detail: "Node guarding interval in ms (0 = off). Superseded by heartbeat."}
+      - {value: 0x100D, label: Life time factor, set: {subindex: 0, dtype: u8, size: 1}, tags: [w], detail: Guard time x this factor = node life time.}
+      - {value: 0x1010, show: "0x1010 sub 1", label: "Store parameters: save all", set: {subindex: 1, dtype: hex, size: 4}, tags: [w], detail: "Read: bit 0 = saves on command. Write 0x65766173 (\"save\") to store every parameter in non-volatile memory."}
+      - {value: 0x1011, show: "0x1011 sub 1", label: "Restore default parameters: all", set: {subindex: 1, dtype: hex, size: 4}, tags: [w], detail: "Write 0x64616F6C (\"load\") to restore factory defaults; takes effect after a reset."}
+      - {value: 0x1012, label: COB-ID time stamp, set: {subindex: 0, dtype: hex, size: 4}, detail: Usually 0x100.}
+      - {value: 0x1014, label: COB-ID EMCY, set: {subindex: 0, dtype: hex, size: 4}, detail: "Emergency message id, by default 0x80 + node id."}
+      - {value: 0x1015, label: Inhibit time EMCY, set: {subindex: 0, dtype: u16, size: 2}, tags: [w], detail: Minimum time between emergency messages, in 100 us units.}
+      - {value: 0x1016, show: "0x1016 sub 1", label: "Consumer heartbeat time (first entry)", set: {subindex: 1, dtype: hex, size: 4}, tags: [w], detail: "Bits 16-23 = node id watched, bits 0-15 = timeout in ms. Example 0x000101F4: watch node 1, 500 ms."}
+      - {value: 0x1017, label: Producer heartbeat time, set: {subindex: 0, dtype: u16, size: 2}, tags: [w], detail: "ms between heartbeat messages on id 0x700 + node (0 = off). Writing 1000 makes a silent node visible."}
+      - {value: 0x1018, show: "0x1018 sub 0", label: "Identity: number of entries", set: {subindex: 0, dtype: u8, size: 1}, detail: Usually 4.}
+      - {value: 0x1018, show: "0x1018 sub 1", label: "Identity: vendor id", set: {subindex: 1, dtype: hex, size: 4}, detail: "Manufacturer number assigned by CiA (look it up in CiA's vendor-id list)."}
+      - {value: 0x1018, show: "0x1018 sub 2", label: "Identity: product code", set: {subindex: 2, dtype: hex, size: 4}}
+      - {value: 0x1018, show: "0x1018 sub 3", label: "Identity: revision number", set: {subindex: 3, dtype: hex, size: 4}, detail: "High 16 bits major, low 16 bits minor revision."}
+      - {value: 0x1018, show: "0x1018 sub 4", label: "Identity: serial number", set: {subindex: 4, dtype: u32, size: 4}}
+      - {value: 0x1019, label: Synchronous counter overflow value, set: {subindex: 0, dtype: u8, size: 1}}
+      - {value: 0x1029, show: "0x1029 sub 1", label: "Error behaviour: communication error", set: {subindex: 1, dtype: u8, size: 1}, tags: [w], detail: "What the node does on bus-off or lost heartbeat: 0 pre-operational, 1 no change, 2 stopped."}
+      - {value: 0x1200, show: "0x1200 sub 1", label: "SDO server: COB-ID client to server", set: {subindex: 1, dtype: hex, size: 4}, detail: "0x600 + node id."}
+      - {value: 0x1200, show: "0x1200 sub 2", label: "SDO server: COB-ID server to client", set: {subindex: 2, dtype: hex, size: 4}, detail: "0x580 + node id."}
+      - {value: 0x1F80, label: NMT startup, set: {subindex: 0, dtype: hex, size: 4}, tags: [w], detail: "CiA 302. Bit 2 set = start itself into operational after boot-up (on many slaves)."}
+    - name: PDO configuration (CiA 301)
+      entries:
+      - {value: 0x1400, show: "0x1400 sub 1", label: "RPDO1: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x200 + node id. Bit 31 set = PDO disabled."}
+      - {value: 0x1400, show: "0x1400 sub 2", label: "RPDO1: transmission type", set: {subindex: 2, dtype: u8, size: 1}, detail: "0-240 synchronous (act on SYNC), 254/255 event-driven (act at once)."}
+      - {value: 0x1401, show: "0x1401 sub 1", label: "RPDO2: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x300 + node id."}
+      - {value: 0x1402, show: "0x1402 sub 1", label: "RPDO3: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x400 + node id."}
+      - {value: 0x1403, show: "0x1403 sub 1", label: "RPDO4: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x500 + node id."}
+      - {value: 0x1600, show: "0x1600 sub 0", label: "RPDO1 mapping: number of mapped objects", set: {subindex: 0, dtype: u8, size: 1}}
+      - {value: 0x1600, show: "0x1600 sub 1", label: "RPDO1 mapping: first object", set: {subindex: 1, dtype: hex, size: 4}, detail: "index (16 bits), subindex (8), length in bits (8). 0x60400010 = controlword, 16 bits."}
+      - {value: 0x1800, show: "0x1800 sub 1", label: "TPDO1: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x180 + node id. Bit 31 set = PDO disabled."}
+      - {value: 0x1800, show: "0x1800 sub 2", label: "TPDO1: transmission type", set: {subindex: 2, dtype: u8, size: 1}, tags: [w], detail: "0 acyclic sync, 1-240 every n-th SYNC, 252/253 on request (RTR), 254/255 event-driven."}
+      - {value: 0x1800, show: "0x1800 sub 3", label: "TPDO1: inhibit time", set: {subindex: 3, dtype: u16, size: 2}, detail: Minimum gap between sends, 100 us units.}
+      - {value: 0x1800, show: "0x1800 sub 5", label: "TPDO1: event timer", set: {subindex: 5, dtype: u16, size: 2}, tags: [w], detail: "Send at least every n ms (0 = only on change). Set it to make an event-driven node send cyclically."}
+      - {value: 0x1801, show: "0x1801 sub 1", label: "TPDO2: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x280 + node id."}
+      - {value: 0x1802, show: "0x1802 sub 1", label: "TPDO3: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x380 + node id."}
+      - {value: 0x1803, show: "0x1803 sub 1", label: "TPDO4: COB-ID", set: {subindex: 1, dtype: hex, size: 4}, detail: "Default 0x480 + node id."}
+      - {value: 0x1A00, show: "0x1A00 sub 0", label: "TPDO1 mapping: number of mapped objects", set: {subindex: 0, dtype: u8, size: 1}}
+      - {value: 0x1A00, show: "0x1A00 sub 1", label: "TPDO1 mapping: first object", set: {subindex: 1, dtype: hex, size: 4}, detail: "index (16 bits), subindex (8), length in bits (8). 0x60410010 = statusword."}
+    - name: Drives and servos (CiA 402)
+      entries:
+      - {value: 0x603F, label: Error code, set: {subindex: 0, dtype: hex, size: 2}, detail: "Last fault as an EMCY-style code (0 = none)."}
+      - {value: 0x6040, label: Controlword, set: {subindex: 0, dtype: hex, size: 2}, tags: [w], detail: "0x0006 shutdown, 0x0007 switch on, 0x000F enable operation (motor energised), 0x0080 fault reset, 0x0002 quick stop."}
+      - {value: 0x6041, label: Statusword, set: {subindex: 0, dtype: hex, size: 2}, detail: "Bit 0 ready to switch on, 1 switched on, 2 operation enabled, 3 fault, 4 voltage enabled, 5 quick stop, 6 switch on disabled, 7 warning, 10 target reached."}
+      - {value: 0x6042, label: "vl target velocity", set: {subindex: 0, dtype: i16, size: 2}, tags: [w], detail: Velocity mode (frequency inverters) setpoint in rpm.}
+      - {value: 0x6043, label: "vl velocity demand", set: {subindex: 0, dtype: i16, size: 2}, detail: Velocity mode ramp output, rpm.}
+      - {value: 0x6044, label: "vl velocity actual value", set: {subindex: 0, dtype: i16, size: 2}, detail: Velocity mode actual speed, rpm.}
+      - {value: 0x6060, label: Modes of operation, set: {subindex: 0, dtype: i8, size: 1}, tags: [w], detail: "1 profile position, 2 velocity (vl), 3 profile velocity, 4 profile torque, 6 homing, 7 interpolated position, 8 cyclic sync position, 9 cyclic sync velocity, 10 cyclic sync torque."}
+      - {value: 0x6061, label: Modes of operation display, set: {subindex: 0, dtype: i8, size: 1}, detail: The mode the drive is in (same numbers as 0x6060).}
+      - {value: 0x6064, label: Position actual value, set: {subindex: 0, dtype: i32, size: 4}, detail: User position units (often encoder increments).}
+      - {value: 0x606C, label: Velocity actual value, set: {subindex: 0, dtype: i32, size: 4}, detail: User velocity units.}
+      - {value: 0x6071, label: Target torque, set: {subindex: 0, dtype: i16, size: 2}, tags: [w], detail: Per mille of rated torque.}
+      - {value: 0x6072, label: Max torque, set: {subindex: 0, dtype: u16, size: 2}, tags: [w], detail: Per mille of rated torque.}
+      - {value: 0x6077, label: Torque actual value, set: {subindex: 0, dtype: i16, size: 2}, detail: Per mille of rated torque.}
+      - {value: 0x6078, label: Current actual value, set: {subindex: 0, dtype: i16, size: 2}, detail: Per mille of rated current.}
+      - {value: 0x6079, label: DC link circuit voltage, set: {subindex: 0, dtype: u32, size: 4}, detail: Millivolts.}
+      - {value: 0x607A, label: Target position, set: {subindex: 0, dtype: i32, size: 4}, tags: [w]}
+      - {value: 0x607C, label: Home offset, set: {subindex: 0, dtype: i32, size: 4}, tags: [w]}
+      - {value: 0x6081, label: Profile velocity, set: {subindex: 0, dtype: u32, size: 4}, tags: [w]}
+      - {value: 0x6083, label: Profile acceleration, set: {subindex: 0, dtype: u32, size: 4}, tags: [w]}
+      - {value: 0x6084, label: Profile deceleration, set: {subindex: 0, dtype: u32, size: 4}, tags: [w]}
+      - {value: 0x6098, label: Homing method, set: {subindex: 0, dtype: i8, size: 1}, tags: [w], detail: "Methods 1-35 and 37 per CiA 402; 37 (or 35) = current position is home."}
+      - {value: 0x60FD, label: Digital inputs, set: {subindex: 0, dtype: hex, size: 4}, detail: "Bit 0 negative limit, 1 positive limit, 2 home switch, 16-31 manufacturer."}
+      - {value: 0x60FF, label: Target velocity, set: {subindex: 0, dtype: i32, size: 4}, tags: [w]}
+      - {value: 0x6502, label: Supported drive modes, set: {subindex: 0, dtype: hex, size: 4}, detail: "Bit 0 pp, 1 vl, 2 pv, 3 tq, 5 hm, 6 ip, 7 csp, 8 csv, 9 cst."}
+    - name: I/O modules (CiA 401)
+      entries:
+      - {value: 0x6000, show: "0x6000 sub 1", label: "Digital inputs 1-8", set: {subindex: 1, dtype: hex, size: 1}, detail: One bit per input. Sub 2 = inputs 9-16, and so on.}
+      - {value: 0x6200, show: "0x6200 sub 1", label: "Digital outputs 1-8", set: {subindex: 1, dtype: hex, size: 1}, tags: [w], detail: One bit per output. Writing switches outputs.}
+      - {value: 0x6401, show: "0x6401 sub 1", label: "Analog input 1 (16-bit)", set: {subindex: 1, dtype: i16, size: 2}, detail: Sub 2 = input 2, and so on.}
+      - {value: 0x6411, show: "0x6411 sub 1", label: "Analog output 1 (16-bit)", set: {subindex: 1, dtype: i16, size: 2}, tags: [w]}
+      - {value: 0x6423, label: Analog input global interrupt enable, set: {subindex: 0, dtype: u8, size: 1}, tags: [w], detail: "1 = analog inputs are sent by TPDO on change; many modules ship with 0 (inputs never sent)."}
+    - name: Encoders (CiA 406)
+      entries:
+      - {value: 0x6004, label: Position value, set: {subindex: 0, dtype: u32, size: 4}, detail: Encoder position in steps.}
+      - {value: 0x6030, show: "0x6030 sub 1", label: Speed value, set: {subindex: 1, dtype: i16, size: 2}}
+      - {value: 0x6501, label: Singleturn resolution, set: {subindex: 0, dtype: u32, size: 4}, detail: Steps per revolution.}
+      - {value: 0x6502, show: "0x6502 (encoder)", label: Number of distinguishable revolutions, set: {subindex: 0, dtype: u16, size: 2}, detail: "Multiturn range. (In CiA 402 drives, 0x6502 is supported drive modes.)"}
+
+  # ------------------------------------------------------------------------------------ raw CAN frames
+  can-frames:
+    title: Standard CAN frames
+    source: CiA 301 (NMT, SYNC), ISO 15765-4 / SAE J1979 (OBD-II), ISO 14229 (UDS), SAE J1939-21, NMEA 2000.
+    hex: 3
+    groups:
+    - name: CANopen
+      entries:
+      - {value: 0x000, show: "0x000 01 00", label: "NMT: start all nodes (operational)", set: {data: "01 00"}, detail: Drives may run and outputs may switch.}
+      - {value: 0x000, show: "0x000 80 00", label: "NMT: all nodes to pre-operational", set: {data: "80 00"}, detail: PDOs stop; SDO still works.}
+      - {value: 0x000, show: "0x000 02 00", label: "NMT: stop all nodes", set: {data: "02 00"}}
+      - {value: 0x000, show: "0x000 82 00", label: "NMT: reset communication, all nodes", set: {data: "82 00"}, detail: Every node sends a boot-up message (0x700 + node id) afterwards; a quick way to see who is there.}
+      - {value: 0x000, show: "0x000 81 00", label: "NMT: reset all nodes", set: {data: "81 00"}, detail: Full application reset.}
+      - {value: 0x080, label: SYNC, set: {data: ""}, detail: Synchronous PDOs are sent or applied on SYNC.}
+      - {value: 0x601, show: "0x601 40 08 10 00", label: "SDO read node 1: device name (0x1008)", set: {data: "40 08 10 00 00 00 00 00"}, detail: "Reply on 0x581. For node n use 0x600 + n."}
+      - {value: 0x601, show: "0x601 40 00 10 00", label: "SDO read node 1: device type (0x1000)", set: {data: "40 00 10 00 00 00 00 00"}}
+    - name: OBD-II (cars)
+      entries:
+      - {value: 0x7DF, show: "0x7DF 02 01 00", label: "Supported PIDs 01-20 (all ECUs)", set: {data: "02 01 00 CC CC CC CC CC"}, detail: Functional request; ECUs answer on 0x7E8-0x7EF.}
+      - {value: 0x7DF, show: "0x7DF 02 01 0C", label: Engine rpm, set: {data: "02 01 0C CC CC CC CC CC"}, detail: "Reply 04 41 0C A B: rpm = (256A + B) / 4."}
+      - {value: 0x7DF, show: "0x7DF 02 01 0D", label: Vehicle speed, set: {data: "02 01 0D CC CC CC CC CC"}, detail: "Reply 03 41 0D A: km/h = A."}
+      - {value: 0x7DF, show: "0x7DF 02 01 05", label: Coolant temperature, set: {data: "02 01 05 CC CC CC CC CC"}, detail: "Reply 03 41 05 A: degC = A - 40."}
+      - {value: 0x7DF, show: "0x7DF 01 03", label: Stored trouble codes, set: {data: "01 03 CC CC CC CC CC CC"}, detail: Long answers arrive as several frames; use "Read trouble codes" to collect them.}
+      - {value: 0x7DF, show: "0x7DF 02 3E 80", label: "Tester present (UDS, no reply)", set: {data: "02 3E 80 CC CC CC CC CC"}, detail: Keeps a non-default diagnostic session open.}
+    - name: J1939 (trucks, engines)
+      entries:
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 00 EE 00", label: "Request address claims (who is on the bus)", set: {data: "00 EE 00"}, detail: Every controller answers with its NAME on PGN 60928.}
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 EC FE 00", label: "Request VIN (PGN 65260)", set: {data: "EC FE 00"}, detail: Answer comes by BAM transport; "Ask an engine for VIN" collects it.}
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 EB FE 00", label: "Request component id (PGN 65259)", set: {data: "EB FE 00"}}
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 DA FE 00", label: "Request software id (PGN 65242)", set: {data: "DA FE 00"}}
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 E5 FE 00", label: "Request engine hours (PGN 65253)", set: {data: "E5 FE 00"}}
+      - {value: 0x18EAFFF9, show: "0x18EAFFF9 CA FE 00", label: "Request active faults DM1 (PGN 65226)", set: {data: "CA FE 00"}}
+    - name: NMEA 2000 (boats)
+      entries:
+      - {value: 0x18EAFFFE, show: "0x18EAFFFE 00 EE 00", label: "ISO request: address claims", set: {data: "00 EE 00"}, detail: Sent from the null address 254; every device answers.}
+      - {value: 0x18EAFFFE, show: "0x18EAFFFE 14 F0 01", label: "ISO request: product information (PGN 126996)", set: {data: "14 F0 01"}}
+
+  # ------------------------------------------------------------------------------------ vehicles
+  obd-pids:
+    title: OBD-II live data PIDs (service 01)
+    source: SAE J1979 / ISO 15031-5. A car supports a subset; "Which live values does this car support?" lists them.
+    generate: obd-pids
+    hex: 2
+    top: [0x0C, 0x0D, 0x05, 0x04, 0x11, 0x0F, 0x10, 0x2F, 0x42, 0x01, 0x1F, 0x0B]
+
+  elm-obd-requests:
+    title: OBD-II requests (service + PID, hex)
+    source: SAE J1979. Mode 04 (clear codes) is not offered here.
+    generate: elm-obd-requests
+
+  elm-at-commands:
+    title: ELM327 adapter commands
+    source: ELM327 data sheet (v2.x). Clones implement a subset; STN commands only on OBDLink/STN chips.
+    groups:
+    - name: Adapter
+      entries:
+      - {value: ATI, label: Firmware version, detail: "e.g. ELM327 v1.5 (clones often claim 1.5 or 2.1)."}
+      - {value: "AT@1", label: Device description}
+      - {value: ATRV, label: Battery voltage at the OBD socket, detail: "Pin 16. About 12.4 V engine off, 13.8-14.5 V running."}
+      - {value: ATZ, label: Reset the adapter, detail: Settings go back to defaults.}
+      - {value: ATWS, label: Warm start (quick reset)}
+      - {value: ATPPS, label: Programmable parameter summary}
+      - {value: STI, label: STN firmware id, detail: OBDLink / STN11xx adapters only.}
+      - {value: STDI, label: STN device id, detail: OBDLink / STN11xx adapters only.}
+    - name: Protocol
+      entries:
+      - {value: ATDP, label: Describe the current protocol}
+      - {value: ATDPN, label: Current protocol number, detail: "A prefix means it was found automatically. 6 = CAN 11-bit 500k."}
+      - {value: ATSP0, label: Automatic protocol search}
+      - {value: ATSP6, label: "Set protocol: CAN 11-bit 500 kbit/s", detail: Most cars since 2008.}
+      - {value: ATSP7, label: "Set protocol: CAN 29-bit 500 kbit/s"}
+      - {value: ATSP8, label: "Set protocol: CAN 11-bit 250 kbit/s"}
+      - {value: ATSPA, label: "Set protocol: J1939 CAN 29-bit 250 kbit/s"}
+      - {value: ATCS, label: CAN status counters, detail: Transmit and receive error counts.}
+    - name: Output format
+      entries:
+      - {value: ATE0, label: Echo off}
+      - {value: ATL0, label: Linefeeds off}
+      - {value: ATS0, label: Spaces off}
+      - {value: ATH1, label: "Headers on (show CAN ids)", detail: Shows which ECU answered.}
+      - {value: ATH0, label: Headers off}
+      - {value: ATAT1, label: Adaptive timing on (default)}
+      - {value: ATST64, label: "Response timeout 400 ms", detail: "Hex x 4 ms; 64 = 100 x 4 ms."}
+    - name: Addressing
+      entries:
+      - {value: ATSH7DF, label: "Send to all ECUs (functional 0x7DF)", detail: Default for OBD requests.}
+      - {value: ATSH7E0, label: "Send to the engine ECU (0x7E0)", detail: Replies come on 0x7E8.}
+      - {value: ATSH7E1, label: "Send to the transmission ECU (0x7E1)", detail: Replies come on 0x7E9.}
+      - {value: ATCRA7E8, label: "Only show replies from 0x7E8", detail: ATAR switches the filter back to automatic.}
+      - {value: ATAR, label: Automatic receive filter}
+
+  uds-dids:
+    title: UDS data identifiers (ReadDataByIdentifier 0x22)
+    source: ISO 14229-1 Annex C (standardised identifiers). ECUs support a subset; manufacturer DIDs are not listed.
+    generate: uds-dids
+    hex: 4
+    top: [0xF190, 0xF18C, 0xF187, 0xF189, 0xF191, 0xF195, 0xF197, 0xF18A, 0xF186]
+
+  uds-requests:
+    title: UDS requests (hex)
+    source: ISO 14229-1. Only requests that read are listed; writes, resets and clears are left out.
+    groups:
+    - name: Sessions
+      entries:
+      - {value: "10 01", label: Default session, detail: The session an ECU starts in.}
+      - {value: "10 03", label: Extended diagnostic session, detail: Needed for many reads; lapses after about 5 s without tester present.}
+      - {value: "3E 00", label: Tester present, detail: Keeps a non-default session open.}
+      - {value: "22 F1 86", label: Read the active session (DID F186)}
+    - name: Identification
+      entries:
+      - {value: "22 F1 90", label: VIN (DID F190)}
+      - {value: "22 F1 8C", label: ECU serial number (DID F18C)}
+      - {value: "22 F1 87", label: Spare part number (DID F187)}
+      - {value: "22 F1 89", label: Software version (DID F189)}
+      - {value: "22 F1 91", label: Hardware number (DID F191)}
+      - {value: "22 F1 95", label: Supplier software version (DID F195)}
+      - {value: "22 F1 97", label: System name / engine type (DID F197)}
+    - name: Trouble codes (service 0x19)
+      entries:
+      - {value: "19 01 FF", label: Number of DTCs (any status)}
+      - {value: "19 02 FF", label: DTCs with any status bit set, detail: "Each DTC is 3 bytes plus a status byte (bit 0 test failed, 2 pending, 3 confirmed, 7 warning lamp)."}
+      - {value: "19 02 08", label: Confirmed DTCs only}
+      - {value: "19 02 04", label: Pending DTCs only}
+      - {value: "19 0A", label: Every DTC the ECU supports}
+    - name: Security
+      entries:
+      - {value: "27 01", label: "Security access: request seed (level 1)", detail: Reads a seed; unlocking needs the manufacturer's key algorithm.}
+
+  j1939-pgns:
+    title: J1939 parameter groups (PGNs)
+    source: SAE J1939-71 / -73. Controllers answer only the groups they produce; a NACK means not supported.
+    generate: j1939-pgns
+    top: [65260, 65259, 65242, 65253, 65226, 65227, 60928, 65248, 65257, 65262, 65263, 65271]
+    notes:
+      65260: Vehicle identification number (text).
+      65259: "Make, model, serial and unit number (text, fields separated by *)."
+      65242: "Software identification of each controller (text, fields separated by *)."
+      65253: Total engine hours and total revolutions.
+      65226: Active fault codes (SPN/FMI) and lamp states.
+      65227: Previously active fault codes.
+      60928: Every controller answers with its address and NAME (manufacturer, function).
+      65248: Trip and total vehicle distance.
+      65257: Trip and total fuel used.
+      65262: Coolant, fuel and oil temperatures.
+      65263: Fuel delivery, oil and coolant pressures and levels.
+      65271: Battery and alternator voltages.
+
+  j1939-addresses:
+    title: J1939 controller addresses
+    source: SAE J1939 appendix B (preferred addresses). 255 asks every controller.
+    generate: j1939-addresses
+    top: [255, 0, 3]
+
+  n2k-pgns:
+    title: NMEA 2000 parameter groups (PGNs)
+    source: NMEA 2000 / ISO 11783. Devices answer requests for the groups they produce.
+    generate: n2k-pgns
+    top: [126996, 126998, 126464, 129029, 128267, 127508]
+    notes:
+      126996: "Model, software version, model version and serial code of each device."
+      126998: Installation description and manufacturer information text.
+      126464: Which PGNs the device sends and receives.
+
+  j1587-pids:
+    title: J1587 parameters (PIDs)
+    source: SAE J1587. Pre-2007 trucks; the ECU answers the parameters it supports.
+    generate: j1587-pids
+
+  # ------------------------------------------------------------------------------------ Modbus
+  modbus-registers:
+    title: Standard Modbus register blocks
+    source: SunSpec Alliance information model (solar inverters, meters, batteries; base address 40000, 0 or 50000). Plain Modbus devices have no standard registers; use the device manual.
+    groups:
+    - name: SunSpec common model (base 40000)
+      entries:
+      - {value: 40000, label: "SunSpec marker \"SunS\"", set: {fc: 3, count: 2, dtype: ascii}, detail: "Reads \"SunS\" on a SunSpec device. If not, try address 0 or 50000 (and add the same offset below)."}
+      - {value: 40002, label: "Common model id and length", set: {fc: 3, count: 2, dtype: uint16}, detail: "1 and 65 (or 66)."}
+      - {value: 40004, label: Manufacturer, set: {fc: 3, count: 16, dtype: ascii}}
+      - {value: 40020, label: Model, set: {fc: 3, count: 16, dtype: ascii}}
+      - {value: 40036, label: Options, set: {fc: 3, count: 8, dtype: ascii}}
+      - {value: 40044, label: Firmware version, set: {fc: 3, count: 8, dtype: ascii}}
+      - {value: 40052, label: Serial number, set: {fc: 3, count: 16, dtype: ascii}}
+      - {value: 40068, label: Modbus device address, set: {fc: 3, count: 1, dtype: uint16}}
+      - {value: 40069, label: "Next model id and length", set: {fc: 3, count: 2, dtype: uint16}, detail: "101/102/103 = single/split/three-phase inverter, 201-204 = meter. The model block follows."}
+
+  modbus-pdus:
+    title: Modbus requests (function code + data, hex)
+    source: Modbus Application Protocol v1.1b3. Functions 07, 08, 0B, 0C and 11 exist on serial lines only.
+    groups:
+    - name: Identification
+      entries:
+      - {value: "2B 0E 01 00", label: "Device identification, basic (FC 43/14)", detail: Vendor name, product code, revision.}
+      - {value: "2B 0E 02 00", label: "Device identification, regular", detail: "Adds vendor URL, product name, model name, application name."}
+      - {value: "2B 0E 03 00", label: "Device identification, extended", detail: Adds vendor-specific objects.}
+      - {value: "11", label: "Report server id (FC 17)", detail: Serial line only. Device-specific id bytes and a run indicator.}
+    - name: Diagnostics (serial line)
+      entries:
+      - {value: "08 00 00 12 34", label: "Return query data (loopback)", detail: "The device echoes 12 34 back: proves the link without touching registers."}
+      - {value: "07", label: "Read exception status (FC 07)", detail: Eight device-specific status bits.}
+      - {value: "08 00 0B 00 00", label: Bus message count, detail: Messages the device has seen on the line since power-up or clear.}
+      - {value: "08 00 0C 00 00", label: Bus communication error count, detail: "CRC errors the device detected: high = wiring, termination or baud problems."}
+      - {value: "08 00 0D 00 00", label: Bus exception error count, detail: Exception replies the device has sent.}
+      - {value: "08 00 0E 00 00", label: Server message count, detail: Messages addressed to this device.}
+      - {value: "08 00 0F 00 00", label: Server no-response count}
+      - {value: "08 00 10 00 00", label: Server NAK count}
+      - {value: "08 00 11 00 00", label: Server busy count}
+      - {value: "08 00 12 00 00", label: Bus character overrun count, detail: Characters arriving faster than the device can store them.}
+      - {value: "0B", label: "Get comm event counter (FC 11)", detail: Status word and count of successful messages.}
+      - {value: "0C", label: "Get comm event log (FC 12)"}
+    - name: Reads
+      entries:
+      - {value: "03 00 00 00 0A", label: Read 10 holding registers from address 0}
+      - {value: "04 00 00 00 0A", label: Read 10 input registers from address 0}
+      - {value: "01 00 00 00 10", label: Read 16 coils from address 0}
+      - {value: "02 00 00 00 10", label: Read 16 discrete inputs from address 0}
+
+  # ------------------------------------------------------------------------------------ CIP / Allen-Bradley
+  cip-attributes:
+    title: CIP object attributes (class / instance / attribute)
+    source: ODVA CIP Vol. 1 (Identity, Message Router, Connection Manager, Port) and Vol. 2 (TCP/IP, Ethernet Link); DeviceNet object from Vol. 3.
+    hex: 2
+    groups:
+    - name: Identity object (class 0x01)
+      entries:
+      - {value: 0x01, show: "1 / 1 / all", label: "Identity: all attributes", set: {instance: 1, attribute: "", dtype: hex}, tags: [enip], detail: Get_Attributes_All.}
+      - {value: 0x01, show: "1 / 1 / 1", label: "Identity: vendor id", set: {instance: 1, attribute: 1, dtype: uint16}, tags: [enip, dnet], detail: "1 = Rockwell Automation/Allen-Bradley."}
+      - {value: 0x01, show: "1 / 1 / 2", label: "Identity: device type", set: {instance: 1, attribute: 2, dtype: uint16}, tags: [enip, dnet], detail: "0x02 AC drive, 0x0C communications adapter, 0x0E PLC, 0x2B generic."}
+      - {value: 0x01, show: "1 / 1 / 3", label: "Identity: product code", set: {instance: 1, attribute: 3, dtype: uint16}, tags: [enip, dnet]}
+      - {value: 0x01, show: "1 / 1 / 4", label: "Identity: revision (major, minor)", set: {instance: 1, attribute: 4, dtype: hex}, tags: [enip, dnet]}
+      - {value: 0x01, show: "1 / 1 / 5", label: "Identity: status", set: {instance: 1, attribute: 5, dtype: hex}, tags: [enip, dnet], detail: "Bit 0 owned, 2 configured, 8-11 minor/major faults."}
+      - {value: 0x01, show: "1 / 1 / 6", label: "Identity: serial number", set: {instance: 1, attribute: 6, dtype: uint32}, tags: [enip, dnet]}
+      - {value: 0x01, show: "1 / 1 / 7", label: "Identity: product name", set: {instance: 1, attribute: 7, dtype: short_string}, tags: [enip, dnet]}
+    - name: TCP/IP interface (class 0xF5)
+      entries:
+      - {value: 0xF5, show: "F5 / 1 / 1", label: "TCP/IP: status", set: {instance: 1, attribute: 1, dtype: uint32}, tags: [enip], detail: "Bits 0-3: 0 not configured, 1 valid configuration, 2 valid from hardware switches."}
+      - {value: 0xF5, show: "F5 / 1 / 3", label: "TCP/IP: configuration control", set: {instance: 1, attribute: 3, dtype: uint32}, tags: [enip], detail: "Bits 0-3: 0 static (stored), 1 BOOTP, 2 DHCP."}
+      - {value: 0xF5, show: "F5 / 1 / 5", label: "TCP/IP: interface configuration", set: {instance: 1, attribute: 5, dtype: hex}, tags: [enip], detail: "IP address, subnet mask, gateway, DNS 1, DNS 2 (4 bytes each, little-endian), then the domain name."}
+      - {value: 0xF5, show: "F5 / 1 / 6", label: "TCP/IP: host name", set: {instance: 1, attribute: 6, dtype: string}, tags: [enip]}
+    - name: Ethernet link (class 0xF6)
+      entries:
+      - {value: 0xF6, show: "F6 / 1 / 1", label: "Ethernet link: speed", set: {instance: 1, attribute: 1, dtype: uint32}, tags: [enip], detail: "Mbit/s (10 or 100; 0 = no link)."}
+      - {value: 0xF6, show: "F6 / 1 / 2", label: "Ethernet link: flags", set: {instance: 1, attribute: 2, dtype: uint32}, tags: [enip], detail: "Bit 0 link up, bit 1 full duplex, bits 2-4 negotiation status (3 = auto-negotiated)."}
+      - {value: 0xF6, show: "F6 / 1 / 3", label: "Ethernet link: MAC address", set: {instance: 1, attribute: 3, dtype: hex}, tags: [enip]}
+      - {value: 0xF6, show: "F6 / 1 / 4", label: "Ethernet link: interface counters", set: {instance: 1, attribute: 4, dtype: hex}, tags: [enip], detail: "In/out octets, packets, discards, errors (11 x UDINT)."}
+      - {value: 0xF6, show: "F6 / 1 / 5", label: "Ethernet link: media counters", set: {instance: 1, attribute: 5, dtype: hex}, tags: [enip], detail: "Alignment, FCS, collisions... (12 x UDINT). FCS errors point at cabling."}
+    - name: Connection manager (class 0x06)
+      entries:
+      - {value: 0x06, show: "6 / 1 / 1", label: "Connections: open requests", set: {instance: 1, attribute: 1, dtype: uint16}, tags: [enip]}
+      - {value: 0x06, show: "6 / 1 / 3", label: "Connections: rejected for lack of resources", set: {instance: 1, attribute: 3, dtype: uint16}, tags: [enip], detail: The device ran out of connections.}
+      - {value: 0x06, show: "6 / 1 / 4", label: "Connections: other open rejects", set: {instance: 1, attribute: 4, dtype: uint16}, tags: [enip]}
+      - {value: 0x06, show: "6 / 1 / 8", label: "Connections: timeouts", set: {instance: 1, attribute: 8, dtype: uint16}, tags: [enip], detail: I/O connections lost because packets stopped arriving.}
+    - name: Other objects
+      entries:
+      - {value: 0x02, show: "2 / 1 / 1", label: "Message router: object list", set: {instance: 1, attribute: 1, dtype: hex}, tags: [enip], detail: Number of classes, then each class id (UINT). Shows which objects the device implements.}
+      - {value: 0xF4, show: "F4 / 1 / 4", label: "Port 1: name", set: {instance: 1, attribute: 4, dtype: short_string}, tags: [enip]}
+      - {value: 0xF4, show: "F4 / 1 / 1", label: "Port 1: type", set: {instance: 1, attribute: 1, dtype: uint16}, tags: [enip], detail: "1 backplane, 2 ControlNet, 4 EtherNet/IP, 5 DeviceNet."}
+      - {value: 0x03, show: "3 / 1 / 1", label: "DeviceNet: MAC id", set: {instance: 1, attribute: 1, dtype: uint8}, tags: [dnet]}
+      - {value: 0x03, show: "3 / 1 / 2", label: "DeviceNet: baud rate", set: {instance: 1, attribute: 2, dtype: uint8}, tags: [dnet], detail: "0 = 125, 1 = 250, 2 = 500 kbit/s."}
+      - {value: 0x03, show: "3 / 1 / 4", label: "DeviceNet: bus-off counter", set: {instance: 1, attribute: 4, dtype: uint8}, tags: [dnet], detail: How often the node went bus-off.}
+
+  pccc-addresses:
+    title: MicroLogix / SLC 500 data-table addresses
+    source: RSLogix 500 default files and the SLC 500 / MicroLogix status file (S2). Status words differ slightly between processors.
+    groups:
+    - name: Default data files
+      entries:
+      - {value: "N7:0", label: Integer file N7, set: {count: 10}}
+      - {value: "F8:0", label: Float file F8, set: {count: 4}}
+      - {value: "B3:0", label: Bit file B3 (one word = 16 bits), set: {count: 1}}
+      - {value: "B3:0/0", label: One bit in B3, set: {count: 1}}
+      - {value: "T4:0", label: "Timer T4:0 (EN, TT, DN, PRE, ACC)", set: {count: 1}}
+      - {value: "T4:0.ACC", label: Timer accumulator, set: {count: 1}}
+      - {value: "T4:0/DN", label: Timer done bit, set: {count: 1}}
+      - {value: "C5:0", label: "Counter C5:0 (CU, CD, DN, PRE, ACC)", set: {count: 1}}
+      - {value: "C5:0.ACC", label: Counter accumulator, set: {count: 1}}
+      - {value: "R6:0", label: "Control R6:0 (LEN, POS)", set: {count: 1}}
+      - {value: "I:0", label: Input image slot 0, set: {count: 1}}
+      - {value: "O:0", label: Output image slot 0, set: {count: 1}}
+      - {value: "ST9:0", label: "String (if a ST file 9 exists)", set: {count: 1}}
+      - {value: "L9:0", label: "Long integer (MicroLogix; file number varies)", set: {count: 1}}
+    - name: Status file (S2)
+      entries:
+      - {value: "S:1", label: Processor mode and status, set: {count: 1}, detail: "Bits 0-4 mode (0x1E = remote run on SLC 5/03+), bit 5 forces enabled, bit 13 major fault."}
+      - {value: "S:5", label: Minor fault bits, set: {count: 1}}
+      - {value: "S:6", label: Major fault code, set: {count: 1}, detail: "0 = no fault. Look the code up in the processor manual."}
+      - {value: "S:3", label: Current scan time, set: {count: 1}, detail: Low byte, in 10 ms units.}
+      - {value: "S:22", label: Maximum observed scan time, set: {count: 1}, detail: 10 ms units.}
+      - {value: "S:37", label: "Real-time clock: year, month, day, hours, minutes, seconds", set: {count: 6}, detail: "S:37-S:42 on SLC 5/03+ and MicroLogix 1100/1200/1400/1500."}
+
+  # ------------------------------------------------------------------------------------ Siemens
+  s7-addresses:
+    title: Siemens S7 address examples
+    source: STEP 7 address syntax. S7-1200/1500 need PUT/GET enabled and non-optimised data blocks for DB access.
+    groups:
+    - name: Data blocks
+      entries:
+      - {value: DB1.DBW0, label: Word 0 of DB1 as INT, set: {dtype: int, count: 1}}
+      - {value: DB1.DBD0, label: Double word 0 of DB1 as REAL, set: {dtype: real, count: 1}}
+      - {value: DB1.DBD0, show: "DB1.DBD0 (DINT)", label: Double word 0 of DB1 as DINT, set: {dtype: dint, count: 1}}
+      - {value: DB1.DBX0.0, label: Bit 0.0 of DB1, set: {dtype: "", count: 1}}
+      - {value: DB1.DBB0, label: First 10 bytes of DB1, set: {dtype: hex, count: 10}}
+      - {value: DB1.DBB0, show: "DB1.DBB0 (STRING)", label: S7 STRING at byte 0 of DB1, set: {dtype: string, count: 256}, detail: "Count = maximum length + 2."}
+    - name: Markers, inputs, outputs
+      entries:
+      - {value: MW0, label: Marker word 0, set: {dtype: int, count: 1}}
+      - {value: MD0, label: Marker double word 0 as REAL, set: {dtype: real, count: 1}}
+      - {value: MB0, label: Marker bytes 0-7, set: {dtype: hex, count: 8}}
+      - {value: M0.0, label: Marker bit 0.0, set: {dtype: "", count: 1}}
+      - {value: IB0, label: Input bytes 0-3, set: {dtype: hex, count: 4}}
+      - {value: I0.0, label: Input bit 0.0, set: {dtype: "", count: 1}}
+      - {value: QB0, label: Output bytes 0-3, set: {dtype: hex, count: 4}}
+      - {value: Q0.0, label: Output bit 0.0, set: {dtype: "", count: 1}}
+      - {value: IW64, label: "Analog input 0 on an S7-1200 CPU", set: {dtype: int, count: 2}, detail: "Onboard AI at IW64/IW66 (0-27648 = 0-10 V)."}
+      - {value: T0, label: Timer 0 (S5TIME), set: {dtype: "", count: 1}}
+      - {value: C0, label: Counter 0 (BCD), set: {dtype: "", count: 1}}
+
+  s7-szl:
+    title: Siemens S7 system status lists (SZL)
+    source: "Siemens \"System Software for S7-300/400 System and Standard Functions\". S7-1200/1500 answer a subset."
+    hex: 4
+    entries:
+    - {value: 0x0000, label: List of available SZL ids, set: {index: 0}}
+    - {value: 0x0011, label: Module identification (order number, versions), set: {index: 0}}
+    - {value: 0x001C, label: Component identification (name, serial, plant id), set: {index: 0}}
+    - {value: 0x0424, label: Current CPU mode, set: {index: 0}, detail: "Contains the mode: 0x08 RUN, 0x04 STOP, 0x03 STARTUP."}
+    - {value: 0x0131, label: "Communication capabilities: general", set: {index: 1}, detail: PDU size and connection limits.}
+    - {value: 0x0232, label: "Protection level and key switch", set: {index: 4}}
+    - {value: 0x0019, label: Status of the module LEDs, set: {index: 0}}
+    - {value: 0x00A0, label: Diagnostic buffer, set: {index: 0}, detail: Latest events first (20-byte records).}
+
+  ppi-addresses:
+    title: Siemens S7-200 memory
+    source: S7-200 system manual (special memory SM).
+    entries:
+    - {value: 0, show: VB0, label: V memory from byte 0, set: {area: V, length: 8}}
+    - {value: 0, show: SMB0, label: "System status bits (SM0.0 always on, SM0.1 first scan, SM0.5 1 s clock)", set: {area: SM, length: 1}}
+    - {value: 22, show: SMW22, label: "Scan times: last, minimum, maximum (ms)", set: {area: SM, length: 6}, detail: SMW22, SMW24, SMW26.}
+    - {value: 28, show: SMB28, label: Analog adjustment potentiometers 0 and 1, set: {area: SM, length: 2}}
+    - {value: 0, show: IB0, label: Inputs I0.0-I1.7, set: {area: I, length: 2}}
+    - {value: 0, show: QB0, label: Outputs Q0.0-Q1.7, set: {area: Q, length: 2}}
+    - {value: 0, show: MB0, label: Markers from byte 0, set: {area: M, length: 8}}
+
+  uss-parameters:
+    title: Siemens drive parameters
+    source: Manual family MICROMASTER 4 / SINAMICS V20 / G110 / G120 (parameter list). r = read-only monitoring, P = setting.
+    groups:
+    - name: Monitoring
+      entries:
+      - {value: 21, show: r0021, label: Output frequency (filtered), detail: Hz.}
+      - {value: 25, show: r0025, label: Output voltage, detail: V.}
+      - {value: 26, show: r0026, label: DC-link voltage, detail: V.}
+      - {value: 27, show: r0027, label: Output current, detail: A.}
+      - {value: 31, show: r0031, label: Actual torque, detail: Nm.}
+      - {value: 32, show: r0032, label: Actual power, detail: kW.}
+      - {value: 39, show: r0039, label: Energy consumed, detail: kWh.}
+      - {value: 52, show: r0052, label: Status word 1, detail: "Bit 0 ready, 1 ready to run, 2 running, 3 fault, 7 warning."}
+      - {value: 54, show: r0054, label: Control word 1}
+      - {value: 947, show: r0947, label: Last fault code, detail: "Index 0 = most recent fault (F0001 overcurrent, F0002 overvoltage...)."}
+      - {value: 18, show: r0018, label: Firmware version}
+    - name: Settings
+      entries:
+      - {value: 700, show: P0700, label: Command source, detail: "1 keypad, 2 terminals, 5 USS on RS-485."}
+      - {value: 1000, show: P1000, label: Frequency setpoint source, detail: "1 keypad/MOP, 2 analog input, 5 USS on RS-485."}
+      - {value: 1080, show: P1080, label: Minimum frequency, detail: Hz.}
+      - {value: 1082, show: P1082, label: Maximum frequency, detail: Hz.}
+      - {value: 1120, show: P1120, label: Ramp-up time, detail: s.}
+      - {value: 1121, show: P1121, label: Ramp-down time, detail: s.}
+      - {value: 2010, show: P2010, label: USS baud rate, detail: "Index 0 = RS-485 port. 6 = 9600, 7 = 19200, 8 = 38400."}
+      - {value: 2011, show: P2011, label: USS address}
+
+  # ------------------------------------------------------------------------------------ other drives
+  danfoss-parameters:
+    title: Danfoss VLT / FC drive parameters
+    source: Manual family VLT FC 102 / 202 / 301 / 302 / Micro Drive FC 51 (readouts in group 16, logs in group 15).
+    groups:
+    - name: Readouts (group 16)
+      entries:
+      - {value: "16-13", label: Output frequency, detail: Hz (conversion index -1).}
+      - {value: "16-14", label: Motor current, detail: A (conversion index -2).}
+      - {value: "16-12", label: Motor voltage, detail: V.}
+      - {value: "16-10", label: Power, detail: kW.}
+      - {value: "16-17", label: Speed, detail: rpm.}
+      - {value: "16-16", label: Torque, detail: Nm.}
+      - {value: "16-18", label: Motor thermal load, detail: "%."}
+      - {value: "16-30", label: DC link voltage, detail: V.}
+      - {value: "16-34", label: Heatsink temperature, detail: degC.}
+      - {value: "16-00", label: Control word}
+      - {value: "16-03", label: Status word}
+      - {value: "16-01", label: Reference (in units)}
+      - {value: "16-02", label: Reference (%)}
+      - {value: "16-60", label: Digital inputs, detail: One bit per terminal.}
+      - {value: "16-62", label: Analog input 53}
+      - {value: "16-64", label: Analog input 54}
+      - {value: "16-90", label: Alarm word, detail: One bit per active alarm (see the manual's alarm word table).}
+      - {value: "16-92", label: Warning word}
+      - {value: "16-94", label: Extended status word}
+    - name: Logs and identification (group 15)
+      entries:
+      - {value: "15-00", label: Operating hours, detail: h.}
+      - {value: "15-01", label: Running hours, detail: h.}
+      - {value: "15-02", label: kWh counter}
+      - {value: "15-03", label: Power-ups}
+      - {value: "15-04", label: Over-temperature trips}
+      - {value: "15-05", label: Over-voltage trips}
+      - {value: "15-30", label: "Alarm log: error code", detail: Index 0 = most recent alarm.}
+      - {value: "15-40", label: Drive type (FC type)}
+      - {value: "15-43", label: Software version}
+      - {value: "15-46", label: Ordering number}
+      - {value: "15-51", label: Serial number}
+
+  mitsu-inverter-codes:
+    title: Mitsubishi inverter instruction codes (read)
+    source: Manual family FR-E700 / E800 / D700 / A800 / F800 (computer link instruction code list).
+    groups:
+    - name: Monitoring
+      entries:
+      - {value: "6F", label: Output frequency, detail: 0.01 Hz units.}
+      - {value: "70", label: Output current, detail: "0.01 A units (0.1 A on large drives)."}
+      - {value: "71", label: Output voltage, detail: 0.1 V units.}
+      - {value: "7A", label: Inverter status, detail: "Bit 0 RUN, 1 forward, 2 reverse, 3 up to frequency, 4 overload, 6 frequency detect, 7 fault."}
+      - {value: "7B", label: Operation mode, detail: "0000 NET (network), 0001 external, 0002 PU."}
+      - {value: "6D", label: Set frequency (RAM)}
+      - {value: "6E", label: Set frequency (EEPROM)}
+      - {value: "74", label: "Fault history: latest and second", detail: Two fault codes, one per byte.}
+      - {value: "75", label: "Fault history: third and fourth"}
+      - {value: "76", label: "Fault history: fifth and sixth"}
+      - {value: "77", label: "Fault history: seventh and eighth"}
+    - name: Parameters (Pr.0-99 read with codes 00-63 hex)
+      entries:
+      - {value: "01", label: "Pr.1 maximum frequency", detail: 0.01 Hz.}
+      - {value: "02", label: "Pr.2 minimum frequency", detail: 0.01 Hz.}
+      - {value: "03", label: "Pr.3 base frequency", detail: 0.01 Hz.}
+      - {value: "07", label: "Pr.7 acceleration time", detail: 0.1 s.}
+      - {value: "08", label: "Pr.8 deceleration time", detail: 0.1 s.}
+      - {value: "09", label: "Pr.9 electronic thermal O/L relay", detail: 0.01 A.}
+      - {value: "4F", label: "Pr.79 operation mode selection"}
+
+  powerflex-parameters:
+    title: PowerFlex basic display parameters
+    source: Manual family PowerFlex 4 / 40 / 400 / 520-series (b001-b010). PowerFlex 750 numbers differ; check the drive's parameter list.
+    entries:
+    - {value: 1, show: b001, label: Output frequency, detail: 0.01 Hz on 520-series.}
+    - {value: 2, show: b002, label: Commanded frequency}
+    - {value: 3, show: b003, label: Output current, detail: 0.01 A.}
+    - {value: 4, show: b004, label: Output voltage, detail: 0.1 V.}
+    - {value: 5, show: b005, label: DC bus voltage, detail: V.}
+    - {value: 6, show: b006, label: Drive status, detail: "Bit 0 running, 1 forward, 2 accelerating, 3 decelerating."}
+    - {value: 7, show: b007, label: Fault 1 code (latest)}
+    - {value: 8, show: b008, label: Fault 2 code}
+    - {value: 9, show: b009, label: Fault 3 code}
+    - {value: 10, show: b010, label: Process display}
+
+  # ------------------------------------------------------------------------------------ Omron, Mitsubishi PLCs
+  fins-addresses:
+    title: Omron PLC memory
+    source: Manual family CS / CJ / CP (auxiliary area A). NJ/NX only expose memory mapped as CJ memory.
+    groups:
+    - name: Data areas
+      entries:
+      - {value: D0, label: Data memory D0-D9, set: {count: 10, dtype: uint16}}
+      - {value: CIO0, label: CIO words 0-1 (inputs on CP1/CJ), set: {count: 2, dtype: hex}}
+      - {value: CIO100, label: CIO word 100 (outputs on CP1), set: {count: 1, dtype: hex}}
+      - {value: CIO0.00, label: One CIO bit, set: {count: 1}}
+      - {value: W0, label: Work words W0-W9, set: {count: 10, dtype: uint16}}
+      - {value: H0, label: Holding words H0-H9, set: {count: 10, dtype: uint16}}
+      - {value: T0, label: Timer 0 present value, set: {count: 1, dtype: uint16}}
+      - {value: C0, label: Counter 0 present value, set: {count: 1, dtype: uint16}}
+    - name: Auxiliary area (system)
+      entries:
+      - {value: A351, label: "Clock: seconds/minutes, hours/day, month/year, day of week", set: {count: 4, dtype: hex}, detail: "A351-A354, BCD."}
+      - {value: A400, label: Error code, set: {count: 1, dtype: hex}, detail: 0 = no error.}
+      - {value: A262, label: Maximum cycle time, set: {count: 2, dtype: uint32}, detail: "0.1 ms units (A262-A263)."}
+      - {value: A264, label: Present cycle time, set: {count: 2, dtype: uint32}, detail: "0.1 ms units (A264-A265)."}
+
+  mc-devices:
+    title: Mitsubishi PLC devices
+    source: Manual family MELSEC Q / L / iQ-R / iQ-F (special registers SD, special relays SM).
+    groups:
+    - name: Devices
+      entries:
+      - {value: D0, label: Data registers D0-D9, set: {count: 10}}
+      - {value: M0, label: Internal relays M0-M15, set: {count: 1}}
+      - {value: X0, label: Inputs X0-XF, set: {count: 1}}
+      - {value: Y0, label: Outputs Y0-YF, set: {count: 1}}
+      - {value: W0, label: Link registers W0-W9, set: {count: 10}}
+      - {value: R0, label: File registers R0-R9, set: {count: 10}}
+    - name: System (SD / SM)
+      entries:
+      - {value: SD0, label: Latest self-diagnostic error code, set: {count: 1}, detail: 0 = no error.}
+      - {value: SD203, label: CPU operating status, set: {count: 1}, detail: "Bits 0-3: 0 RUN, 2 STOP, 3 PAUSE."}
+      - {value: SD210, label: Clock data, set: {count: 7}, detail: "iQ-R / iQ-F: SD210-SD216 year, month, day, hour, minute, second, day of week. Q / L: BCD in SD210-SD213."}
+      - {value: SD520, label: Current scan time, set: {count: 1}, detail: ms (Q / L / iQ-R).}
+      - {value: SD524, label: Minimum scan time, set: {count: 1}, detail: ms.}
+      - {value: SD526, label: Maximum scan time, set: {count: 1}, detail: ms.}
+      - {value: SM400, label: Always ON relay, set: {count: 1}, detail: A quick read to prove the link.}
+
+  fx-devices:
+    title: Mitsubishi FX devices
+    source: Manual family FX1S / FX1N / FX2N / FX3 (special data registers D8000+, special relays M8000+).
+    groups:
+    - name: Devices
+      entries:
+      - {value: D0, label: Data registers D0-D9, set: {count: 10}}
+      - {value: X0, label: Inputs X0-X7 (octal numbering), set: {count: 1}}
+      - {value: Y0, label: Outputs Y0-Y7 (octal numbering), set: {count: 1}}
+      - {value: M0, label: Auxiliary relays from M0, set: {count: 1}}
+      - {value: T0, label: Timer 0 present value, set: {count: 1}}
+      - {value: C0, label: Counter 0 present value, set: {count: 1}}
+    - name: System (D8000 / M8000)
+      entries:
+      - {value: D8001, label: PLC type and version, set: {count: 1}, detail: "e.g. 24xxx FX2N, 22xxx FX1N, 16xxx FX3U (last digits = version)."}
+      - {value: D8000, label: Watchdog timer, set: {count: 1}, detail: ms.}
+      - {value: D8005, label: Battery voltage, set: {count: 1}, detail: 0.1 V units.}
+      - {value: D8010, label: "Scan time: current, minimum, maximum", set: {count: 3}, detail: "D8010-D8012, 0.1 ms units."}
+      - {value: D8013, label: "Clock: seconds, minutes, hours, day, month, year, day of week", set: {count: 7}, detail: D8013-D8019.}
+      - {value: M8000, label: RUN monitor (ON while running), set: {count: 1}}
+
+  # ------------------------------------------------------------------------------------ OPC UA, Beckhoff
+  opcua-nodes:
+    title: Standard OPC UA nodes
+    source: OPC UA Part 5 (namespace 0). Every server has them.
+    groups:
+    - name: Folders to browse
+      entries:
+      - {value: "i=85", label: Objects folder, detail: Where a server's own tags start.}
+      - {value: "i=84", label: Root}
+      - {value: "i=2253", label: Server object, detail: Status, capabilities and diagnostics.}
+      - {value: "i=86", label: Types folder}
+    - name: Server status
+      entries:
+      - {value: "i=2258", label: Current time}
+      - {value: "i=2259", label: State, detail: "0 running, 1 failed, 2 no configuration, 3 suspended, 4 shutdown."}
+      - {value: "i=2257", label: Start time}
+      - {value: "i=2256", label: Server status (structure)}
+      - {value: "i=2261", label: Product name}
+      - {value: "i=2263", label: Manufacturer name}
+      - {value: "i=2264", label: Software version}
+      - {value: "i=2265", label: Build number}
+      - {value: "i=2262", label: Product URI}
+      - {value: "i=2255", label: Namespace array, detail: "Index = the ns= number used in node ids."}
+      - {value: "i=2267", label: Service level, detail: "0-255; redundant servers use it to say which one is healthy."}
+
+  ads-index-groups:
+    title: Beckhoff ADS index groups
+    source: Beckhoff ADS specification (TwinCAT 2 / 3 PLC runtime).
+    hex: 4
+    entries:
+    - {value: 0x4020, label: PLC %M memory (bytes), set: {index_offset: 0, length: 16}}
+    - {value: 0x4021, label: PLC %MX bits, set: {index_offset: 0, length: 1}}
+    - {value: 0xF020, label: Process image of inputs %I (bytes), set: {index_offset: 0, length: 16}}
+    - {value: 0xF021, label: Process image of inputs %IX (bits), set: {index_offset: 0, length: 1}}
+    - {value: 0xF030, label: Process image of outputs %Q (bytes), set: {index_offset: 0, length: 16}}
+    - {value: 0xF031, label: Process image of outputs %QX (bits), set: {index_offset: 0, length: 1}}
+
+  # ------------------------------------------------------------------------------------ building, network
+  snmp-oids:
+    title: SNMP values (standard MIBs)
+    source: "MIB-II (RFC 1213), IF-MIB (RFC 2863), UPS-MIB (RFC 1628), APC PowerNet-MIB. .0 = a single value; .1 = the first row of a table."
+    groups:
+    - name: System (every SNMP device)
+      entries:
+      - {value: sysDescr.0, label: Description, detail: "Model, firmware, often the OS."}
+      - {value: sysName.0, label: Name}
+      - {value: sysUpTime.0, label: Uptime, detail: Hundredths of a second since the agent started.}
+      - {value: sysLocation.0, label: Location}
+      - {value: sysContact.0, label: Contact}
+      - {value: sysObjectID.0, label: Vendor and model id, detail: "1.3.6.1.4.1.<enterprise>... names the vendor."}
+    - name: Network interfaces (row 1)
+      entries:
+      - {value: ifNumber.0, label: Number of interfaces}
+      - {value: ifDescr.1, label: "Interface 1: name"}
+      - {value: ifOperStatus.1, label: "Interface 1: link status", detail: "1 up, 2 down, 7 lower layer down."}
+      - {value: ifSpeed.1, label: "Interface 1: speed", detail: bit/s.}
+      - {value: ifInErrors.1, label: "Interface 1: receive errors", detail: Rising = cabling or duplex mismatch.}
+      - {value: ifOutErrors.1, label: "Interface 1: transmit errors"}
+      - {value: ifInOctets.1, label: "Interface 1: bytes received"}
+      - {value: ifName.1, label: "Interface 1: short name (IF-MIB)"}
+      - {value: ifAlias.1, label: "Interface 1: description set by the admin"}
+    - name: UPS (standard UPS-MIB)
+      entries:
+      - {value: upsIdentManufacturer.0, label: Manufacturer}
+      - {value: upsIdentModel.0, label: Model}
+      - {value: upsIdentUPSSoftwareVersion.0, label: UPS firmware}
+      - {value: upsBatteryStatus.0, label: Battery status, detail: "2 normal, 3 low, 4 depleted."}
+      - {value: upsEstimatedChargeRemaining.0, label: Battery charge, detail: "%."}
+      - {value: upsEstimatedMinutesRemaining.0, label: Runtime remaining, detail: minutes.}
+      - {value: upsSecondsOnBattery.0, label: Seconds on battery, detail: 0 = on mains.}
+      - {value: upsBatteryVoltage.0, label: Battery voltage, detail: 0.1 V.}
+      - {value: upsBatteryTemperature.0, label: Battery temperature, detail: degC.}
+      - {value: upsInputLineBads.0, label: Number of mains failures}
+      - {value: upsOutputSource.0, label: Output source, detail: "3 normal, 4 bypass, 5 battery."}
+      - {value: upsOutputPercentLoad.1, label: Load on output line 1, detail: "%."}
+      - {value: upsAlarmsPresent.0, label: Active alarms}
+    - name: APC UPS (PowerNet-MIB)
+      entries:
+      - {value: "1.3.6.1.4.1.318.1.1.1.1.1.1.0", label: Model (upsBasicIdentModel)}
+      - {value: "1.3.6.1.4.1.318.1.1.1.1.2.3.0", label: Serial number (upsAdvIdentSerialNumber)}
+      - {value: "1.3.6.1.4.1.318.1.1.1.2.2.1.0", label: Battery capacity % (upsAdvBatteryCapacity)}
+      - {value: "1.3.6.1.4.1.318.1.1.1.2.2.2.0", label: Battery temperature (upsAdvBatteryTemperature)}
+      - {value: "1.3.6.1.4.1.318.1.1.1.2.2.3.0", label: Runtime remaining (upsAdvBatteryRunTimeRemaining), detail: TimeTicks (hundredths of a second).}
+      - {value: "1.3.6.1.4.1.318.1.1.1.2.2.4.0", label: Replace battery indicator, detail: "1 OK, 2 replace."}
+      - {value: "1.3.6.1.4.1.318.1.1.1.3.2.1.0", label: Input line voltage (upsAdvInputLineVoltage)}
+      - {value: "1.3.6.1.4.1.318.1.1.1.4.1.1.0", label: Output status (upsBasicOutputStatus), detail: "2 on line, 3 on battery, 9 bypass."}
+      - {value: "1.3.6.1.4.1.318.1.1.1.4.2.3.0", label: Output load % (upsAdvOutputLoad)}
+
+  snmp-subtrees:
+    title: SNMP subtrees to list
+    source: "MIB-II, IF-MIB, UPS-MIB, ENTITY-MIB, BRIDGE-MIB, LLDP-MIB, Printer-MIB, HOST-RESOURCES-MIB, APC PowerNet-MIB."
+    entries:
+    - {value: "1.3.6.1.2.1.1", label: System information}
+    - {value: "1.3.6.1.2.1.2.2", label: "Network interfaces (status, speed, errors)"}
+    - {value: "1.3.6.1.2.1.31.1.1", label: "Interface names and 64-bit counters (ifXTable)"}
+    - {value: "1.3.6.1.2.1.4.20", label: IP addresses of the device}
+    - {value: "1.3.6.1.2.1.33", label: Standard UPS values}
+    - {value: "1.3.6.1.4.1.318.1.1.1", label: APC UPS values}
+    - {value: "1.3.6.1.2.1.47.1.1.1", label: "Hardware inventory: models and serial numbers (ENTITY-MIB)"}
+    - {value: "1.3.6.1.2.1.17.4.3", label: "Switch MAC address table (BRIDGE-MIB)", detail: Which MAC address is on which port.}
+    - {value: "1.0.8802.1.1.2.1.4", label: "Neighbours seen by LLDP (LLDP-MIB)"}
+    - {value: "1.3.6.1.2.1.43", label: "Printer status, supplies, page counts (Printer-MIB)"}
+    - {value: "1.3.6.1.2.1.25", label: "CPU, memory, storage (HOST-RESOURCES-MIB)"}
+
+  bacnet-object-types:
+    title: BACnet object types
+    source: ANSI/ASHRAE 135. Controllers implement a subset; "List a BACnet controller's points" shows them.
+    generate: bacnet-object-types
+
+  bacnet-properties:
+    title: BACnet properties
+    source: ANSI/ASHRAE 135. Which properties exist depends on the object type.
+    generate: bacnet-properties
+    top: [present-value, object-name, description, units, status-flags, out-of-service, reliability, priority-array, relinquish-default, event-state, object-list, vendor-name, model-name, firmware-revision]
+    notes:
+      present-value: The current value of the point.
+      status-flags: "In alarm, fault, overridden, out of service."
+      priority-array: "16 command slots; the highest-priority non-null slot drives the output."
+      object-list: "Device object only: every object in the controller."
+      relinquish-default: The value used when every priority slot is empty.
+
+  # ------------------------------------------------------------------------------------ SCADA
+  dnp3-objects:
+    title: DNP3 object groups and variations
+    source: IEEE 1815 (DNP3). Variation 0 lets the outstation pick its default.
+    generate: dnp3-objects
+
+  # ------------------------------------------------------------------------------------ instruments
+  scpi-commands:
+    title: SCPI and IEEE 488.2 commands
+    source: IEEE 488.2 (common commands, every compliant instrument) and SCPI-1999 (system, status, measurement). Instrument-specific subsystems vary.
+    groups:
+    - name: Every instrument (IEEE 488.2)
+      entries:
+      - {value: "*IDN?", label: Identify, detail: "Manufacturer, model, serial number, firmware."}
+      - {value: "*OPT?", label: Installed options}
+      - {value: "*TST?", label: Self-test, detail: 0 = passed. Some instruments take seconds.}
+      - {value: "*ESR?", label: Event status register, detail: "Reading clears it. Bit 2 query error, 3 device error, 4 execution error, 5 command error."}
+      - {value: "*STB?", label: Status byte, detail: "Bit 4 message available, 5 event summary, 6 service request."}
+      - {value: "*OPC?", label: Wait until operations complete, detail: Returns 1 when done.}
+      - {value: "*CLS", label: Clear status and error queue}
+      - {value: "*RST", label: Reset to default settings, detail: Changes the instrument's settings (outputs usually go off).}
+      - {value: "*WAI", label: Wait for pending operations}
+    - name: System and status (SCPI)
+      entries:
+      - {value: "SYST:ERR?", label: Next error in the queue, detail: '0,"No error" when empty.'}
+      - {value: "SYST:VERS?", label: SCPI version}
+      - {value: "STAT:OPER:COND?", label: Operation status condition}
+      - {value: "STAT:QUES:COND?", label: Questionable status condition, detail: "Over-range, calibration, temperature problems."}
+      - {value: "SYST:REM", label: Remote mode (lock front panel on some instruments)}
+      - {value: "SYST:LOC", label: Return to local front-panel control}
+    - name: Multimeters
+      entries:
+      - {value: "MEAS:VOLT:DC?", label: DC voltage}
+      - {value: "MEAS:VOLT:AC?", label: AC voltage (RMS)}
+      - {value: "MEAS:CURR:DC?", label: DC current, detail: Check the current input is wired before measuring.}
+      - {value: "MEAS:CURR:AC?", label: AC current}
+      - {value: "MEAS:RES?", label: Resistance (2-wire)}
+      - {value: "MEAS:FRES?", label: Resistance (4-wire)}
+      - {value: "MEAS:FREQ?", label: Frequency}
+      - {value: "MEAS:CONT?", label: Continuity}
+      - {value: "MEAS:DIOD?", label: Diode test}
+      - {value: "MEAS:TEMP?", label: Temperature (with a probe)}
+      - {value: "READ?", label: Take a reading with the present settings}
+      - {value: "CONF?", label: Present measurement function and range}
+    - name: Power supplies
+      entries:
+      - {value: "MEAS:VOLT?", label: Measured output voltage}
+      - {value: "MEAS:CURR?", label: Measured output current}
+      - {value: "MEAS:POW?", label: Measured output power}
+      - {value: "VOLT?", label: Voltage setting}
+      - {value: "CURR?", label: Current limit setting}
+      - {value: "OUTP?", label: Output on or off}
+      - {value: "APPL?", label: Voltage and current settings together}
+    - name: Generators and counters
+      entries:
+      - {value: "FREQ?", label: Frequency setting}
+      - {value: "FUNC?", label: Waveform or measurement function}
+      - {value: "VOLT:OFFS?", label: Offset setting}
+
+  hart-commands:
+    title: HART commands (read)
+    source: HART universal commands (every HART device) and common-practice commands. Writes are left out.
+    entries:
+    - {value: 0, label: Read unique identifier, set: {data: ""}, detail: "Manufacturer, device type, revisions, device id; gives the long address."}
+    - {value: 1, label: Read primary variable, set: {data: ""}, detail: PV with units.}
+    - {value: 2, label: Read loop current and percent of range, set: {data: ""}}
+    - {value: 3, label: Read dynamic variables and loop current, set: {data: ""}, detail: "PV, SV, TV, QV with units."}
+    - {value: 7, label: Read loop configuration, set: {data: ""}, detail: Polling address and loop current mode.}
+    - {value: 8, label: Read dynamic variable classifications, set: {data: ""}}
+    - {value: 9, label: Read device variables with status, set: {data: "00 01 02 03"}, detail: "Request data = up to 8 device variable codes."}
+    - {value: 12, label: Read message, set: {data: ""}, detail: 32-character text stored in the device.}
+    - {value: 13, label: "Read tag, descriptor and date", set: {data: ""}}
+    - {value: 14, label: Read primary variable transducer information, set: {data: ""}, detail: Sensor serial number and limits.}
+    - {value: 15, label: Read device information, set: {data: ""}, detail: "Range values, damping, alarm selection, write protect."}
+    - {value: 16, label: Read final assembly number, set: {data: ""}}
+    - {value: 20, label: Read long tag, set: {data: ""}, detail: HART 6 and later.}
+    - {value: 33, label: Read device variables, set: {data: "00 01 02 03"}, detail: Request data = up to 4 device variable codes.}
+    - {value: 48, label: Read additional device status, set: {data: ""}, detail: Device-specific diagnostic bits.}
+
+  sdi12-commands:
+    title: SDI-12 commands (sensor address 0)
+    source: SDI-12 specification v1.4. Replace the leading 0 with the sensor's address.
+    entries:
+    - {value: "0!", label: Acknowledge active}
+    - {value: "0I!", label: Identify, detail: "SDI-12 version, vendor, model, version, serial."}
+    - {value: "?!", label: Address query, detail: Only with a single sensor on the bus.}
+    - {value: "0M!", label: Start measurement, detail: "Reply atttn: ttt seconds until ready, n values. Then send 0D0!."}
+    - {value: "0D0!", label: Send data (first part)}
+    - {value: "0D1!", label: Send data (next part)}
+    - {value: "0MC!", label: Start measurement with CRC}
+    - {value: "0C!", label: Start concurrent measurement}
+    - {value: "0V!", label: Start verification, detail: Sensor self-check values.}
+    - {value: "0R0!", label: Continuous measurement 0, detail: Only on sensors that support continuous mode.}
+    - {value: "0M1!", label: Additional measurement 1, detail: "M1-M9: further measurement sets (see the sensor manual)."}
+
+  text-probes:
+    title: Common text requests
+    source: Conventions used by many serial devices; none is guaranteed.
+    entries:
+    - {value: "\\r\\n", label: Enter (CR LF), detail: Many consoles print a prompt or banner.}
+    - {value: "\\r", label: Enter (CR only)}
+    - {value: "?\\r\\n", label: "\"?\" for help"}
+    - {value: "help\\r\\n", label: help command}
+    - {value: "*IDN?\\n", label: SCPI instrument identity}
+    - {value: "AT\\r", label: "AT modem, cellular or radio module check", detail: OK means an AT command interpreter.}
+    - {value: "ATI\\r", label: AT module information}
+    - {value: "ver\\r\\n", label: Version command}

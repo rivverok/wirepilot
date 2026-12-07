@@ -44,7 +44,7 @@ It also adds `commands`, which the Devices tab shows as buttons and the AI can p
 | Each entry with `oid` (SNMP interfaces) | "Read <name>" with `snmp_get` |
 | Recipes in `src/wirepilot/recipes.yaml` whose `protocols` contain the interface's `protocol` | that command with the interface `defaults` filled in where a field has the same name (`unit`, `node`, `station`, `rack`, `slot`...) |
 
-To offer a new kind of command, add a recipe to `recipes.yaml` (format in `recipes.py`); `tests/test_recipes.py` checks it against the tool signatures.
+To offer a new kind of command, add a recipe to `recipes.yaml` (format in `recipes.py`); `tests/test_recipes.py` checks it against the tool signatures. A field whose values are standardised (object indexes, PIDs, parameter numbers, commands) gets `choices: <list id>` with a list in `presets.yaml` (format in `presets.py`): the web UI shows it as a searchable drop-down with descriptions, and picking an entry can fill other fields through `set`.
 
 ## Adapter file
 
